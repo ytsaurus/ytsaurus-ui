@@ -122,18 +122,15 @@ function loadTabletErrorsCountOfReplicatedTable({
 }: LoadTabletErrorOptions): TabletErrorsThunkAction {
     return (dispatch) => {
         return wrapApiPromiseByToaster(
-            ytApiV3Id.executeBatch<[number, number]>(
+            ytApiV3Id.executeBatch<[Record<string, {error_count?: number}>, number]>(
                 YTApiId.navigationTabletErrorsCountReplicatedTable,
                 {
-                    requests: [
-                        {
-                            command: 'get',
-                            parameters: {
-                                path: `${path}/@replicas/@error_count`,
-                            },
-                        },
-                        {command: 'get', parameters: {path: `${path}/@tablet_error_count`}},
-                    ],
+                    parameters: {
+                        requests: [
+                            {command: 'get', parameters: {path: `${path}/@replicas`}},
+                            {command: 'get', parameters: {path: `${path}/@tablet_error_count`}},
+                        ],
+                    },
                     cancellation: saveCancelTokenSource,
                 },
             ),
@@ -141,9 +138,12 @@ function loadTabletErrorsCountOfReplicatedTable({
                 toasterName: 'tablet_errors_count',
                 skipSuccessToast: true,
             },
-        ).then((results) => {
-            const count = results.reduce((acc, {output = 0}) => acc + output, 0);
-            dispatch(updateTabletErrrosCount(count, path));
+        ).then(([{output: replicas = {}}, {output: tabletErrorCount = 0}]) => {
+            const replicasErrors = Object.values(replicas).reduce(
+                (sum, {error_count = 0}) => sum + error_count,
+                0,
+            );
+            dispatch(updateTabletErrrosCount(replicasErrors + tabletErrorCount, path));
         });
     };
 }
