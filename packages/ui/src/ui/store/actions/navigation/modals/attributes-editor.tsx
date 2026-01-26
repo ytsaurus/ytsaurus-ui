@@ -162,7 +162,10 @@ export function navigationSetNodeAttributes(
                 if (in_memory_mode !== undefined && isDynTable) {
                     Object.assign(newAttrs, {in_memory_mode});
                 }
-                if (tablet_cell_bundle !== undefined && (type === 'map_node' || isDynTable)) {
+                if (
+                    tablet_cell_bundle !== undefined &&
+                    (type === 'map_node' || isDynTable || type === 'replicated_table')
+                ) {
                     Object.assign(newAttrs, {tablet_cell_bundle});
                 }
 
