@@ -13,6 +13,7 @@ import './yfm-overrides.scss';
 type Props = {
     text: string;
     errorMode?: 'block' | 'inline';
+    keepPreviousContent?: boolean;
 };
 
 const MarkdownImpl = ({text, errorMode}: Props) => {
@@ -38,7 +39,7 @@ export const Markdown = memo((props: Props) => {
         return null;
     }
 
-    return <MarkdownImpl key={props.text} {...props} />;
+    return <MarkdownImpl key={props.keepPreviousContent ? undefined : props.text} {...props} />;
 });
 
 Markdown.displayName = 'Markdown';
