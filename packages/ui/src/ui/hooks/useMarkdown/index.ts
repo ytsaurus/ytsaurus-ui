@@ -51,7 +51,10 @@ export const useMarkdown = ({
 
     useEffect(() => {
         let active = true;
-        setState({loading: true});
+        setState((previous) => ({
+            data: previous.data,
+            loading: true,
+        }));
 
         const transform = async () => {
             try {
