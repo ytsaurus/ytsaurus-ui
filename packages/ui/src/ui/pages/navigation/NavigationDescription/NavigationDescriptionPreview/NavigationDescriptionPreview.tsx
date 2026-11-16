@@ -1,8 +1,10 @@
 import React, {useCallback, useState} from 'react';
-import {Flex, HelpMark, Link, Text} from '@gravity-ui/uikit';
+import {Button, Flex, HelpMark, Icon, Link, Text} from '@gravity-ui/uikit';
+import {LayoutSideContentRight} from '@gravity-ui/icons';
 import {useHistory} from 'react-router';
 import {getMetrics} from '../../../../common/utils/metrics';
 import useResizeObserver from '../../../../hooks/useResizeObserver';
+import {useDescriptionPanel} from '../NavigationDescriptionPanelProvider/NavigationDescriptionPanelProvider';
 import {useRoutedClickHandler} from '../../../../hooks/useRoutedClickHandler';
 import {useSelector} from '../../../../store/redux-hooks';
 import {selectPath} from '../../../../store/selectors/navigation';
@@ -12,10 +14,40 @@ import {makeNavigationLink} from '../../../../utils/app-url';
 import cn from 'bem-cn-lite';
 import {Markdown} from '../../../../components/Markdown/Markdown';
 import {useDescription} from '../hooks/use-description';
+import {useExternalAnnotation} from '../hooks/use-external-annotation';
 import i18n from '../i18n';
 import './NavigationDescriptionPreview.scss';
 
 const block = cn('navigation-description-preview');
+
+export function NavigationDescriptionButton() {
+    const {description, error, descriptionType, path: descriptionPath} = useDescription();
+    const {externalAnnotationLink} = useExternalAnnotation();
+    const path = useSelector(selectPath);
+    const cluster = useSelector(selectCluster);
+    const {toggle: toggleDescription, isOpen} = useDescriptionPanel();
+    const handleToggle = () => {
+        if (description) {
+            if (!isOpen) {
+                getMetrics().countEvent('navigation_description_drawer');
+            }
+            toggleDescription({
+                description,
+                descriptionType,
+                externalAnnotationLink,
+                path,
+                cluster,
+                inheritedPath: descriptionPath !== path ? descriptionPath : undefined,
+            });
+        }
+    };
+    return description && !error ? (
+        <Button view="outlined" onClick={handleToggle}>
+            <Icon data={LayoutSideContentRight} size={16} />
+            {i18n('action_view-description')}
+        </Button>
+    ) : null;
+}
 
 export function NavigationDescriptionPreview() {
     const {description, error} = useDescription();
