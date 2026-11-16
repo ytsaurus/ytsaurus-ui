@@ -33,7 +33,11 @@ import CreateACOModal from '../modals/CreateACOModal';
 import Button from '../../../components/Button/Button';
 import Icon from '../../../components/Icon/Icon';
 import {CellPreviewModal} from '../../../containers/CellPreviewModal/CellPreviewModal';
-import {NavigationDescriptionPreview} from '../NavigationDescription/NavigationDescriptionPreview/NavigationDescriptionPreview';
+import {NavigationDescriptionPanelProvider} from '../NavigationDescription/NavigationDescriptionPanelProvider/NavigationDescriptionPanelProvider';
+import {
+    NavigationDescriptionButton,
+    NavigationDescriptionPreview,
+} from '../NavigationDescription/NavigationDescriptionPreview/NavigationDescriptionPreview';
 import {OpenQueryButtonsContent} from '../../../containers/OpenQueryButtons/OpenQueryButtons';
 import {UpdateAccessLogAvailability} from '../../../pages/navigation/tabs/AccessLog/UpdateAccessLogAvailability/UpdateAccessLogAvailability';
 
@@ -158,7 +162,9 @@ export class NavigationBase extends Component {
     };
 
     renderTabs() {
-        const {mode, tabSize} = this.props;
+        const {mode, tabSize, hasError, error, loaded} = this.props;
+        const showDescriptionButton =
+            mode === Tab.CONTENT && (hasError ? !getNotFoundError(error.details) : loaded);
         const items = map_(this.items, (item) => ({
             ...item,
             text: item.text || hammer.format['ReadableField'](item.value),
@@ -172,23 +178,22 @@ export class NavigationBase extends Component {
                 items={items}
                 underline
                 size={tabSize}
+                rightContent={
+                    <div className={block('tab-actions')}>
+                        {showDescriptionButton && <NavigationDescriptionButton />}
+                        {this.renderEditButton()}
+                    </div>
+                }
             />
         );
     }
 
     renderEditButton() {
         return (
-            <div className={block('edit-metadata')}>
-                <Button
-                    size="m"
-                    className={block('edit-metadata-btn')}
-                    title={i18n('action_edit-metadata')}
-                    onClick={this.onEditButtonClick}
-                >
-                    <Icon awesome={'pencil'} size={13} />
-                    {i18n('action_edit-metadata')}
-                </Button>
-            </div>
+            <Button size="m" title={i18n('action_edit-metadata')} onClick={this.onEditButtonClick}>
+                <Icon awesome={'pencil'} size={13} />
+                {i18n('action_edit-metadata')}
+            </Button>
         );
     }
 
@@ -261,24 +266,23 @@ export class NavigationBase extends Component {
 
         return (
             <ErrorBoundary>
-                <UpdateAccessLogAvailability />
-                <div className={block({error: hasError}, 'elements-main-section')}>
-                    <div className={block('header')}>
-                        <NavigationPermissionsNotice />
+                <NavigationDescriptionPanelProvider>
+                    <UpdateAccessLogAvailability />
+                    <div className={block({error: hasError, mode}, 'elements-main-section')}>
+                        <div className={block('header')}>
+                            <NavigationPermissionsNotice />
 
-                        <div className={block('tabs')}>
-                            {this.renderEditButton()}
-                            {this.renderTabs()}
+                            <div className={block('tabs')}>{this.renderTabs()}</div>
                         </div>
-                    </div>
 
-                    <div className={block('main')}>
-                        {(loaded || showDescription) && this.renderView()}
-                    </div>
-                    {hasError && !showDescription && this.renderError()}
+                        <div className={block('main')}>
+                            {(loaded || showDescription) && this.renderView()}
+                        </div>
+                        {hasError && !showDescription && this.renderError()}
 
-                    {renderModals()}
-                </div>
+                        {renderModals()}
+                    </div>
+                </NavigationDescriptionPanelProvider>
             </ErrorBoundary>
         );
     }
