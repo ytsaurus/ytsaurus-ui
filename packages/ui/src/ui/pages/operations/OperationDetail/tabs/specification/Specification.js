@@ -1,4 +1,5 @@
 import React from 'react';
+import {renderDocHelpLink} from '../../../../../components/HelpLink/renderDocHelpLink';
 import {connect} from 'react-redux';
 import {useSelector} from '../../../../../store/redux-hooks';
 import PropTypes from 'prop-types';
@@ -10,7 +11,6 @@ import cn from 'bem-cn-lite';
 
 import {CollapsibleSectionStateLess} from '../../../../../components/CollapsibleSection/CollapsibleSection';
 import ErrorBoundary from '../../../../../containers/ErrorBoundary/ErrorBoundary';
-import HelpLink from '../../../../../components/HelpLink/HelpLink';
 import {YsonWithScroll} from '../../../../../components/Yson/YsonWithScroll';
 
 import {
@@ -26,7 +26,6 @@ import './Specification.scss';
 import ExperimentAssignments from '../../ExperimentAssignments/ExperimentAssignments';
 import i18n from './i18n';
 import {docsUrl} from '../../../../../config';
-import UIFactory from '../../../../../UIFactory';
 import {UI_COLLAPSIBLE_SIZE} from '../../../../../constants/global';
 import {YsonDownloadButton} from '../../../../../components/DownloadAttributesButton';
 import {selectIsCumulativeSpecPatchSupported} from '../../../../../store/selectors/global/supported-features';
@@ -43,7 +42,6 @@ const onResize = throttle_(
 );
 
 function Specification({operation, operationId, isCumulativeSpecPatchSupported}) {
-    const helpUrl = UIFactory.docsUrls['operations:operations_options'];
     const settings = useSelector(selectYsonSettingsDisableDecode);
 
     const providedSpec = operation.typedProvidedSpec || operation.typedSpec;
@@ -85,7 +83,7 @@ function Specification({operation, operationId, isCumulativeSpecPatchSupported})
             <div className={block()}>
                 {docsUrl(
                     <div className={block('help', 'elements-section')}>
-                        <HelpLink url={helpUrl} />
+                        {renderDocHelpLink({docKey: 'operations:operations_options'})}
                     </div>,
                 )}
 
