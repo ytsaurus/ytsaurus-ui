@@ -67,6 +67,18 @@
         overflow-wrap: anywhere;
     }
 
+    &__zero-diff-warning {
+        display: flex;
+        align-items: flex-start;
+        gap: 8px;
+        margin-bottom: 12px;
+    }
+
+    &__zero-diff-icon {
+        flex-shrink: 0;
+        margin-top: 2px;
+    }
+
     &__reset {
         margin-bottom: 12px;
     }

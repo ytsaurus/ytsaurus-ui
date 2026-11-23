@@ -3,9 +3,11 @@ import cn from 'bem-cn-lite';
 import moment from 'moment';
 import {Button, Flex, Icon, SegmentedRadioGroup, Text, Tooltip} from '@gravity-ui/uikit';
 import {type RenderRowExtraTools} from '@gravity-ui/react-unipika';
+import {YTText} from '@ytsaurus/components';
 
 import PencilIcon from '@gravity-ui/icons/svgs/pencil.svg';
 import TrashBinIcon from '@gravity-ui/icons/svgs/trash-bin.svg';
+import TriangleExclamationFillIcon from '@gravity-ui/icons/svgs/triangle-exclamation-fill.svg';
 
 import {type FlowDynamicSpecPatch, type Int64} from '../../../../../../shared/yt-types';
 import ypath from '../../../../../common/thor/ypath';
@@ -112,6 +114,18 @@ export function DynamicSpec({
             size: 420,
             cell: ({row: {original: patch}}) => (
                 <div className={block('diff')}>
+                    {patch.zero_diff === true && (
+                        <YTText as="div" className={block('zero-diff-warning')} color="warning">
+                            <Icon
+                                className={block('zero-diff-icon')}
+                                data={TriangleExclamationFillIcon}
+                                size={16}
+                            />
+                            <span>
+                                <b>{i18n('title_zero-diff')}</b>. {i18n('alert_zero-diff')}
+                            </span>
+                        </YTText>
+                    )}
                     <Yson
                         value={dynamicSpecPatchDiff(patch)}
                         settings={{...settings, format: 'json', compact: false, break: true}}

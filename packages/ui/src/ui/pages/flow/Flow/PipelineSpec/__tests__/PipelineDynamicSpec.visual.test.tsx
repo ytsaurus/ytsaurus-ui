@@ -15,6 +15,7 @@ import {
     requestParameters,
     snapshot,
     unsupportedHandler,
+    zeroDiffSnapshot,
 } from '../__stories__/mocks';
 
 test.beforeEach(async ({router}) => {
@@ -838,3 +839,68 @@ test('PipelineDynamicSpec: discovery failure does not enable legacy editing', as
     await expect(page.getByRole('button', {name: 'Edit dynamic specification'})).toBeDisabled();
     expect(legacyReads).toHaveLength(0);
 });
+
+for (const theme of ['light', 'dark'] as const) {
+    test(`PipelineDynamicSpec: Zero diff patches ${theme}`, async ({
+        mount,
+        page,
+        router,
+        expectScreenshot,
+    }) => {
+        await router.use(dynamicSpecHandler(zeroDiffSnapshot));
+        await page.emulateMedia({colorScheme: theme});
+        await mount(<PipelineDynamicSpecStories.ZeroDiff />);
+        await page.getByRole('radio', {name: 'Patches', exact: true}).click();
+        await page.evaluate((selectedTheme) => {
+            document.body.classList.remove('theme-light', 'theme-dark');
+            document.body.classList.add(`theme-${selectedTheme}`);
+        }, theme);
+        const warning = page.getByText(
+            "Zero-diff patch. It doesn't change the base specification.",
+            {
+                exact: true,
+            },
+        );
+        await expect(warning).toHaveCount(1);
+        await expect(warning).toHaveCSS('font-weight', '400');
+        await expect(warning.getByText('Zero-diff patch', {exact: true})).toHaveCSS(
+            'font-weight',
+            '700',
+        );
+        const patch = page.getByRole('row').filter({has: warning});
+        await expect(patch).toContainText(PATCH_ID);
+        const patchRows = page.getByRole('row').filter({
+            has: page.getByRole('button', {name: /^Remove /}),
+        });
+        await expect(patchRows).toHaveCount(4);
+        const regularRow = page.getByRole('row').filter({hasText: VERSION});
+        const rowBackground = await regularRow
+            .getByRole('cell')
+            .first()
+            .evaluate((cell) => getComputedStyle(cell).backgroundColor);
+        for (const row of await patchRows.all()) {
+            const cells = row.getByRole('cell');
+            await expect(cells).toHaveCount(5);
+            for (const cell of await cells.all()) {
+                await expect(cell).toHaveCSS('background-color', rowBackground);
+            }
+        }
+        const warningColor = await warning.evaluate((element) => {
+            const probe = document.createElement('span');
+            probe.style.color = 'var(--warning-text)';
+            element.append(probe);
+            const color = getComputedStyle(probe).color;
+            probe.remove();
+            return color;
+        });
+        await expect(warning).toHaveCSS('color', warningColor);
+        await expect(page.getByRole('button', {name: 'Delete patch', exact: true})).toHaveCount(0);
+        await expect(
+            page.getByRole('button', {name: `Remove ${PATCH_ID}`, exact: true}),
+        ).toBeEnabled();
+        await expect(
+            page.getByRole('button', {name: 'Remove all patches', exact: true}),
+        ).toBeEnabled();
+        await expectScreenshot({themes: [theme]});
+    });
+}
