@@ -1,4 +1,13 @@
 .yt-gravity-table {
+    > .gt-table_with-row-virtualization > .gt-table__body {
+        // Gravity UI removes the top border from the first mounted row, which changes on scroll.
+        // Keep the separator on every row after index 0 so scrolling cannot change row heights.
+        > .gt-styled-table__row:first-of-type:not([data-index='0'])
+            > .gt-styled-table__cell:not(.gt-styled-table__cell_no-border) {
+            border-block-start: 1px solid var(--g-color-line-generic);
+        }
+    }
+
     .gt-table__header {
         top: calc(
             var(--yt-sticky-container-top-offset) + var(--yt-with-sticky-toolbar-toolbar-height)
