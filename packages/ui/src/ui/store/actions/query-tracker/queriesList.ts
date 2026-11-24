@@ -14,7 +14,7 @@ import {
 import {
     DefaultQueriesListFilter,
     type QueriesListFilter,
-    type QueriesListMode,
+    QueriesListMode,
 } from '../../../types/query-tracker/queryList';
 import {QueriesHistoryCursorDirection} from '../../reducers/query-tracker/query-tracker-contants';
 import {
@@ -24,6 +24,7 @@ import {
     updateListState,
 } from '../../reducers/query-tracker/queryListSlice';
 import {type QueryItem} from '../../../types/query-tracker/api';
+import {selectSettingsQueryTrackerNewQueriesView} from '../../selectors/settings/settings-queries';
 
 type AsyncAction = ThunkAction<any, RootState, any, any>;
 
@@ -39,6 +40,7 @@ export const resetQueryList =
             updateListState({
                 items: [],
                 hasLoaded: false,
+                error: undefined,
                 cursor: {
                     direction: QueriesHistoryCursorDirection.PAST,
                 },
@@ -52,6 +54,9 @@ export function requestQueriesList(silent = false): AsyncAction {
         const requestId = ++queriesListRequestSeq;
         const state = getState();
         const list = selectQueriesList(state);
+        const showInlineError =
+            selectSettingsQueryTrackerNewQueriesView(state) &&
+            selectQueriesListMode(state) === QueriesListMode.History;
 
         if (!silent || !selectHasQueriesListLoaded(state)) {
             dispatch(setLoading(true));
@@ -71,6 +76,7 @@ export function requestQueriesList(silent = false): AsyncAction {
                     toasterName: 'load_history_list',
                     skipSuccessToast: true,
                     errorTitle: 'Failed to load query-tracker list',
+                    skipErrorToast: showInlineError,
                 },
             );
 
@@ -91,13 +97,19 @@ export function requestQueriesList(silent = false): AsyncAction {
                 updateListState({
                     items,
                     hasLoaded: true,
+                    error: undefined,
                     hasMore: result.incomplete,
                     timestamp: result.timestamp,
                 }),
             );
         } catch (error) {
             if (!isCancelled(error)) {
-                throw error;
+                if (requestId === queriesListRequestSeq) {
+                    dispatch(updateListState({error}));
+                }
+                if (!showInlineError) {
+                    throw error;
+                }
             }
         } finally {
             if (requestId === queriesListRequestSeq) {
@@ -157,6 +169,7 @@ export function applyListMode(listMode: QueriesListMode): AsyncAction {
                 cursor: {direction: QueriesHistoryCursorDirection.PAST},
                 items: [],
                 hasLoaded: false,
+                error: undefined,
             }),
         );
         dispatch(resetQueryList());

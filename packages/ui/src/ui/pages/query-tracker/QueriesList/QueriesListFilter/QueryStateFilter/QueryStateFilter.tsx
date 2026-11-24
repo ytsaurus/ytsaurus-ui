@@ -25,7 +25,6 @@ export function QueryStateFilter({value, onUpdate}: Props) {
                 onUpdate(Object.values(QueryStatus).find((item) => item === state))
             }
             placeholder={i18n('context_select-status')}
-            aria-label={i18n('context_select-status')}
         />
     );
 }

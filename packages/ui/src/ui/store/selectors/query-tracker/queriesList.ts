@@ -21,6 +21,8 @@ export const selectIsQueriesListLoading = (state: RootState) => state.queryTrack
 export const selectHasQueriesListLoaded = (state: RootState) =>
     selectQueriesListState(state).hasLoaded;
 
+export const selectQueriesListError = (state: RootState) => selectQueriesListState(state).error;
+
 export const selectQueriesList = (state: RootState) => selectQueriesListState(state).items;
 
 export const selectHasQueriesListMore = (state: RootState) => selectQueriesListState(state).hasMore;
