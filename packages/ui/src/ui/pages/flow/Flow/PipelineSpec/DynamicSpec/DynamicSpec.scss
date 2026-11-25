@@ -53,9 +53,14 @@
         }
     }
 
-    &__patches-table .gt-table {
-        width: 100%;
-        table-layout: fixed;
+    &__patches-table {
+        overflow-x: auto;
+
+        .gt-table {
+            width: 100%;
+            min-width: 1140px;
+            table-layout: fixed;
+        }
     }
 
     &__diff-column {

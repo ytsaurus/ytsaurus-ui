@@ -7,6 +7,7 @@ import {PipelineDynamicSpecStories} from '../__stories__';
 import {
     PATCH_ID,
     VERSION,
+    authorsSnapshot,
     blameSnapshot,
     dynamicSpecHandler,
     largePatchSnapshot,
@@ -33,6 +34,83 @@ async function replaceEditorContent(page: Page, text: string) {
     await page.keyboard.press('Backspace');
     await page.keyboard.insertText(text);
 }
+
+for (const theme of ['light', 'dark'] as const) {
+    for (const view of ['effective', 'patches'] as const) {
+        test(`PipelineDynamicSpec: patch authors ${view} ${theme}`, async ({
+            mount,
+            page,
+            router,
+            expectScreenshot,
+        }) => {
+            await router.use(dynamicSpecHandler(authorsSnapshot));
+            await mount(<PipelineDynamicSpecStories.Authors />);
+            const blame = page.locator('[data-qa="dynamic-spec-blame"]');
+            const revision = {name: 'r12345', exact: true};
+            const href = 'https://example.com/revisions/r12345';
+            await expect(
+                blame.filter({hasText: PATCH_ID}).getByRole('link', revision),
+            ).toHaveAttribute('href', href);
+            await expect(blame.filter({hasText: VERSION}).getByRole('link', revision)).toHaveCount(
+                0,
+            );
+            await expect(blame.filter({hasText: PATCH_ID})).toContainText('Author: alice');
+            await expect(blame.filter({hasText: PATCH_ID})).toHaveAttribute(
+                'title',
+                /Author: alice/,
+            );
+            await expect(blame.filter({hasText: VERSION})).toHaveCount(2);
+            await expect(blame.filter({hasText: VERSION}).first()).not.toContainText('Author:');
+            if (view === 'patches') {
+                await page.getByRole('radio', {name: 'Patches', exact: true}).click();
+                const first = page.getByRole('row').filter({hasText: PATCH_ID});
+                const second = page.getByRole('row').filter({hasText: VERSION});
+                const cells = first.getByRole('cell');
+                await expect(cells.nth(2)).toHaveText('First patch');
+                await expect(cells.nth(3)).toHaveText('alice');
+                await expect(cells.nth(4).getByRole('link', revision)).toHaveAttribute(
+                    'href',
+                    href,
+                );
+                const legacyCells = second.getByRole('cell');
+                await expect(legacyCells.nth(3)).toHaveText('—');
+                await expect(legacyCells.nth(4)).toHaveText('—');
+                await expect(legacyCells.nth(4).getByRole('link')).toHaveCount(0);
+                await expect(second.getByRole('link', {name: 'YTFRONT-6091'})).toBeVisible();
+            }
+            await expectScreenshot({themes: [theme]});
+            await page.getByRole('radio', {name: 'Base', exact: true}).click();
+            await expect(blame).toHaveCount(0);
+            await expect(page.getByText('Author: alice', {exact: true})).toHaveCount(0);
+        });
+    }
+}
+
+test('PipelineDynamicSpec: patches without a revision URL show the number as text', async ({
+    mount,
+    page,
+    router,
+}) => {
+    await router.use(
+        dynamicSpecHandler({
+            ...blameSnapshot,
+            patches: authorsSnapshot.patches.map((patch) => ({...patch, revision_url: undefined})),
+            blame: {
+                ...blameSnapshot.blame,
+                '/computations/noop/options/changed': {
+                    ...authorsSnapshot.patches[0],
+                    revision_url: undefined,
+                },
+            },
+        }),
+    );
+    await mount(<PipelineDynamicSpecStories.Authors />);
+    await expect(page.getByText('Revision: r12345', {exact: true})).toBeVisible();
+    await expect(page.getByRole('link', {name: 'r12345'})).toHaveCount(0);
+    await page.getByRole('radio', {name: 'Patches', exact: true}).click();
+    await expect(page.getByRole('cell', {name: 'r12345', exact: true})).toBeVisible();
+    await expect(page.getByRole('link', {name: 'r12345'})).toHaveCount(0);
+});
 
 test('PipelineDynamicSpec: effective patch blame', async ({mount, page, router}) => {
     await router.use(dynamicSpecHandler(blameSnapshot));
@@ -105,6 +183,8 @@ for (const theme of ['light', 'dark'] as const) {
                 'Patch ID',
                 'Diff',
                 'Comment',
+                'Author',
+                'Revision',
                 'Time',
                 '',
             ]);
@@ -196,6 +276,10 @@ for (const theme of ['light', 'dark'] as const) {
         expect(content.scrollHeight).toBeLessThanOrEqual(content.height + 1);
         expect(content.scrollWidth).toBeLessThanOrEqual(content.width + 1);
         await expectScreenshot({themes: [theme]});
+        await page.setViewportSize({width: 900, height: 900});
+        await expect
+            .poll(() => diff.evaluate((element) => element.clientWidth))
+            .toBeGreaterThan(180);
     });
 }
 
@@ -880,7 +964,7 @@ for (const theme of ['light', 'dark'] as const) {
             .evaluate((cell) => getComputedStyle(cell).backgroundColor);
         for (const row of await patchRows.all()) {
             const cells = row.getByRole('cell');
-            await expect(cells).toHaveCount(5);
+            await expect(cells).toHaveCount(7);
             for (const cell of await cells.all()) {
                 await expect(cell).toHaveCSS('background-color', rowBackground);
             }

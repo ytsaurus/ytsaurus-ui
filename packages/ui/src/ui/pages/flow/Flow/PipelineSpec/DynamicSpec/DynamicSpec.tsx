@@ -1,7 +1,7 @@
 import React from 'react';
 import cn from 'bem-cn-lite';
 import moment from 'moment';
-import {Button, Flex, Icon, SegmentedRadioGroup, Text, Tooltip} from '@gravity-ui/uikit';
+import {Button, Flex, Icon, Link, SegmentedRadioGroup, Text, Tooltip} from '@gravity-ui/uikit';
 import {type RenderRowExtraTools} from '@gravity-ui/react-unipika';
 import {YTText} from '@ytsaurus/components';
 
@@ -40,6 +40,22 @@ import './DynamicSpec.scss';
 
 const block = cn('yt-flow-dynamic-spec');
 
+function renderPatchRevision({
+    revision,
+    revision_url,
+}: Pick<FlowDynamicSpecPatch, 'revision' | 'revision_url'>) {
+    if (typeof revision !== 'number' || revision <= 0) return null;
+
+    const label = `r${revision}`;
+    return revision_url ? (
+        <Link href={revision_url} target="_blank" rel="noopener noreferrer">
+            {label}
+        </Link>
+    ) : (
+        label
+    );
+}
+
 export type DynamicSpecProps = {
     data: FlowSpecState['data'];
     view: FlowDynamicSpecView;
@@ -75,12 +91,33 @@ export function DynamicSpec({
         const source = dynamicSpecSource(data.blame, path.slice(1));
         if (!source) return null;
         const patchId = String(ypath.getValue(source.patch_id));
+        const revision = renderPatchRevision(source);
         return (
             <div
                 className={block('attribution')}
                 data-qa="dynamic-spec-blame"
-                title={`${source.comment ?? ''}\n${source.timestamp}\n${i18n('field_patch-id')}: ${patchId}`}
+                title={[
+                    source.author && `${i18n('field_author')}: ${source.author}`,
+                    source.revision && source.revision > 0
+                        ? `${i18n('field_revision')}: r${source.revision}`
+                        : undefined,
+                    source.comment,
+                    source.timestamp,
+                    `${i18n('field_patch-id')}: ${patchId}`,
+                ]
+                    .filter(Boolean)
+                    .join('\n')}
             >
+                {source.author && (
+                    <div>
+                        {i18n('field_author')}: {source.author}
+                    </div>
+                )}
+                {revision && (
+                    <div>
+                        {i18n('field_revision')}: {revision}
+                    </div>
+                )}
                 {source.comment && (
                     <div className={block('comment')}>
                         <Markdown text={source.comment} errorMode="inline" />
@@ -136,9 +173,21 @@ export function DynamicSpec({
         {
             id: 'comment',
             header: () => i18n('field_comment'),
-            size: 300,
+            size: 200,
             cell: ({row: {original: patch}}) =>
                 patch.comment ? <Markdown text={patch.comment} /> : '—',
+        },
+        {
+            id: 'author',
+            header: () => i18n('field_author'),
+            size: 140,
+            cell: ({row: {original: patch}}) => patch.author || '—',
+        },
+        {
+            id: 'revision',
+            header: () => i18n('field_revision'),
+            size: 110,
+            cell: ({row: {original: patch}}) => renderPatchRevision(patch) ?? '—',
         },
         {
             id: 'time',
