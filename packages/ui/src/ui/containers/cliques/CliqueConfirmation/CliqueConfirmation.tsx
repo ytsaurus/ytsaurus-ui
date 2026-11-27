@@ -20,7 +20,8 @@ import i18n from './i18n';
 const block = cn('clique-confirmation');
 
 export type CliqueConfirmationProps = {
-    action: 'remove' | 'start' | 'stop';
+    action: 'remove' | 'start' | 'stop' | 'restart';
+    allowForceRestart?: boolean;
     alias: string;
     pool?: string;
     onClose: () => void;
@@ -31,6 +32,7 @@ export function CliqueConfirmation({
     action,
     alias,
     pool,
+    allowForceRestart,
     onClose,
     onAction,
 }: CliqueConfirmationProps) {
@@ -43,6 +45,10 @@ export function CliqueConfirmation({
         case 'stop':
         case 'remove':
             return <CliqueSimpleConfirmation {...{alias, action, onClose, onConfirm}} />;
+        case 'restart':
+            return (
+                <CliqueRestartConfirmation {...{alias, allowForceRestart, onClose, onConfirm}} />
+            );
         case 'start':
             return <CliqueStartConfirmation {...{alias, onClose, onConfirm, pool}} />;
         default:
@@ -113,6 +119,59 @@ function CliqueSimpleConfirmation({
                 ...makeErrorFields([error]),
             ]}
             onClose={onClose}
+        />
+    );
+}
+
+function CliqueRestartConfirmation({
+    alias,
+    allowForceRestart,
+    onClose,
+    onConfirm,
+}: ConfirmationProps & {allowForceRestart?: boolean}) {
+    const cluster = useClusterFromLocation();
+    const dispatch = useDispatch();
+    const {family} = useCliquePageDefinition();
+    const [error, setError] = React.useState<YTError>();
+
+    return (
+        <YTDFDialog<{force?: boolean}>
+            visible
+            size="s"
+            pristineSubmittable
+            headerProps={{title: i18n('title_restart')}}
+            footerProps={{textApply: i18n('action_restart')}}
+            onClose={onClose}
+            isApplyDisabled={(form) => Boolean(allowForceRestart && !form.values.force)}
+            onAdd={(form) => {
+                const force = allowForceRestart && form.getState().values.force;
+                return dispatch(
+                    cliqueListAction(family, cluster, 'restart', {alias, ...(force && {force})}),
+                )
+                    .then(onConfirm)
+                    .catch((cause: YTError) => {
+                        setError(cause);
+                        throw cause;
+                    });
+            }}
+            fields={[
+                {
+                    type: 'block',
+                    name: 'text',
+                    extras: {children: i18n('confirm_restart', {alias})},
+                },
+                ...(allowForceRestart
+                    ? [
+                          {
+                              type: 'tumbler' as const,
+                              name: 'force',
+                              caption: i18n('field_force-restart'),
+                              tooltip: i18n('context_force-restart'),
+                          },
+                      ]
+                    : []),
+                ...makeErrorFields([error]),
+            ]}
         />
     );
 }

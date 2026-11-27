@@ -2,7 +2,7 @@ import {useCliqueOnSqlAction, useCliquePageDefinition} from '../clique-context';
 import {makeCliqueUrl} from '../../../utils/app-url/makeCliqueUrl';
 import React from 'react';
 import {useDispatch, useSelector} from '../../../store/redux-hooks';
-import {type RouteComponentProps, useHistory} from 'react-router';
+import {type RouteComponentProps, matchPath, useHistory} from 'react-router';
 import moment from 'moment';
 import cn from 'bem-cn-lite';
 
@@ -33,6 +33,7 @@ import {useClusterFromLocation} from '../../../hooks/use-cluster';
 import {CLIQUE_TABLE_TITLES} from '../helpers/clique-list-columns';
 import {CliqueState} from '../components/CliqueState/CliqueState';
 import {CliqueActions} from '../CliqueActions/CliqueActions';
+import {useChytRestartCapability} from '../CliqueActions/use-chyt-restart-capability';
 import {CliqueTabs} from './CliqueTabs/CliqueTabs';
 import {CliqueSpecletEditButton} from './CliqueSpeclet/CliqueSpeclet';
 
@@ -58,7 +59,9 @@ export function CliqueDetails(props: RouteComponentProps<{alias: string}>) {
         };
     }, [alias, family, dispatch]);
 
-    const {pool} = useSelector((state) => selectCliqueData(state, family)) ?? {};
+    const {pool, state: cliqueState} =
+        useSelector((state) => selectCliqueData(state, family)) ?? {};
+    const restartCapability = useChytRestartCapability(cluster, family);
     const initialLoading = useSelector((state) => selectCliqueInitialLoading(state, family));
 
     useUpdater(update);
@@ -79,13 +82,20 @@ export function CliqueDetails(props: RouteComponentProps<{alias: string}>) {
                 <span className={block('spacer')} />
 
                 <CliqueActions
+                    key={JSON.stringify([cluster, family, alias])}
                     alias={alias}
                     pool={pool}
+                    state={cliqueState}
+                    restartCapability={restartCapability}
                     showAllButtons
                     onAction={(action) => {
                         if (action === 'remove') {
                             history.push(makeCliqueUrl({cluster, family}));
-                        } else {
+                        } else if (
+                            action !== 'restart' ||
+                            matchPath(history.location.pathname, props.match.path)?.url ===
+                                props.match.url
+                        ) {
                             update();
                         }
                     }}
