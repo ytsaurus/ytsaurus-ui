@@ -3,7 +3,6 @@ import {getMetrics} from '../../../../common/utils/metrics';
 // @ts-expect-error
 import ypath from '@ytsaurus/interface-helpers/lib/ypath';
 import sortBy_ from 'lodash/sortBy';
-import {updateView} from '..';
 import hammer from '../../../../common/hammer';
 import {TYPED_OUTPUT_FORMAT} from '../../../../constants/index';
 import {
@@ -24,7 +23,10 @@ import {
 } from '../../../reducers/navigation/content/replicated-table';
 import {setSettingByKey} from '../../settings/settings-base';
 import i18n from './i18n';
-import {selectReplicatedTableSortSettings} from '../../../selectors/navigation/content/replicated-table';
+import {
+    selectReplicatedTableRequestKey,
+    selectReplicatedTableSortSettings,
+} from '../../../selectors/navigation/content/replicated-table';
 import {
     nextSortOrderValue,
     oldSortStateToOrderType,
@@ -40,14 +42,18 @@ type ReplicatedTableThunkAction<T = void> = ThunkAction<
     ReplicatedTableAction
 >;
 
-export function loadReplicas(): ReplicatedTableThunkAction<Promise<void>> {
+export function loadReplicas(
+    expectedRequestKey?: string,
+): ReplicatedTableThunkAction<Promise<void>> {
     return (dispatch, getState) => {
         const state = getState();
         const path = selectPath(state);
         const transaction = selectTransaction(state);
-
-        dispatch({type: LOAD_REPLICAS_REQUEST});
-        requests.removeAllRequests();
+        const requestKey = selectReplicatedTableRequestKey(state);
+        if (expectedRequestKey !== undefined && expectedRequestKey !== requestKey) {
+            return Promise.resolve();
+        }
+        dispatch({type: LOAD_REPLICAS_REQUEST, data: {requestKey}});
 
         return ytApiV3Id
             .get(YTApiId.navigationRTReplicas, {
@@ -58,7 +64,7 @@ export function loadReplicas(): ReplicatedTableThunkAction<Promise<void>> {
                     }),
                     output_format: TYPED_OUTPUT_FORMAT,
                 },
-                cancellation: requests.saveCancelToken,
+                cancellation: requests.removeAllAndSave,
             })
             .then((data) => {
                 const replicas = hammer.utils.mapToYSONList(data);
@@ -71,13 +77,12 @@ export function loadReplicas(): ReplicatedTableThunkAction<Promise<void>> {
             })
             .catch((error: YTError) => {
                 if (isCancelled(error)) {
-                    dispatch({type: LOAD_REPLICAS_CANCELLED});
-                } else {
-                    dispatch({
-                        type: LOAD_REPLICAS_FAILURE,
-                        data: {error},
-                    });
+                    return;
                 }
+                dispatch({
+                    type: LOAD_REPLICAS_FAILURE,
+                    data: {error},
+                });
             });
     };
 }
@@ -142,7 +147,8 @@ export function updateEnableReplicatedTableTracker({
     type: string;
     value?: boolean;
 }): ReplicatedTableThunkAction<Promise<void>> {
-    return (dispatch) => {
+    return async (dispatch) => {
+        const {updateView} = await import(/* webpackChunkName: "navigation-actions" */ '..');
         if (type === 'chaos_replicated_table') {
             const attrPath = path + '/@replication_card_id';
             return ytApiV3Id
