@@ -15,7 +15,10 @@ export type ChytListState = {
     data: {items?: Array<ChytInfo>};
 };
 
-export type ChytInfo = StrawberryListResponseItem['$attributes'] & {
+export type ChytInfo = Omit<
+    NonNullable<StrawberryListResponseItem['$attributes']>,
+    'cpu_limit' | 'memory_limit'
+> & {
     alias: string;
 };
 

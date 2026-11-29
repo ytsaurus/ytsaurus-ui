@@ -1,4 +1,5 @@
 import React from 'react';
+import {selectCliqueFamily} from '../../../store/selectors/chyt/family';
 import {useClusterFromLocation} from '../../../hooks/use-cluster';
 import cn from 'bem-cn-lite';
 
@@ -9,7 +10,7 @@ import format from '../../../common/hammer/format';
 import {YTDFDialog, makeErrorFields} from '../../../containers/Dialog';
 import {Bold} from '@ytsaurus/components';
 import {type YTError} from '../../../types';
-import {useDispatch} from '../../../store/redux-hooks';
+import {useDispatch, useSelector} from '../../../store/redux-hooks';
 import {chytListAction} from '../../../store/actions/chyt/list';
 
 import './ChytConfirmation.scss';
@@ -57,6 +58,14 @@ function ChytSimpleConfirmation({
     onConfirm,
 }: ConfirmationProps & {action: 'remove' | 'stop'}) {
     const dispatch = useDispatch();
+    const family = useSelector(selectCliqueFamily);
+    const mounted = React.useRef(true);
+    React.useEffect(() => {
+        mounted.current = true;
+        return () => {
+            mounted.current = false;
+        };
+    }, []);
     const cluster = useClusterFromLocation();
 
     const [error, setError] = React.useState<YTError | undefined>();
@@ -77,20 +86,24 @@ function ChytSimpleConfirmation({
                 textApply: i18n(`action_${action}`),
             }}
             onAdd={() => {
-                return dispatch(chytListAction(cluster, 'stop', {alias}))
+                return dispatch(chytListAction(cluster, 'stop', {alias}, {family}))
                     .then(() => {
                         if (action === 'remove') {
-                            return dispatch(chytListAction(cluster, 'remove', {alias}));
+                            return dispatch(chytListAction(cluster, 'remove', {alias}, {family}));
                         } else {
                             return null;
                         }
                     })
                     .then(() => {
-                        onConfirm();
-                        setError(undefined);
+                        if (mounted.current) {
+                            onConfirm();
+                            setError(undefined);
+                        }
                     })
                     .catch((cause: any) => {
-                        setError(cause);
+                        if (mounted.current) {
+                            setError(cause);
+                        }
                         throw cause;
                     });
             }}
@@ -121,6 +134,14 @@ function ChytStartConfirmation({
     onConfirm,
 }: Omit<ConfirmationProps, 'action'>) {
     const dispatch = useDispatch();
+    const family = useSelector(selectCliqueFamily);
+    const mounted = React.useRef(true);
+    React.useEffect(() => {
+        mounted.current = true;
+        return () => {
+            mounted.current = false;
+        };
+    }, []);
     const cluster = useClusterFromLocation();
     const [error, setError] = React.useState();
 
@@ -143,13 +164,17 @@ function ChytStartConfirmation({
             initialValues={{pool}}
             onAdd={(form) => {
                 const {untracked} = form.getState().values;
-                return dispatch(chytListAction(cluster, 'start', {alias, untracked}))
+                return dispatch(chytListAction(cluster, 'start', {alias, untracked}, {family}))
                     .then(() => {
-                        onConfirm();
-                        setError(undefined);
+                        if (mounted.current) {
+                            onConfirm();
+                            setError(undefined);
+                        }
                     })
                     .catch((cause: any) => {
-                        setError(cause);
+                        if (mounted.current) {
+                            setError(cause);
+                        }
                         throw cause;
                     });
             }}

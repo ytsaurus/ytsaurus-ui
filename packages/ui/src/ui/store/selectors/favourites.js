@@ -7,7 +7,7 @@ import {
     selectAccountsNS,
     selectBundlesNS,
     selectChaosBundlesNS,
-    selectChytNS,
+    selectCliqueNS,
     selectClusterNS,
     selectGetSetting,
     selectSchedulingNS,
@@ -39,12 +39,12 @@ export const selectIsActiveAccountInFavourites = createSelector(
 );
 
 export const selectFavouriteChyt = createSelector(
-    [selectGetSetting, selectChytNS],
+    [selectGetSetting, selectCliqueNS],
     prepareFavourites,
 );
 
 export const selectLastVisitedChyt = createSelector(
-    [selectGetSetting, selectChytNS],
+    [selectGetSetting, selectCliqueNS],
     prepareLastVisited,
 );
 

@@ -1,3 +1,4 @@
+import {selectCliqueColumnsSetting, selectCliqueState} from './family';
 import {createSelector} from 'reselect';
 import uniq_ from 'lodash/uniq';
 import compact_ from 'lodash/compact';
@@ -13,7 +14,7 @@ import {selectSettingsData} from '../../../store/selectors/settings/settings-bas
 
 import {defaultColumns} from '../../../constants/chyt';
 
-export const selectChytListData = (state: RootState) => state.chyt.list.data;
+export const selectChytListData = (state: RootState) => selectCliqueState(state).list.data;
 
 export const selectChytListAvailableCreators = createSelector([selectChytListData], (data) => {
     const {items = []} = data;
@@ -30,14 +31,22 @@ export const selectChytListAvailableStates = createSelector([selectChytListData]
     return uniq_(items.map((item) => item.state!)).sort();
 });
 
-export const selectChytCurrentAlias = (state: RootState) => state.chyt.clique.currentClique;
+export const selectChytCurrentAlias = (state: RootState) =>
+    selectCliqueState(state).clique.currentClique;
 
-export const selectChytListFilterAlias = (state: RootState) => state.chyt.listFilters.name;
-export const selectChytListFilterHealth = (state: RootState) => state.chyt.listFilters.health;
-export const selectChytListFilterCreator = (state: RootState) => state.chyt.listFilters.creator;
-export const selectChytListFilterState = (state: RootState) => state.chyt.listFilters.state;
+export const selectChytListFilterAlias = (state: RootState) =>
+    selectCliqueState(state).listFilters.name;
+export const selectChytListFilterHealth = (state: RootState) =>
+    selectCliqueState(state).listFilters.health;
+export const selectChytListFilterCreator = (state: RootState) =>
+    selectCliqueState(state).listFilters.creator;
+export const selectChytListFilterState = (state: RootState) =>
+    selectCliqueState(state).listFilters.state;
 
-type ChytListColumns = Exclude<StrawberryListAttributes, 'yt_operation_id'>;
+type ChytListColumns = Exclude<
+    StrawberryListAttributes,
+    'yt_operation_id' | 'cpu_limit' | 'memory_limit'
+>;
 const CHYT_LIST_SELECTABLE_COLUMNS: Record<Exclude<ChytListColumns, 'health_reason'>, true> = {
     instance_count: true,
     total_cpu: true,
@@ -59,7 +68,7 @@ export type ChytSelectableColumn = keyof typeof CHYT_LIST_SELECTABLE_COLUMNS;
 type ChytColumnItem = {checked: boolean; column: ChytListColumns};
 
 export const selectChytListColumnsFromSettings = (state: RootState) => {
-    return selectSettingsData(state)['global::chyt::list_columns'] ?? defaultColumns;
+    return selectSettingsData(state)[selectCliqueColumnsSetting(state)] ?? defaultColumns;
 };
 
 export const selectChytListVisibleColumns = createSelector(
@@ -97,7 +106,8 @@ export const selectChytListColumns = createSelector(
     },
 );
 
-export const selectChytListTableSortState = (state: RootState) => state.chyt.listFilters.sortState;
+export const selectChytListTableSortState = (state: RootState) =>
+    selectCliqueState(state).listFilters.sortState;
 
 export const selectChytListTableSortStateByName = createSelector(
     [selectChytListTableSortState],

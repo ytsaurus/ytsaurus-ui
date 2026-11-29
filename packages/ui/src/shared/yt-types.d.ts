@@ -32,6 +32,9 @@ export interface ClusterUiConfig {
     enable_maintenance_api_nodes?: boolean;
     enable_maintenance_api_proxies?: boolean;
     chyt_controller_base_url?: string;
+    dq_controller_base_url?: string;
+    dq_controller_host?: string;
+    dq_clique_speclet_defaults?: Record<string, unknown>;
     livy_controller_base_url?: string;
     query_tracker_default_aco?: Record<Stage, string>;
     job_trace_url_template?: {

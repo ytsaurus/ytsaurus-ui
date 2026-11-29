@@ -11,5 +11,15 @@
   "field_pool": "Pool",
   "field_pool-placeholder": "Pool name...",
   "context_select-pool-for-start": "Select a pool to start the clique after creation.",
-  "action_start-after-creation": "Start after creation"
+  "action_start-after-creation": "Start after creation",
+  "title_dq-cliques": "DQ cliques",
+  "section_yt-access": "YT access",
+  "field_yt-user": "YT user",
+  "field_yt-token": "YT token",
+  "context_yt-token": "The token must belong to the specified YT user.",
+  "section_additional-options": "Additional configuration",
+  "field_additional-options": "Configuration overrides (YSON)",
+  "error_yson-map": "The configuration must be a YSON map.",
+  "error_coordinator-map": "The coordinator configuration must be a map.",
+  "error_credentials": "Enter credentials in the YT token field, not in the configuration."
 }

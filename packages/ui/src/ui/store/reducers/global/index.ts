@@ -5,7 +5,7 @@ import sortBy_ from 'lodash/sortBy';
 
 import i18n from './i18n';
 
-import {LOCATION_POP} from 'redux-location-state/lib/constants';
+import {LOCATION_POP, LOCATION_PUSH} from 'redux-location-state/lib/constants';
 
 import {YT} from '../../../config/yt-config';
 import {
@@ -46,6 +46,7 @@ export type PoolTree = {
 export type GlobalState = {
     title: string;
     page?: string;
+    pageId?: string;
     path?: string;
 
     cluster?: string;
@@ -311,7 +312,12 @@ export default (state = initialState, action: GloablStateAction): GlobalState =>
             return {...state, ...action.data};
 
         case LOCATION_POP:
-            return {...state, showLoginDialog: false};
+        case LOCATION_PUSH:
+            return {
+                ...state,
+                pageId: action.payload.pathname.split('/')[2],
+                ...(action.type === LOCATION_POP ? {showLoginDialog: false} : {}),
+            };
 
         default:
             return state;
@@ -328,8 +334,11 @@ export type GloablStateAction =
           | typeof UPDATE_CLUSTER.REQUEST
           | typeof UPDATE_CLUSTER.FINAL_SUCCESS
           | typeof MERGE_SCREEN
-          | typeof LOCATION_POP
       >
+    | {
+          type: typeof LOCATION_POP | typeof LOCATION_PUSH;
+          payload: {pathname: string};
+      }
     | ActionD<typeof INIT_CLUSTER_PARAMS.FAILURE, GlobalState['paramsError']>
     | ActionD<
           typeof INIT_CLUSTER_PARAMS.SUCCESS,

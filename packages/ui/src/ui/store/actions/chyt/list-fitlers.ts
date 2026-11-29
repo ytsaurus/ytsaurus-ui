@@ -1,3 +1,6 @@
+import {selectCliqueFamily} from '../../selectors/chyt/family';
+import {cliqueDispatch} from './family';
+
 import {type ThunkAction} from 'redux-thunk';
 
 import {CHYT_LIST_FILTERS} from '../../../constants/chyt-page';
@@ -14,8 +17,12 @@ type ChytFiltersThunkAction<T = unknown> = ThunkAction<
     ChytListFiltersAction
 >;
 
-export function chytUpdateListFilters(data: Partial<ChytListFilters>): ChytListFiltersAction {
-    return {type: CHYT_LIST_FILTERS, data};
+export function chytUpdateListFilters(data: Partial<ChytListFilters>): ChytFiltersThunkAction {
+    return (dispatch, getState) =>
+        cliqueDispatch<ChytListFiltersAction>(
+            dispatch,
+            selectCliqueFamily(getState()),
+        )({type: CHYT_LIST_FILTERS, data});
 }
 
 export function chytToggleSortState(
@@ -27,6 +34,6 @@ export function chytToggleSortState(
         const prevSortState = selectChytListTableSortState(getState());
         const sortState = updateSortStateArray(prevSortState, {column, order}, options);
 
-        dispatch({type: CHYT_LIST_FILTERS, data: {sortState}});
+        dispatch(chytUpdateListFilters({sortState}));
     };
 }

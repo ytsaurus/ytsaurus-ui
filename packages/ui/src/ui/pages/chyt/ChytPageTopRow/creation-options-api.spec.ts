@@ -1,9 +1,12 @@
 import axios from 'axios';
 
-import {chytApiAction} from '../../../utils/strawberryControllerApi';
+import {chytApiAction, dqApiAction} from '../../../utils/strawberryControllerApi';
 import {loadCreationOptions} from './creation-options-api';
 
-jest.mock('../../../utils/strawberryControllerApi', () => ({chytApiAction: jest.fn()}));
+jest.mock('../../../utils/strawberryControllerApi', () => ({
+    chytApiAction: jest.fn(),
+    dqApiAction: jest.fn(),
+}));
 const api = jest.mocked(chytApiAction);
 
 beforeEach(() => jest.resetAllMocks());
@@ -78,4 +81,35 @@ it('propagates request cancellation', async () => {
     await expect(loadCreationOptions('test-cluster', false, source.token)).rejects.toBe(
         source.token.reason,
     );
+});
+
+it('loads DQ resource descriptors from the DQ controller', async () => {
+    jest.mocked(dqApiAction).mockResolvedValueOnce({
+        commands: [{name: 'describe_default_options'}],
+        clusters: [],
+    });
+    jest.mocked(dqApiAction).mockResolvedValueOnce({
+        result: [
+            {
+                title: 'Resources',
+                hidden: false,
+                options: [
+                    {name: 'instance_count', type: 'int64', default_value: 2},
+                    {name: 'cpu_limit', type: 'int64', default_value: 4},
+                    {name: 'memory_limit', type: 'byte_count', default_value: 1024},
+                ],
+            },
+        ],
+    });
+    const options = await loadCreationOptions(
+        'test',
+        false,
+        axios.CancelToken.source().token,
+        'dq',
+    );
+    expect(options.resources).toMatchObject({
+        instanceCpu: {name: 'cpu_limit'},
+        instanceMemory: {name: 'memory_limit'},
+    });
+    expect(chytApiAction).not.toHaveBeenCalled();
 });

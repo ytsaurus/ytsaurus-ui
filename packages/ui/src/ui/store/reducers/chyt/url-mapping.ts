@@ -7,33 +7,42 @@ import {updateIfChanged} from '../../../utils/utils';
 import {type LocationParameters} from '../../../store/location';
 import {parseSortStateArray, serializeSortStateArray} from '../../../utils/url-mapping';
 
-export const chytListParams: LocationParameters = {
-    name: {
-        stateKey: 'chyt.listFilters.name',
-        initialState: initialState.name,
-    },
-    creator: {
-        stateKey: 'chyt.listFilters.creator',
-        initialState: initialState.creator,
-    },
-    state: {
-        stateKey: 'chyt.listFilters.state',
-        initialState: initialState.state,
-    },
-    sort: {
-        stateKey: 'chyt.listFilters.sortState',
-        initialState: initialState.sortState,
-        options: {
-            parse: parseSortStateArray,
-            serialize: serializeSortStateArray,
+function listParams(family: 'chyt' | 'dq'): LocationParameters {
+    return {
+        name: {
+            stateKey: `${family}.listFilters.name`,
+            initialState: initialState.name,
         },
-    },
-};
+        creator: {
+            stateKey: `${family}.listFilters.creator`,
+            initialState: initialState.creator,
+        },
+        state: {
+            stateKey: `${family}.listFilters.state`,
+            initialState: initialState.state,
+        },
+        sort: {
+            stateKey: `${family}.listFilters.sortState`,
+            initialState: initialState.sortState,
+            options: {
+                parse: parseSortStateArray,
+                serialize: serializeSortStateArray,
+            },
+        },
+    };
+}
 
-export function getGhytListPreparedState(state: RootState, {query}: {query: RootState}): RootState {
-    const queryData = query.chyt.listFilters;
+export const chytListParams = listParams('chyt');
+export const dqListParams = listParams('dq');
+
+export function getGhytListPreparedState(
+    state: RootState,
+    {query}: {query: RootState},
+    family: 'chyt' | 'dq' = 'chyt',
+): RootState {
+    const queryData = query[family].listFilters;
     return produce(state, (draftState) => {
-        const draft = draftState.chyt.listFilters;
+        const draft = draftState[family].listFilters;
 
         updateIfChanged(draft, 'name', queryData.name);
         updateIfChanged(draft, 'creator', queryData.creator);
@@ -41,3 +50,6 @@ export function getGhytListPreparedState(state: RootState, {query}: {query: Root
         updateIfChanged(draft, 'sortState', queryData.sortState, isEqual_);
     });
 }
+
+export const getDqListPreparedState = (state: RootState, params: {query: RootState}) =>
+    getGhytListPreparedState(state, params, 'dq');

@@ -1,3 +1,5 @@
+import {makeCliqueUrl} from '../../../../utils/app-url/makeCliqueUrl';
+import {selectCliqueFamily} from '../../../../store/selectors/chyt/family';
 import React from 'react';
 import {useDispatch, useSelector} from '../../../../store/redux-hooks';
 import cn from 'bem-cn-lite';
@@ -24,7 +26,7 @@ import {
     selectChytListVisibleColumns,
 } from '../../../../store/selectors/chyt';
 import {type ChytInfo} from '../../../../store/reducers/chyt/list';
-import {Page} from '../../../../../shared/constants/settings';
+
 import {CHYT_TABLE_TITLES} from '../../helpers/chyt-list-columns';
 import {OperationPool} from '../../../../components/OperationPool/OperationPool';
 import {useQueryWidgetSidePanel} from '../../../../pages/query-tracker/QueryWidget/side-panel';
@@ -37,6 +39,7 @@ import './ChytPageListTable.scss';
 const block = cn('chyt-page-list-table');
 
 function useChytListColumns(cluster: string, onSqlClick: (alias: string) => void) {
+    const family = useSelector(selectCliqueFamily);
     const checkedColumns = useSelector(selectChytListVisibleColumns);
 
     const columns: Array<Column<ChytInfo>> = React.useMemo(() => {
@@ -215,7 +218,7 @@ function useChytListColumns(cluster: string, onSqlClick: (alias: string) => void
                     return (
                         <div>
                             <Link
-                                url={`/${cluster}/${Page.CHYT}/${row.alias}`}
+                                url={makeCliqueUrl({cluster, family, alias: row.alias})}
                                 theme="primary"
                                 routed
                             >
@@ -259,7 +262,7 @@ function useChytListColumns(cluster: string, onSqlClick: (alias: string) => void
                 width: 60,
             } as Column<ChytInfo>,
         ];
-    }, [cluster, checkedColumns, onSqlClick]);
+    }, [cluster, family, checkedColumns, onSqlClick]);
 
     return columns;
 }

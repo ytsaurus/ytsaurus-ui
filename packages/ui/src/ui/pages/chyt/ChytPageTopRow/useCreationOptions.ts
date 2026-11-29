@@ -6,11 +6,17 @@ import {wrapApiPromiseByToaster} from '../../../utils/utils';
 import {type CreationOptions} from './creation-options';
 import {loadCreationOptions} from './creation-options-api';
 import i18n from './i18n';
+import {type CliqueFamily} from '../../../utils/strawberryControllerApi';
 
-export function useCreationOptions(cluster: string, isAdmin: boolean) {
+export function useCreationOptions(
+    cluster: string,
+    isAdmin: boolean,
+    family: CliqueFamily = 'chyt',
+) {
     const [requests] = React.useState(() => ({id: 0, cancelHelper: new CancelHelper()}));
     const [state, setState] = React.useState<{
         cluster: string;
+        family: CliqueFamily;
         isAdmin: boolean;
         loading: boolean;
         options?: CreationOptions;
@@ -23,11 +29,11 @@ export function useCreationOptions(cluster: string, isAdmin: boolean) {
             ++requests.id;
             requests.cancelHelper.removeAllRequests();
         };
-    }, [requests, cluster, isAdmin]);
+    }, [requests, cluster, isAdmin, family]);
 
     async function load() {
         const id = ++requests.id;
-        setState({cluster, isAdmin, loading: true});
+        setState({cluster, family, isAdmin, loading: true});
 
         try {
             const options = await wrapApiPromiseByToaster(
@@ -35,9 +41,10 @@ export function useCreationOptions(cluster: string, isAdmin: boolean) {
                     cluster,
                     isAdmin,
                     requests.cancelHelper.removeAllAndGenerateNextToken(),
+                    family,
                 ),
                 {
-                    toasterName: 'chytCreationOptions',
+                    toasterName: `${family}CreationOptions`,
                     skipSuccessToast: true,
                     errorTitle: i18n('alert_load-options-failed'),
                 },
@@ -47,19 +54,22 @@ export function useCreationOptions(cluster: string, isAdmin: boolean) {
                 return false;
             }
 
-            setState({cluster, isAdmin, loading: false, options});
+            setState({cluster, family, isAdmin, loading: false, options});
 
             return true;
         } catch (error) {
             if (id === requests.id && !isCancelled(error)) {
-                setState({cluster, isAdmin, loading: false});
+                setState({cluster, family, isAdmin, loading: false});
             }
 
             return false;
         }
     }
 
-    const current = state?.cluster === cluster && state.isAdmin === isAdmin ? state : undefined;
+    const current =
+        state?.cluster === cluster && state.isAdmin === isAdmin && state.family === family
+            ? state
+            : undefined;
 
     return {load, loading: current?.loading ?? false, options: current?.options};
 }

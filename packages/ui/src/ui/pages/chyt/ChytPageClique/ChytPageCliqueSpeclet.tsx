@@ -48,7 +48,7 @@ function useSpecletData({
     const dispatch = useDispatch();
     const alias = useSelector(selectChytCurrentAlias);
 
-    React.useMemo(() => {
+    React.useEffect(() => {
         if (alias && !skipLoad) {
             dispatch(chytLoadCliqueOptions(alias, showTooltipError));
         }

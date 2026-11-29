@@ -10,5 +10,6 @@
   "alert_health-reason": "Health reason",
   "field_incarnation-index": "Incarnation index",
   "field_yt-operation-state": "YT operation state",
-  "field_duration": "Duration"
+  "field_duration": "Duration",
+  "title_dq-clique": "DQ clique"
 }

@@ -313,6 +313,11 @@ export interface UIFactory {
               title?: string;
           };
 
+    parseCliqueOptionsYson?: (cluster: string, value: string) => Promise<unknown>;
+
+    getMonitoringComponentForDq():
+        undefined | {component: React.ComponentType<ChytMonitoringProps>};
+
     getMonitoringComponentForNavigationFlow():
         | undefined
         | {

@@ -1,3 +1,5 @@
+import {selectCliqueFamily} from '../chyt/family';
+
 import sortBy_ from 'lodash/sortBy';
 
 import {createSelector} from 'reselect';
@@ -214,4 +216,9 @@ export const selectSettingNavigationPanelExpanded = createSelector(
             return false;
         }
     },
+);
+
+export const selectCliqueNS = createSelector(
+    [selectClusterNS, selectCliqueFamily],
+    (clusterNS, family) => createNestedNS(family, clusterNS),
 );

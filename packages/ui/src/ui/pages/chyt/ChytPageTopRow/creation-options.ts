@@ -2,6 +2,7 @@ import {
     type OptionDescription,
     type OptionsGroup,
 } from '../../../containers/Dialog/df-dialog-utils';
+import {type CliqueFamily} from '../../../utils/strawberryControllerApi';
 
 type ResourceOption = Extract<OptionDescription, {type: 'int64' | 'uint64' | 'byte_count'}>;
 
@@ -9,7 +10,7 @@ export type CreationOptions = {
     resources?: ReturnType<typeof parseCreationOptions>;
 };
 
-export function parseCreationOptions(groups: OptionsGroup[]) {
+export function parseCreationOptions(groups: OptionsGroup[], family: CliqueFamily = 'chyt') {
     const options = groups.flatMap((group) => group.options);
 
     function resource(name: string, types: ResourceOption['type'][]): ResourceOption {
@@ -22,7 +23,9 @@ export function parseCreationOptions(groups: OptionsGroup[]) {
 
     return {
         instanceCount: resource('instance_count', ['int64', 'uint64']),
-        instanceCpu: resource('instance_cpu', ['int64', 'uint64']),
-        instanceMemory: resource('instance_total_memory', ['byte_count']),
+        instanceCpu: resource(family === 'dq' ? 'cpu_limit' : 'instance_cpu', ['int64', 'uint64']),
+        instanceMemory: resource(family === 'dq' ? 'memory_limit' : 'instance_total_memory', [
+            'byte_count',
+        ]),
     };
 }

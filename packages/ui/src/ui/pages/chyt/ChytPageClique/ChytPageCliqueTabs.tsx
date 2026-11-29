@@ -1,3 +1,4 @@
+import {selectCliqueFamily} from '../../../store/selectors/chyt/family';
 import React, {useEffect, useState} from 'react';
 import {Redirect, Route, Switch, useRouteMatch} from 'react-router';
 import {useSelector} from '../../../store/redux-hooks';
@@ -18,30 +19,43 @@ import {ChytPageCliqueMonitoring} from './ChytPageCliqueMonitoring';
 import i18n from './i18n';
 
 export function ChytPageCliqueTabs({className}: {className?: string}) {
+    const family = useSelector(selectCliqueFamily);
     const match = useRouteMatch();
 
     const ytCluster = useSelector(selectCluster);
     const chytAlias = useSelector(selectChytCurrentAlias);
     const [logsExist, setLogsExist] = useState(false);
 
-    const chytMonitoring = UIFactory.getMonitoringComponentForChyt();
+    const chytMonitoring: ReturnType<typeof UIFactory.getMonitoringComponentForChyt> =
+        family === 'dq'
+            ? UIFactory.getMonitoringComponentForDq()
+            : UIFactory.getMonitoringComponentForChyt();
 
     const logsPath = `//sys/strawberry/chyt/${chytAlias}/artifacts/system_log_tables/query_log/latest`;
 
     useEffect(() => {
+        let active = true;
+        setLogsExist(false);
         const checkLogsExist = async () => {
             try {
                 const {value} = await ytApiV4.exists({path: logsPath});
-                setLogsExist(value);
+                if (active) {
+                    setLogsExist(value);
+                }
             } catch {
-                setLogsExist(false);
+                if (active) {
+                    setLogsExist(false);
+                }
             }
         };
 
-        if (chytAlias) {
+        if (family === 'chyt' && chytAlias) {
             checkLogsExist();
         }
-    }, [chytAlias]);
+        return () => {
+            active = false;
+        };
+    }, [chytAlias, family, logsPath]);
 
     const tabProps = React.useMemo(() => {
         const {component, urlTemplate, title} = chytMonitoring ?? {};
@@ -59,7 +73,7 @@ export function ChytPageCliqueTabs({className}: {className?: string}) {
                       }
                     : {show: Boolean(component)},
                 [ChytCliquePageTab.QUERY_LOGS]: {
-                    show: logsExist,
+                    show: family === 'chyt' && logsExist,
                     external: true,
                     url: `/${ytCluster}/navigation?path=${logsPath}`,
                     routed: false,
@@ -73,7 +87,7 @@ export function ChytPageCliqueTabs({className}: {className?: string}) {
                 [ChytCliquePageTab.QUERY_LOGS]: i18n('tab-name_query-logs'),
             },
         );
-    }, [ytCluster, chytAlias, match.url, chytMonitoring]);
+    }, [ytCluster, chytAlias, match.url, chytMonitoring, family, logsExist, logsPath]);
 
     const allowMonitoring = Boolean(chytMonitoring?.component);
     return (

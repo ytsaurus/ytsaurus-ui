@@ -1,3 +1,4 @@
+import {type RootState} from '../../reducers';
 import {chytApiAction} from '../../../utils/strawberryControllerApi';
 import {chytCliqueCreate} from './list';
 
@@ -29,7 +30,7 @@ describe('create CHYT clique resources', () => {
             pool: 'test-pool',
             runAfterCreation: true,
             ...resources,
-        })(jest.fn(), jest.fn(), undefined);
+        })(jest.fn(), () => ({global: {pageId: 'chyt'}}) as RootState, undefined);
 
         const speclet = jest.mocked(chytApiAction).mock.calls[0][2] as {
             speclet_options: Record<string, unknown>;

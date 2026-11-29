@@ -1,5 +1,8 @@
+import {selectCliqueFamily} from '../../../store/selectors/chyt/family';
 import React from 'react';
-import {useDispatch} from '../../../store/redux-hooks';
+import {YTApiId, ytApiV4Id} from '../../../rum/rum-wrap-api';
+import {wrapApiPromiseByToaster} from '../../../utils/utils';
+import {useDispatch, useSelector} from '../../../store/redux-hooks';
 import cn from 'bem-cn-lite';
 
 import {Button, DropdownMenu, type DropdownMenuItem} from '@gravity-ui/uikit';
@@ -19,12 +22,40 @@ import i18n from './i18n';
 const block = cn('chyt-clique-actions');
 
 export function useCliqueOnSqlAction(openWidget: () => void) {
+    const family = useSelector(selectCliqueFamily);
     const cluster = useClusterFromLocation();
     const dispatch = useDispatch();
+    const requestId = React.useRef(0);
+    React.useEffect(
+        () => () => {
+            ++requestId.current;
+        },
+        [cluster, family],
+    );
 
     return React.useCallback(
         (alias: string) => {
-            if (!UIFactory.onChytAliasSqlClick) {
+            if (family === 'dq') {
+                const id = ++requestId.current;
+                wrapApiPromiseByToaster(
+                    ytApiV4Id.get<string>(YTApiId.dqQueryClusterName, {
+                        path: '//sys/@cluster_name',
+                    }),
+                    {toasterName: 'dqQueryCluster', skipSuccessToast: true},
+                )
+                    .then(({value}) => {
+                        if (id !== requestId.current) return;
+                        dispatch(
+                            updateQueryDraft({
+                                engine: QueryEngine.YQL,
+                                query: `PRAGMA DqEngine="force";\nPRAGMA dq.Clique=${JSON.stringify(`${value}.${alias}`)};\nSELECT 1;`,
+                                settings: {cluster: value},
+                            }),
+                        );
+                        openWidget();
+                    })
+                    .catch(() => undefined);
+            } else if (!UIFactory.onChytAliasSqlClick) {
                 setTimeout(() => {
                     dispatch(
                         updateQueryDraft({
@@ -39,7 +70,7 @@ export function useCliqueOnSqlAction(openWidget: () => void) {
                 UIFactory.onChytAliasSqlClick({alias, cluster});
             }
         },
-        [cluster, openWidget, dispatch],
+        [cluster, family, openWidget, dispatch],
     );
 }
 

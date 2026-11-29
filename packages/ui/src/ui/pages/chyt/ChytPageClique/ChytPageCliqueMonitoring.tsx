@@ -1,3 +1,4 @@
+import {selectCliqueFamily} from '../../../store/selectors/chyt/family';
 import React from 'react';
 import {useSelector} from '../../../store/redux-hooks';
 
@@ -7,10 +8,14 @@ import {selectChytCurrentAlias} from '../../../store/selectors/chyt';
 import {NoContent} from '../../../components/NoContent';
 
 export function ChytPageCliqueMonitoring() {
+    const family = useSelector(selectCliqueFamily);
     const cluster = useSelector(selectCluster);
     const alias = useSelector(selectChytCurrentAlias);
 
-    const {component: MonitoginComponnet} = UIFactory.getMonitoringComponentForChyt() ?? {};
+    const {component: MonitoginComponnet} =
+        (family === 'dq'
+            ? UIFactory.getMonitoringComponentForDq()
+            : UIFactory.getMonitoringComponentForChyt()) ?? {};
     if (!MonitoginComponnet) {
         return <NoContent />;
     }

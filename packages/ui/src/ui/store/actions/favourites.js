@@ -5,7 +5,7 @@ import find_ from 'lodash/find';
 import {
     selectAccountsNS,
     selectBundlesNS,
-    selectChytNS,
+    selectCliqueNS,
     selectClusterNS,
     selectGetSetting,
 } from '../../store/selectors/settings';
@@ -93,7 +93,7 @@ export function chytToggleFavourite(clique) {
     getMetrics().countEvent('chyt_toggle-favourites');
 
     return (dispatch, getState) => {
-        const chytNS = selectChytNS(getState());
+        const chytNS = selectCliqueNS(getState());
         return dispatch(toggleFavourite(clique, chytNS));
     };
 }

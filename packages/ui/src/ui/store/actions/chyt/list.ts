@@ -1,33 +1,44 @@
+import {withTotalResources} from '../../../pages/chyt/helpers/resources';
+import {selectCliqueColumnsSetting, selectCliqueFamily} from '../../selectors/chyt/family';
+import {cliqueDispatch, createCliqueLoader, getCliqueApi} from './family';
 import {type ThunkAction} from 'redux-thunk';
 
 import {type RootState} from '../../reducers';
 import {type ChytListAction} from '../../reducers/chyt/list';
 import {CHYT_LIST} from '../../../constants/chyt-page';
-import CancelHelper, {isCancelled} from '../../../utils/cancel-helper';
+import {isCancelled} from '../../../utils/cancel-helper';
 import {selectCluster} from '../../../store/selectors/global';
 import {selectIsAdmin} from '../../../store/selectors/global/is-developer';
 import {selectChytListVisibleColumns} from '../../../store/selectors/chyt';
 
-import {type StrawberryApi, chytApiAction} from '../../../utils/strawberryControllerApi';
+import {
+    type CliqueFamily,
+    type StrawberryApi,
+    type StrawberryListAttributes,
+} from '../../../utils/strawberryControllerApi';
 import {type SettingsThunkAction, setSettingByKey} from '../settings';
 
 import i18n from './i18n';
 
 type ChytListThunkAction<T> = ThunkAction<Promise<T>, RootState, unknown, ChytListAction>;
 
-const cancelHelper = new CancelHelper();
+const beginLoad = createCliqueLoader();
 
 export function chytLoadList(cluster: string): ChytListThunkAction<void> {
     return (dispatch, getState) => {
+        const family = selectCliqueFamily(getState());
+        const api = getCliqueApi(family);
+        const dispatchFamily = cliqueDispatch<ChytListAction>(dispatch, family);
         const state = getState();
         const isAdmin = selectIsAdmin(state);
+        const request = beginLoad(getState);
         const columns = selectChytListVisibleColumns(state);
 
-        dispatch({type: CHYT_LIST.REQUEST});
+        dispatchFamily({type: CHYT_LIST.REQUEST});
 
         const extraColumns = -1 === columns.indexOf('pool') ? ['pool' as const] : [];
 
-        const attributesSet = new Set([
+        const attributesSet = new Set<StrawberryListAttributes>([
             'yt_operation_id' as const,
             'creator' as const,
             'state' as const,
@@ -37,33 +48,46 @@ export function chytLoadList(cluster: string): ChytListThunkAction<void> {
             ...extraColumns,
         ]);
 
-        return chytApiAction(
+        if (family === 'dq') {
+            attributesSet.delete('total_cpu');
+            attributesSet.delete('total_memory');
+            attributesSet.add('instance_count');
+            attributesSet.add('cpu_limit');
+            attributesSet.add('memory_limit');
+        }
+        return api(
             'list',
             cluster,
             {attributes: [...attributesSet]},
-            {isAdmin, cancelToken: cancelHelper.removeAllAndGenerateNextToken()},
+            {isAdmin, cancelToken: request.cancelToken},
         )
             .then((data) => {
+                if (!request.isCurrent()) {
+                    return;
+                }
                 const items = data?.result?.map(({$value, $attributes = {}}) => {
                     return {
                         alias: $value,
-                        ...$attributes,
+                        ...withTotalResources($attributes),
                     };
                 });
 
-                dispatch({type: CHYT_LIST.SUCCESS, data: {data: {items}}});
+                dispatchFamily({type: CHYT_LIST.SUCCESS, data: {data: {items}}});
             })
             .catch((error) => {
-                if (!isCancelled(error)) {
-                    dispatch({type: CHYT_LIST.FAILURE, data: {error}});
+                if (request.isCurrent() && !isCancelled(error)) {
+                    dispatchFamily({type: CHYT_LIST.FAILURE, data: {error}});
                 }
             });
     };
 }
 
-function refreshChytList(cluster: string): ChytListThunkAction<void> {
+function refreshChytList(cluster: string, family: CliqueFamily): ChytListThunkAction<void> {
     return async (dispatch, getState) => {
-        if (getState().global.paramsCluster === cluster) {
+        if (
+            getState().global.paramsCluster === cluster &&
+            selectCliqueFamily(getState()) === family
+        ) {
             await dispatch(chytLoadList(cluster));
         }
     };
@@ -76,15 +100,17 @@ export function chytListAction<
     cluster: string,
     action: T,
     params: ApiItem['params'],
-    {skipLoadList}: {skipLoadList?: boolean} = {},
+    {skipLoadList, family: requestedFamily}: {skipLoadList?: boolean; family?: CliqueFamily} = {},
 ): ChytListThunkAction<ApiItem['response']> {
     return (dispatch, getState) => {
+        const family = requestedFamily ?? selectCliqueFamily(getState());
+        const api = getCliqueApi(family);
         const state = getState();
         const isAdmin = selectIsAdmin(state);
 
-        return chytApiAction(action, cluster, params, {isAdmin}).then((d) => {
+        return api(action, cluster, params, {isAdmin}).then((d) => {
             if (!skipLoadList) {
-                dispatch(refreshChytList(cluster));
+                dispatch(refreshChytList(cluster, family));
             }
             return d;
         });
@@ -101,13 +127,15 @@ export function chytCliqueCreate(params: {
     runAfterCreation: boolean;
 }): ChytListThunkAction<void> {
     return (dispatch, getState) => {
+        const family = selectCliqueFamily(getState());
+        const api = getCliqueApi(family);
         const state = getState();
         const cluster = params.cluster ?? selectCluster(state);
         const isAdmin = selectIsAdmin(state);
 
         const {alias, runAfterCreation, pool, instance_count, instance_cpu, instance_total_memory} =
             params;
-        return chytApiAction(
+        return api(
             'create',
             cluster,
             {
@@ -122,7 +150,7 @@ export function chytCliqueCreate(params: {
             },
             {isAdmin, successTitle: i18n('alert_clique-created', {alias})},
         ).finally(() => {
-            dispatch(refreshChytList(cluster));
+            dispatch(refreshChytList(cluster, family));
         });
     };
 }
@@ -131,9 +159,12 @@ export function chytSetVisibleColumns(
     cluster: string,
     columns: Array<string>,
 ): SettingsThunkAction {
-    return (dispatch) => {
-        return dispatch(setSettingByKey('global::chyt::list_columns', columns)).then(() => {
-            dispatch(refreshChytList(cluster));
-        });
+    return (dispatch, getState) => {
+        const family = selectCliqueFamily(getState());
+        return dispatch(setSettingByKey(selectCliqueColumnsSetting(getState()), columns)).then(
+            () => {
+                dispatch(refreshChytList(cluster, family));
+            },
+        );
     };
 }

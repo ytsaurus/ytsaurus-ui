@@ -1,3 +1,5 @@
+import {makeCliqueUrl} from '../../../utils/app-url/makeCliqueUrl';
+import {selectCliqueFamily} from '../../../store/selectors/chyt/family';
 import React from 'react';
 import {useDispatch, useSelector} from '../../../store/redux-hooks';
 import {type RouteComponentProps, useHistory} from 'react-router';
@@ -27,7 +29,6 @@ import {
     selectChytCliqueStartError,
 } from '../../../store/selectors/chyt/clique';
 import {useClusterFromLocation} from '../../../hooks/use-cluster';
-import {Page} from '../../../../shared/constants/settings';
 
 import {CHYT_TABLE_TITLES} from '../helpers/chyt-list-columns';
 import {CliqueState} from '../components/CliqueState';
@@ -40,20 +41,21 @@ import './ChytPageClique.scss';
 const block = cn('chyt-page-clique');
 
 export function ChytPageClique(props: RouteComponentProps<{alias: string}>) {
+    const family = useSelector(selectCliqueFamily);
     const dispatch = useDispatch();
     const history = useHistory();
     const cluster = useClusterFromLocation();
 
-    const {alias} = props.match.params;
+    const alias = decodeURIComponent(props.match.params.alias);
     const update = React.useCallback(() => {
         dispatch(chytCliqueLoad(alias, cluster));
     }, [alias, cluster, dispatch]);
 
     React.useEffect(() => {
         return () => {
-            dispatch(chytResetCurrentClique());
+            dispatch(chytResetCurrentClique(family));
         };
-    }, [alias, dispatch]);
+    }, [alias, family, dispatch]);
 
     const {pool} = useSelector(selectChytCliqueData) ?? {};
     const initialLoading = useSelector(selectChytCliqueInitialLoading);
@@ -67,7 +69,7 @@ export function ChytPageClique(props: RouteComponentProps<{alias: string}>) {
         <div className={block()}>
             <div className={block('header')}>
                 <Text variant="header-1">
-                    {i18n('title_chyt-clique')}{' '}
+                    {family === 'dq' ? i18n('title_dq-clique') : i18n('title_chyt-clique')}{' '}
                     <Text variant="header-1" color="secondary">
                         {alias}
                     </Text>
@@ -81,7 +83,7 @@ export function ChytPageClique(props: RouteComponentProps<{alias: string}>) {
                     showAllButtons
                     onAction={(action) => {
                         if (action === 'remove') {
-                            history.push(`/${cluster}/${Page.CHYT}`);
+                            history.push(makeCliqueUrl({cluster, family}));
                         } else {
                             update();
                         }

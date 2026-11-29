@@ -93,7 +93,12 @@ import {
 } from './reducers/chaos_cell_bundles/url-mapping';
 import {draftQueryParameters, getDraftQueryParameters} from './reducers/query-tracker/url_mapping';
 
-import {chytListParams, getGhytListPreparedState} from './reducers/chyt/url-mapping';
+import {
+    chytListParams,
+    dqListParams,
+    getDqListPreparedState,
+    getGhytListPreparedState,
+} from './reducers/chyt/url-mapping';
 
 import {type PathParameters} from '../store/location';
 
@@ -153,7 +158,9 @@ export const getMainLocations = (): Array<[string, PathParameters]> => [
     [`/*/${Page.ACCOUNTS}`, [accountOnlyParams, getAccountOnlyPreparedState]],
 
     [`/*/${Page.CHYT}`, [chytListParams, getGhytListPreparedState]],
+    [`/*/${Page.DQ}`, [dqListParams, getDqListPreparedState]],
     [`/*/${Page.CHYT}/*/${ChytCliquePageTab.MONITORING}`, [prometheusDashboardParams]],
+    [`/*/${Page.DQ}/*/${ChytCliquePageTab.MONITORING}`, [prometheusDashboardParams]],
 
     [`/*/${Page.DASHBOARD}`, [dashboardParams, getDashboardPreparedState]],
 
