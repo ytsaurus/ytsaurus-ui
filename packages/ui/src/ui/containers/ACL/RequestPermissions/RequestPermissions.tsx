@@ -338,8 +338,7 @@ function RequestPermissions(props: Props) {
             <div className={block(null, className)}>
                 <Button
                     className={buttonClassName}
-                    actionRole="secondary"
-                    view="action"
+                    view="outlined-action"
                     {...buttonProps}
                     onClick={handleShow}
                 >

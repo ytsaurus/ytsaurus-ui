@@ -220,7 +220,7 @@ function CreateChytButton() {
         <div className={block('create-clique')}>
             <Button
                 view="action"
-                actionRole="primary"
+                brand
                 loading={loading}
                 onClick={async () => {
                     if (visible && options) {

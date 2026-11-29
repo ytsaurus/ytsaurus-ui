@@ -38,7 +38,7 @@ function AccountCreate({className}: Props) {
     return (
         <span className={className}>
             <Button
-                actionRole="primary"
+                brand
                 view="action"
                 title={i18n('title_create-account')}
                 onClick={() => dispatch(openCreateModal())}

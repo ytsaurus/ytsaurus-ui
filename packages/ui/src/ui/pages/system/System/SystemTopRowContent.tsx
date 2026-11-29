@@ -38,7 +38,7 @@ export function CreateNotificationButton({clusterConfig}: {clusterConfig: Cluste
     return (
         <div className={block('create-notification')}>
             <Button
-                actionRole="primary"
+                brand
                 view="action"
                 title={i18n('action_create-notification')}
                 href={url}
