@@ -45,12 +45,7 @@ export default function CreatePoolButton() {
 
     return (
         <React.Fragment>
-            <Button
-                actionRole="primary"
-                view="action"
-                disabled={!allowRoot && isRoot}
-                onClick={handleShow}
-            >
+            <Button brand view="action" disabled={!allowRoot && isRoot} onClick={handleShow}>
                 {i18n('action_create-pool')}
             </Button>
             {visible && <CreatePoolDialog onClose={handleClose} />}

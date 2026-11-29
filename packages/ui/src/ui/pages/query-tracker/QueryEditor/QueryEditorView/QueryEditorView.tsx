@@ -113,7 +113,7 @@ export const QueryEditorView = memo<Props>(function QueryEditorView({
                 <div className="query-run-action">
                     <Flex gap={2} alignItems="center">
                         <Button
-                            actionRole="primary"
+                            brand
                             qa="qt-run"
                             view="action"
                             disabled={runButtonDisabled}

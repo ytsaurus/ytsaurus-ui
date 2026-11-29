@@ -235,7 +235,8 @@ export class MapNodeToolbarBase extends React.PureComponent<MapNodeToolbarProps,
                                     {...props}
                                     size="m"
                                     title={i18n('action_create-object')}
-                                    actionRole="primary"
+                                    view="action"
+                                    brand
                                 >
                                     {i18n('action_create-object')}
                                 </Button>
