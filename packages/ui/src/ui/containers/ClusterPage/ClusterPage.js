@@ -1,3 +1,4 @@
+import {DqPageLazy} from '../../pages/dq/lazy';
 import React, {Component, Fragment} from 'react';
 import {Redirect, Route, Switch, useLocation} from 'react-router';
 import {connect} from 'react-redux';
@@ -238,7 +239,7 @@ class ClusterPage extends Component {
                     <Route path={`/:cluster/${Page.USERS}`} component={UsersPageLazy} />
                     <Route path={`/:cluster/${Page.GROUPS}`} component={GroupsPageLazy} />
                     <Route path={`/:cluster/${Page.SCHEDULING}`} component={SchedulingLazy} />
-                    {allowDq && <Route path={`/:cluster/${Page.DQ}`} component={ChytPageLazy} />}
+                    {allowDq && <Route path={`/:cluster/${Page.DQ}`} component={DqPageLazy} />}
                     {allowChyt && (
                         <Route path={`/:cluster/${Page.CHYT}`} component={ChytPageLazy} />
                     )}

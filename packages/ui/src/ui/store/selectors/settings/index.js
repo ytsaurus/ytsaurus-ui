@@ -1,4 +1,4 @@
-import {selectCliqueFamily} from '../chyt/family';
+import {selectCliqueFamily} from '../cliques/family';
 
 import sortBy_ from 'lodash/sortBy';
 

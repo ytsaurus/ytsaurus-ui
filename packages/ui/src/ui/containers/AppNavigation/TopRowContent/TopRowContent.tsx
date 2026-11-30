@@ -1,3 +1,4 @@
+import {DqPageTopRowLazy} from '../../../pages/dq/lazy';
 import React from 'react';
 
 import {useSelector} from '../../../store/redux-hooks';
@@ -56,7 +57,7 @@ export default function TopRowContent() {
             />
             <Route path={`/:cluster/${Page.COMPONENTS}`} component={ComponentsTopRowLazy} />
             <Route path={`/:cluster/${Page.CHYT}`} component={ChytPageTopRowLazy} />
-            <Route path={`/:cluster/${Page.DQ}`} component={ChytPageTopRowLazy} />
+            <Route path={`/:cluster/${Page.DQ}`} component={DqPageTopRowLazy} />
             <Route
                 path={`/:cluster/${Page.QUERIES}`}
                 component={withLazyLoading(QueryTrackerTopRowLazy)}

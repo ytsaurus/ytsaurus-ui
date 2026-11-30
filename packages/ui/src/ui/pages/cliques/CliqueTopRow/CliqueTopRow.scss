@@ -1,0 +1,11 @@
+@use '../../../styles/mixins.scss';
+
+.clique-page-top-row {
+    &__alias-suggest {
+        min-width: 200px;
+    }
+
+    &__breadcrumbs {
+        @include mixins.top-row-breadcrumbs();
+    }
+}

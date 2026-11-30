@@ -16,7 +16,7 @@ import {
     type StrawberryCliqueHealthType,
     chytApiAction,
 } from '../../../../utils/strawberryControllerApi';
-import {defaultColumns} from '../../../../constants/chyt';
+import {defaultColumns} from '../../../../constants/cliques';
 import {type YTError, type YTHealth} from '../../../../types';
 import {Page} from '../../../../../shared/constants/settings';
 import {USE_MAX_SIZE} from '../../../../../shared/constants/yt-api';

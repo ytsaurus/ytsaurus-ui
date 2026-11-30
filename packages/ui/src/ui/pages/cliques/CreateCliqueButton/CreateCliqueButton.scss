@@ -1,0 +1,10 @@
+.create-clique-button {
+    &__create-clique {
+        padding-left: 1em;
+    }
+    &__create-dialog {
+        .df-dialog {
+            min-height: 280px;
+        }
+    }
+}
