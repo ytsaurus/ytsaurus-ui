@@ -58,7 +58,8 @@ async function strawberryProxyApiImpl(req: Request, res: Response) {
         );
     }
 
-    const isDeveloper = req.query.isDeveloper === 'true';
+    const isDeveloper =
+        req.cookies.ui_config_mode === 'developer' || req.query.isDeveloper === 'true';
     const config = await getPreloadedClusterUiConfig(cluster, req.ctx, isDeveloper);
     const baseUrl = config[baseUrlConfigParameter];
 
