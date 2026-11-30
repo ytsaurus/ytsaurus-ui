@@ -1,4 +1,4 @@
-import {Page, expect, test} from '@playwright/test';
+import {type Page, expect, test} from '@playwright/test';
 import {MOCK_DATE, makeClusterUrl} from '../../../utils';
 import {BasePage} from '../../../widgets/BasePage';
 import {replaceInnerHtml} from '../../../utils/dom';
@@ -158,7 +158,10 @@ test('Bundles - List - Tablet cells', async ({page}) => {
     await page.waitForSelector('pre.unipika');
 
     await replaceInnerHtml(page, {
-        '.elements-modal__header .elements-text': ID_PLACEHOLDER,
+        '.elements-modal__header': {
+            regex: '^(?:[0-9a-f]+-){3}[0-9a-f]+',
+            replacement: ID_PLACEHOLDER,
+        },
     });
 
     await expect(page).toHaveScreenshot();
