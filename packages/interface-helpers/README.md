@@ -2,6 +2,39 @@
 
 JavaScript helpers for YTsaurus platform UI
 
+## Development
+
+Sources live in `src`. JavaScript and TypeScript modules can coexist during the
+incremental migration; existing JavaScript is not type-checked. New TypeScript
+modules use strict checking and include generated declarations in the package.
+
+```sh
+npm run build
+npm run lint
+npm test -- --runInBand
+npm pack
+```
+
+The build runs `tsc` for ESM (`build/esm`) and CommonJS (`build/cjs`), then prepares
+`lib` from the CommonJS output. Existing `@ytsaurus/interface-helpers/lib/...` imports keep working.
+Both `build` and `lib` are generated directories. The package includes the CommonJS
+output and translation dictionaries; source files, tests and build configuration
+are excluded. Declarations inferred from legacy JavaScript are not published.
+
+ESM compilation preserves `import`/`export` in migrated modules. Legacy CommonJS
+sources keep their `require`/`module.exports` syntax even in `build/esm`. Public ESM
+entry points are introduced alongside module migrations; only `lib` is published
+at this stage.
+
+Jest runs existing `.spec.js` tests unchanged and supports `.spec.ts` through
+`ts-jest`, including TypeScript diagnostics. Migrate tests alongside their module;
+there are no TypeScript tests yet.
+
+`npm pack` and publishing build the package first. To validate an unpublished
+change in a consumer, install the resulting `.tgz` there and run its usual checks.
+Keep temporary dependency paths and lockfile changes out of commits. Automated
+delivery of these artifacts to Docker and CI is a separate workflow.
+
 ## Install
 
 `npm install --save @ytsaurus/interface-helpers`

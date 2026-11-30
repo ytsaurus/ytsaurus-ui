@@ -1,6 +1,10 @@
 {
     "extends": ["@gravity-ui/eslint-config", "@gravity-ui/eslint-config/prettier"],
     "root": true,
+    "ignorePatterns": ["build", "lib"],
+    "parserOptions": {
+        "sourceType": "module"
+    },
     "rules": {
         "new-cap": 0
     },

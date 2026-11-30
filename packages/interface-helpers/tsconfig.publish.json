@@ -1,0 +1,13 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "types": ["node"],
+    "declaration": true,
+    "noEmit": false,
+    "outDir": "build/esm",
+    "sourceMap": true,
+    "inlineSources": true
+  },
+  "exclude": ["src/**/*.spec.*"],
+  "include": ["src/**/*", "src/**/*.json"]
+}
