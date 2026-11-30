@@ -11,7 +11,7 @@ import {
     LOAD_REPLICAS_REQUEST,
     LOAD_REPLICAS_SUCCESS,
 } from '../../../../constants/navigation/content/replicated-table';
-import {YTApiId, ytApiV3, ytApiV3Id, ytApiV4Id} from '../../../../rum/rum-wrap-api';
+import {YTApiId, ytApiV3, ytApiV3Id} from '../../../../rum/rum-wrap-api';
 import {selectPath, selectTransaction} from '../../../../store/selectors/navigation';
 import {type YTError} from '../../../../types';
 import CancelHelper, {isCancelled} from '../../../../utils/cancel-helper';
@@ -22,7 +22,6 @@ import {
     type ReplicatedTableAction,
 } from '../../../reducers/navigation/content/replicated-table';
 import {setSettingByKey} from '../../settings/settings-base';
-import i18n from './i18n';
 import {
     selectReplicatedTableRequestKey,
     selectReplicatedTableSortSettings,
@@ -135,51 +134,6 @@ export function abortAndReset(): ReplicatedTableThunkAction {
     return (dispatch) => {
         requests.removeAllRequests();
         dispatch({type: LOAD_REPLICAS_CANCELLED});
-    };
-}
-
-export function updateEnableReplicatedTableTracker({
-    path,
-    type,
-    value,
-}: {
-    path: string;
-    type: string;
-    value?: boolean;
-}): ReplicatedTableThunkAction<Promise<void>> {
-    return async (dispatch) => {
-        const {updateView} = await import(/* webpackChunkName: "navigation-actions" */ '..');
-        if (type === 'chaos_replicated_table') {
-            const attrPath = path + '/@replication_card_id';
-            return ytApiV3Id
-                .get<string>(YTApiId.getReplicationCardId, {path: attrPath})
-                .then((replication_card_id) => {
-                    if (!replication_card_id) {
-                        return Promise.reject({
-                            message: i18n('alert_replication-card-id-empty'),
-                            attributes: {path: attrPath},
-                        });
-                    }
-                    return ytApiV4Id
-                        .alterReplicationCard(YTApiId.alterReplicationCard, {
-                            replication_card_id,
-                            enable_replicated_table_tracker: Boolean(value),
-                        })
-                        .then(() => {
-                            dispatch(updateView());
-                        });
-                });
-        }
-
-        return ytApiV3Id
-            .set(
-                YTApiId.setEnableReplicatedTableTracker,
-                {path: path + '/@replicated_table_options/enable_replicated_table_tracker'},
-                value,
-            )
-            .then(() => {
-                dispatch(updateView());
-            });
     };
 }
 
