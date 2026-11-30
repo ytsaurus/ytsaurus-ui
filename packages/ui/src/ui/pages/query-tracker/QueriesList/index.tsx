@@ -1,6 +1,7 @@
 import React, {useEffect, useRef} from 'react';
 import block from 'bem-cn-lite';
 import {Tab, TabList, TabPanel, TabProvider} from '@gravity-ui/uikit';
+import {QueriesSidebar} from '@gravity-ui/querieskit/widgets/QueriesSidebar';
 import {QueriesHistoryList} from './QueriesHistoryList';
 
 import {
@@ -76,6 +77,21 @@ export function QueriesList() {
         dispatch(applyListMode(tabId as QueriesListMode));
     };
 
+    if (useNewView) {
+        return (
+            <QueriesSidebar
+                className={b()}
+                activeTab={activeTab}
+                onActiveTabChange={handleTabSelect}
+                tabs={tabsList.map((tab) => ({
+                    id: tab,
+                    type: tab,
+                    renderContent: () => QueriesKitTabContent[tab] ?? TabContent[tab],
+                }))}
+            />
+        );
+    }
+
     return (
         <div className={b()}>
             <TabProvider value={activeTab} onUpdate={handleTabSelect}>
@@ -88,18 +104,8 @@ export function QueriesList() {
                 </TabList>
                 <div className={b('content')}>
                     {tabsList.map((tab) => (
-                        <TabPanel
-                            key={tab}
-                            value={tab}
-                            className={
-                                useNewView && QueriesKitTabContent[tab]
-                                    ? b('querieskit-panel')
-                                    : undefined
-                            }
-                        >
-                            {useNewView
-                                ? (QueriesKitTabContent[tab] ?? TabContent[tab])
-                                : TabContent[tab]}
+                        <TabPanel key={tab} value={tab}>
+                            {TabContent[tab]}
                         </TabPanel>
                     ))}
                 </div>
