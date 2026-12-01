@@ -41,7 +41,18 @@ delivery of these artifacts to Docker and CI is a separate workflow.
 
 ## Example
 
-hammer.format\['Bytes'\](123456789) ----> "117.74 MiB"
+The package root exports `hammer`, `ypath`, and `setLang`:
+
+```js
+const {hammer, setLang} = require('@ytsaurus/interface-helpers');
+
+hammer.format.Bytes(123456789); // '117.74 MiB'
+
+setLang('ru');
+hammer.format.BytesPerSecond(2048); // '2.00 КиБ/с'
+```
+
+Existing imports from `@ytsaurus/interface-helpers/lib/...` remain supported.
 
 ## Localization
 
