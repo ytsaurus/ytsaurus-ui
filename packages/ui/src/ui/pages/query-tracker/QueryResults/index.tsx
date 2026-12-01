@@ -20,6 +20,7 @@ import {
 
 import {selectSettingsQueryTrackerNewQueriesView} from '../../../store/selectors/settings/settings-queries';
 import {StatisticsTab} from '../querieskit/QueryResults/StatisticsTab/StatisticsTab';
+import {MetaTab} from '../querieskit/QueryResults/MetaTab/MetaTab';
 
 import './index.scss';
 import {ErrorTree} from './ErrorTree';
@@ -35,9 +36,10 @@ import {preparePlanNode} from '../Plan/services/preparePlanNode';
 import {type ProcessedNode} from '../Plan/utils';
 const b = block('query-results');
 
-const QueriesKitTabContent: Partial<Record<QueryResultTab, typeof YQLStatisticsTable>> = {
+const QueriesKitTabContent = {
     statistic: StatisticsTab,
-};
+    meta: MetaTab,
+} satisfies Partial<Record<QueryResultTab, typeof QueryMetaTable | typeof YQLStatisticsTable>>;
 
 type Props = {
     query: QueryItem;
@@ -99,7 +101,10 @@ export const QueryResults = memo<Props>(function QueryResults({
             return <ErrorTree rootError={query.error} />;
         }
         if (tabId === 'meta') {
-            return <QueryMetaTable query={query} />;
+            const MetaContent = useNewView
+                ? (QueriesKitTabContent[tabId] ?? QueryMetaTable)
+                : QueryMetaTable;
+            return <MetaContent query={query} />;
         }
         if (tabId === 'statistic') {
             const StatisticsContent = useNewView
