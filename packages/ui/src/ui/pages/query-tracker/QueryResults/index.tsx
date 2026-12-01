@@ -18,6 +18,9 @@ import {
     setUserChangeTab,
 } from '../../../store/reducers/query-tracker/queryTabsSlice';
 
+import {selectSettingsQueryTrackerNewQueriesView} from '../../../store/selectors/settings/settings-queries';
+import {StatisticsTab} from '../querieskit/QueryResults/StatisticsTab/StatisticsTab';
+
 import './index.scss';
 import {ErrorTree} from './ErrorTree';
 import {QueryProgress} from './QueryResultActions/QueryProgress';
@@ -31,6 +34,10 @@ import Plan from '../Plan/Plan';
 import {preparePlanNode} from '../Plan/services/preparePlanNode';
 import {type ProcessedNode} from '../Plan/utils';
 const b = block('query-results');
+
+const QueriesKitTabContent: Partial<Record<QueryResultTab, typeof YQLStatisticsTable>> = {
+    statistic: StatisticsTab,
+};
 
 type Props = {
     query: QueryItem;
@@ -46,6 +53,7 @@ export const QueryResults = memo<Props>(function QueryResults({
     minimized = false,
 }) {
     const dispatch = useDispatch();
+    const useNewView = useSelector(selectSettingsQueryTrackerNewQueriesView);
     const tabs = useSelector(selectQueryResultTabs);
     const activeTabId = useSelector(selectActiveQueryResultTab);
     const activeResultParams = useSelector(selectActiveResultParams);
@@ -72,7 +80,7 @@ export const QueryResults = memo<Props>(function QueryResults({
         dispatch(setActiveTab(id as QueryResultTab));
     };
 
-    const getTabContent = (tabId: string) => {
+    const getTabContent = (tabId: QueryResultTab) => {
         if (tabId?.includes('result')) {
             return (
                 <NotRenderUntilFirstVisible className={b('result-wrap')}>
@@ -94,9 +102,12 @@ export const QueryResults = memo<Props>(function QueryResults({
             return <QueryMetaTable query={query} />;
         }
         if (tabId === 'statistic') {
+            const StatisticsContent = useNewView
+                ? (QueriesKitTabContent[tabId] ?? YQLStatisticsTable)
+                : YQLStatisticsTable;
             return (
                 <NotRenderUntilFirstVisible>
-                    <YQLStatisticsTable />
+                    <StatisticsContent />
                 </NotRenderUntilFirstVisible>
             );
         }
