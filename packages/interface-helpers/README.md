@@ -1,58 +1,26 @@
 # interface-helpers
 
-JavaScript helpers for YTsaurus platform UI
-
-## Development
-
-Sources live in `src`. JavaScript and TypeScript modules can coexist during the
-incremental migration; existing JavaScript is not type-checked. New TypeScript
-modules use strict checking and include generated declarations in the package.
-
-```sh
-npm run build
-npm run lint
-npm test -- --runInBand
-npm pack
-```
-
-The build runs `tsc` for ESM (`build/esm`) and CommonJS (`build/cjs`), then prepares
-`lib` from the CommonJS output. Existing `@ytsaurus/interface-helpers/lib/...` imports keep working.
-Both `build` and `lib` are generated directories. The package includes the CommonJS
-output and translation dictionaries; source files, tests and build configuration
-are excluded. Declarations inferred from legacy JavaScript are not published.
-
-ESM compilation preserves `import`/`export` in migrated modules. Legacy CommonJS
-sources keep their `require`/`module.exports` syntax even in `build/esm`. Public ESM
-entry points are introduced alongside module migrations; only `lib` is published
-at this stage.
-
-Jest runs existing `.spec.js` tests unchanged and supports `.spec.ts` through
-`ts-jest`, including TypeScript diagnostics. Migrate tests alongside their module;
-there are no TypeScript tests yet.
-
-`npm pack` and publishing build the package first. To validate an unpublished
-change in a consumer, install the resulting `.tgz` there and run its usual checks.
-Keep temporary dependency paths and lockfile changes out of commits. Automated
-delivery of these artifacts to Docker and CI is a separate workflow.
+Formatting, value inspection, and YPath helpers for YTsaurus platform UI.
 
 ## Install
 
-`npm install --save @ytsaurus/interface-helpers`
+```sh
+npm install --save @ytsaurus/interface-helpers
+```
 
-## Example
+## Usage
 
 The package root exports `hammer`, `ypath`, and `setLang`:
 
 ```js
-const {hammer, setLang} = require('@ytsaurus/interface-helpers');
+const {hammer, ypath} = require('@ytsaurus/interface-helpers');
 
 hammer.format.Bytes(123456789); // '117.74 MiB'
-
-setLang('ru');
-hammer.format.BytesPerSecond(2048); // '2.00 КиБ/с'
+ypath.getValue({price: {$value: 42}}, '/price'); // 42
 ```
 
-Existing imports from `@ytsaurus/interface-helpers/lib/...` remain supported.
+Individual modules are available at `@ytsaurus/interface-helpers/lib/hammer`,
+`@ytsaurus/interface-helpers/lib/ypath`, and `@ytsaurus/interface-helpers/lib/i18n`.
 
 ## Localization
 
@@ -60,8 +28,8 @@ Formatters use English by default and support Russian. Set the language when
 initializing the application and whenever its language changes:
 
 ```js
-const {setLang} = require('@ytsaurus/interface-helpers/lib/i18n');
-const {format} = require('@ytsaurus/interface-helpers/lib/hammer');
+const {hammer, setLang} = require('@ytsaurus/interface-helpers');
+const {format} = hammer;
 
 setLang('ru');
 format.NumberPerSecond(1250, {measure: 'строк'}); // '1 250 строк/с'
@@ -78,10 +46,38 @@ the per-second suffix without translating the label or converting the value.
 The value must already be expressed in the supplied unit.
 
 The language also controls the labels in `Bytes`, `TimeDuration`, `vCores`, and
-`RowsPerSecond`. Numeric formatting, scale selection, and handling of missing
-values remain unchanged.
+`RowsPerSecond`. Language selection does not affect numeric formatting, scale
+selection, or handling of missing values.
 
 `setLang` is synchronous and only switches the library's translations. The
 application configures date localization separately through the shared
 `@gravity-ui/date-utils` dependency: await `settings.loadLocale(lang)`, then call
 `settings.setLocale(lang)`.
+
+## Development
+
+Sources live in `src`. The build accepts JavaScript and TypeScript. TypeScript
+uses strict checking; JavaScript type checking is disabled.
+
+```sh
+npm run build
+npm run lint
+npm test -- --runInBand
+npm pack
+```
+
+`npm run build` compiles sources with `tsc` into `build/esm` and `build/cjs`, then
+prepares the published CommonJS files in `lib`. The npm package contains `lib`,
+including translation dictionaries and declarations generated from TypeScript
+sources. Declarations inferred from JavaScript are excluded.
+
+The ESM target preserves `import`/`export` syntax. CommonJS source files retain
+`require`/`module.exports` in both build targets. `build/esm` is not included in
+the npm package.
+
+Jest runs `src/**/*.spec.js` and `src/**/*.spec.ts`. TypeScript tests use
+`ts-jest` with type diagnostics enabled.
+
+`npm pack` and `npm publish` run the build automatically. To check the package in
+a consuming application, install the `.tgz` produced by `npm pack` and run the
+application's checks.
