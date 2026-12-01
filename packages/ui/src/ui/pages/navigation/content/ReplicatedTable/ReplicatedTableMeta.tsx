@@ -1,6 +1,6 @@
 import React from 'react';
 import cn from 'bem-cn-lite';
-import {updateEnableReplicatedTableTracker} from '../../../../store/actions/navigation/content/replicated-table';
+import {updateEnableReplicatedTableTracker} from '../../../../store/actions/navigation/content/replicated-table-tracker';
 
 import './ReplicatedTable.scss';
 import TableMeta from '../Table/TableMeta/TableMeta';
