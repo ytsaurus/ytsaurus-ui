@@ -1,6 +1,7 @@
 import {useCallback, useEffect, useRef, useState} from 'react';
 import {type CanvasBlock, type Graph, type TBlock} from '@gravity-ui/graph';
-import {type GraphMouseEvent} from '@gravity-ui/graph/build/graphEvents';
+
+import {type GraphMouseEnterEvent} from '../types';
 
 const TIMEOUT = 300;
 const CLOSE_DELAY = 300;
@@ -21,7 +22,7 @@ export function useHoverBlock<B extends TBlock>(
     }, []);
 
     const handleOnGraphMouseEnter = useCallback(
-        ({detail}: GraphMouseEvent) => {
+        ({detail}: GraphMouseEnterEvent) => {
             const targetBlock = isBlockNode(detail.target) ? detail.target : undefined;
 
             clearTimeout(timerId.current);
