@@ -1,4 +1,5 @@
 import moment from 'moment';
+import {setLang as queriesKitSetLang} from '@gravity-ui/querieskit/i18n';
 
 import {I18N, type KeyData, type KeysData} from '@gravity-ui/i18n';
 import {setLang as ytsaurusSomponentsSetLang} from '@ytsaurus/components';
@@ -15,6 +16,7 @@ ytSetLang('en');
 
 export function ytSetLang(lang: AppLang) {
     interfaceHelpersSetLang(lang);
+    queriesKitSetLang(lang);
     i18n.setLang(lang);
     ytsaurusSomponentsSetLang(lang);
     configure({lang});
