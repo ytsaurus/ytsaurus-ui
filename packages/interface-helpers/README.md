@@ -19,8 +19,9 @@ hammer.format.Bytes(123456789); // '117.74 MiB'
 ypath.getValue({price: {$value: 42}}, '/price'); // 42
 ```
 
-Individual modules are available at `@ytsaurus/interface-helpers/lib/hammer`,
-`@ytsaurus/interface-helpers/lib/ypath`, and `@ytsaurus/interface-helpers/lib/i18n`.
+`hammer` groups formatters (`format`), value inspection helpers (`type`), and
+utility functions (`utils`). `ypath` provides helpers for reading YSON values
+and attributes and parsing YPath expressions.
 
 ## Localization
 
@@ -66,14 +67,14 @@ npm test -- --runInBand
 npm pack
 ```
 
-`npm run build` compiles sources with `tsc` into `build/esm` and `build/cjs`, then
-prepares the published CommonJS files in `lib`. The npm package contains `lib`,
-including translation dictionaries and declarations generated from TypeScript
-sources. Declarations inferred from JavaScript are excluded.
+`npm run build` compiles sources with `tsc` into `build/esm` and `build/cjs`.
+Both directories are included in the npm package with translation dictionaries
+and source maps. The package uses `build/cjs/index.js` as its CommonJS entry
+point and `build/esm/index.js` as its bundler entry point. Type declarations are
+not emitted.
 
 The ESM target preserves `import`/`export` syntax. CommonJS source files retain
-`require`/`module.exports` in both build targets. `build/esm` is not included in
-the npm package.
+`require`/`module.exports` in both build targets.
 
 Jest runs `src/**/*.spec.js` and `src/**/*.spec.ts`. TypeScript tests use
 `ts-jest` with type diagnostics enabled.

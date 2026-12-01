@@ -2,7 +2,6 @@
 npm-debug.log
 node_modules
 build/
-lib/
 *.tgz
 
 #personal

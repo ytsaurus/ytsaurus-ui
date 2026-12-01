@@ -2,7 +2,7 @@
   "extends": "./tsconfig.json",
   "compilerOptions": {
     "types": ["node"],
-    "declaration": true,
+    "declaration": false,
     "noEmit": false,
     "outDir": "build/esm",
     "sourceMap": true,

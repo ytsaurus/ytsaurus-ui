@@ -12,9 +12,11 @@
     "lodash": "^4.17.15"
   },
   "private": false,
-  "main": "lib/index.js",
+  "main": "build/cjs/index.js",
+  "module": "build/esm/index.js",
   "files": [
-    "lib"
+    "build/cjs",
+    "build/esm"
   ],
   "devDependencies": {
     "@gravity-ui/date-utils": "^2.6.0",
@@ -32,7 +34,7 @@
     "typescript": "~5.9.3"
   },
   "scripts": {
-    "build": "rm -rf build && tsc -p tsconfig.publish.json && tsc -p tsconfig.publish.json --module commonjs --moduleResolution node --outDir build/cjs && node scripts/prepare-lib.js",
+    "build": "rm -rf build && tsc -p tsconfig.publish.json && tsc -p tsconfig.publish.json --module commonjs --moduleResolution node --outDir build/cjs",
     "deps:install": "npm ci",
     "prepack": "npm run build",
     "lint": "npm run lint:js",
