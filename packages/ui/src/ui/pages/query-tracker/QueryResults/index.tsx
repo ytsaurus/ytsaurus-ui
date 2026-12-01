@@ -11,6 +11,7 @@ import NotRenderUntilFirstVisible from '../NotRenderUntilFirstVisible/NotRenderU
 import {PlanActions, type PlanView} from '../Plan/PlanActions';
 import {QueryResultContainer} from './QueryResultContainer';
 import {QueryChartTab} from './QueryChartTab';
+import {ChartsTabLazy} from '../querieskit/QueryResults/ChartsTab/lazy';
 import {extractOperationIdToCluster} from './helpers/extractOperationIdToCluster';
 import {
     type QueryResultTab,
@@ -97,7 +98,19 @@ export const QueryResults = memo<Props>(function QueryResults({
         if (tabId?.includes('chart-tab')) {
             return (
                 <NotRenderUntilFirstVisible className={b('result-wrap')}>
-                    <QueryChartTab query={query} resultIndex={parseResultTabIndex(tabId) || 0} />
+                    {useNewView ? (
+                        <ChartsTabLazy
+                            key={`${query.id}/${tabId}`}
+                            query={query}
+                            resultIndex={parseResultTabIndex(tabId) || 0}
+                            active={!minimized && activeTabId === tabId}
+                        />
+                    ) : (
+                        <QueryChartTab
+                            query={query}
+                            resultIndex={parseResultTabIndex(tabId) || 0}
+                        />
+                    )}
                 </NotRenderUntilFirstVisible>
             );
         }
