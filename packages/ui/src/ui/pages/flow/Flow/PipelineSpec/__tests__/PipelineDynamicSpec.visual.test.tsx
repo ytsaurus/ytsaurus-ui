@@ -933,7 +933,7 @@ for (const theme of ['light', 'dark'] as const) {
     }) => {
         await router.use(dynamicSpecHandler(zeroDiffSnapshot));
         await page.emulateMedia({colorScheme: theme});
-        await mount(<PipelineDynamicSpecStories.ZeroDiff />);
+        await mount(<PipelineDynamicSpecStories.ZeroDiff />, {width: 1240});
         await page.getByRole('radio', {name: 'Patches', exact: true}).click();
         await page.evaluate((selectedTheme) => {
             document.body.classList.remove('theme-light', 'theme-dark');
