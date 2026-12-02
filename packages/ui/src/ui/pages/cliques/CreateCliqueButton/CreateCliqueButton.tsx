@@ -35,7 +35,6 @@ export type CliqueCreationValues = {
 
 type CreateCliqueButtonProps<T extends CliqueCreationValues> = {
     family: CliqueFamily;
-    size?: 'l';
     fields?: DialogField<T>[];
     initialValues: (defaultPoolTree: string, resources: CreationOptions['resources']) => Partial<T>;
     onCreate: (values: T) => Promise<unknown>;
@@ -55,7 +54,6 @@ export function getDefaultCreationValues(
 
 export function CreateCliqueButton<T extends CliqueCreationValues>({
     family,
-    size,
     fields = [],
     initialValues,
     onCreate,
@@ -100,7 +98,6 @@ export function CreateCliqueButton<T extends CliqueCreationValues>({
                     {({defaultPoolTree}) => (
                         <YTDFDialog<T>
                             visible
-                            size={size}
                             className={block('create-dialog')}
                             headerProps={{title: i18n('action_create-clique')}}
                             onClose={() => setVisible(false)}

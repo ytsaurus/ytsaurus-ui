@@ -189,45 +189,25 @@ favourites and list settings. To enable the DQ navigation item, set
 from the UI server. For a reverse proxy that routes by the HTTP Host header, also
 set `dq_controller_host`. CHYT continues to use `chyt_controller_base_url`.
 
-`//sys/@ui_config/dq_clique_speclet_defaults` is an optional map of deployment
-settings for the creation dialog. It uses the controller's nested speclet format;
-legacy flat fields such as `yt_user`, `worker_capacity` and `grpc_port` are not
-converted automatically. For example:
+The creation dialog contains the alias, instance count, CPU/memory overrides,
+pool and network project. Resource defaults and limits come from
+`describe_default_options`. Start is enabled initially and requires a pool.
 
-```yson
-{
-    instance_count = 1;
-    cpu_limit = 2;
-    memory_limit = 8589934592;
-    pool = "dq";
-    pool_trees = ["default"];
-    coordinator = {
-        proxy_address = "my-cluster.example.com";
-        cluster_name = "my-cluster";
-        prefix = "//sys/dq";
-        user = "dq-user";
-    };
-    backend = {worker_capacity = 5;};
-    service = {log_level = "INFO";};
-}
-```
+Configure deployment defaults and YT credentials on the DQ controller. The UI
+sends neither `yt_user` nor `secrets.YT_TOKEN`; the controller selects credentials
+for the cluster and supplies the service alias and coordinator path. UI-side
+`dq_clique_speclet_defaults` is no longer used.
 
-The form takes resource bounds and defaults from `describe_default_options`.
-Values in `dq_clique_speclet_defaults` initialize the editable resource, pool and
-user fields; other deployment fields are preserved. Application settings belong
-under `service`, `coordinator`, `backend` and `scheduler`. Omitted settings use
-controller/runtime defaults, including ports. Start is enabled initially and
-requires a pool.
+The edit dialog uses vertical tabs like CHYT. Common parameters and resources
+come from `describe_options`; explicit values come from `get_speclet`. Additional
+DQ groups cover containers, layers, environment, runtime data, and the nested
+`service`, `coordinator`, `backend` and `scheduler` sections. Structured settings
+use the same JSON editor as CHYT. Changes are sent through `edit_options`;
+clearing an override removes it so the controller defaults apply again.
 
-The YT token must belong to the selected YT user. It is sent separately as
-`secrets.YT_TOKEN`, while the user is stored in `speclet_options.coordinator.user`.
-Do not put tokens, token files, vault references or secrets in cluster defaults
-or the additional speclet configuration.
-
-An installation can provide `UIFactory.parseCliqueOptionsYson` to enable the
-optional YSON editor. Its map is merged recursively into deployment defaults;
-lists and scalar values replace defaults. The explicit form fields take
-precedence over this map. Parsing failures must not expose the submitted text.
+Use snake_case names inside application sections, for example
+`{"worker_capacity": 5}` in Backend or `{"log_level": "INFO"}` in Service.
+Do not put credentials, token files or vault references in configuration sections.
 
 The DQ Monitoring tab is available when an installation supplies
 `UIFactory.getMonitoringComponentForDq`. The component receives `cluster` and `alias`. DQ does not display CHYT query-log

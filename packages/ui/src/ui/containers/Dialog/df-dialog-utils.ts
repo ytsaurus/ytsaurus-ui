@@ -11,16 +11,14 @@ export type OptionsGroup = {
 
 export type OptionDescription =
     | (Option<'string', string> & {choices?: Array<string>})
-    | Option<'bool', boolean>
+    | (Option<'bool', boolean> & {allowDefault?: boolean})
     | (Option<'uint64' | 'int64' | 'byte_count', number> & {
           max_value?: number;
           min_value?: number;
       })
-    | Option<'yson', JsonAsString>
+    | Option<'yson', unknown>
     | Option<'path' | 'pool', string>
     | Option<'pool_trees', string[]>;
-
-export type JsonAsString = string;
 
 export type Option<TypeName extends string, T> = {
     name: string;
@@ -44,6 +42,9 @@ const CONVERTER: Record<string, ReturnType<typeof makeConverter>> = {
             return {value: value !== undefined ? JSON.stringify(value, null, 2) : undefined};
         },
         fromFieldValue(value: any, oldV?: any) {
+            if (!value?.value?.trim()) {
+                return undefined;
+            }
             try {
                 return JSON.parse(value.value);
             } catch {
@@ -57,6 +58,14 @@ const CONVERTER: Record<string, ReturnType<typeof makeConverter>> = {
         },
         fromFieldValue(value: any, _oldV?: any) {
             return value !== undefined ? JSON.parse(value) : undefined;
+        },
+    },
+    optional_boolean: {
+        toFieldValue(value: unknown) {
+            return typeof value === 'boolean' ? [String(value)] : [];
+        },
+        fromFieldValue(value: string[]) {
+            return value?.length ? value[0] === 'true' : undefined;
         },
     },
     string_with_choices: {
@@ -117,6 +126,22 @@ export function descriptionToDialogField<T = unknown>(
             }
         }
         case 'bool':
+            if (item.allowDefault) {
+                return {
+                    ...common,
+                    type: 'select',
+                    extras: {
+                        ...extras,
+                        width: 'max',
+                        hasClear: true,
+                        options: [
+                            {value: 'true', content: 'true'},
+                            {value: 'false', content: 'false'},
+                        ],
+                    },
+                    converter: CONVERTER.optional_boolean,
+                };
+            }
             return {
                 ...common,
                 type: 'tumbler',

@@ -1,11 +1,3 @@
 {
-  "section_yt-access": "YT access",
-  "field_yt-user": "YT user",
-  "field_yt-token": "YT token",
-  "context_yt-token": "The token must belong to the specified YT user.",
-  "section_additional-options": "Additional configuration",
-  "field_additional-options": "Configuration overrides (YSON)",
-  "error_yson-map": "The configuration must be a YSON map.",
-  "error_coordinator-map": "The coordinator configuration must be a map.",
-  "error_credentials": "Enter credentials in the YT token field, not in the configuration."
+  "field_network-project": "Network project"
 }

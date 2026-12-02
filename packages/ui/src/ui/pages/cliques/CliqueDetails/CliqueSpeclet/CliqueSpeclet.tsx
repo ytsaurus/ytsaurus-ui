@@ -1,6 +1,7 @@
 import React from 'react';
 import {useDispatch, useSelector} from '../../../../store/redux-hooks';
 import reduce_ from 'lodash/reduce';
+import isEqual_ from 'lodash/isEqual';
 import cn from 'bem-cn-lite';
 
 import Button from '../../../../components/Button/Button';
@@ -202,7 +203,7 @@ function CliqueSpecletEditDialog({
         linkPoolWithPoolTree(groups);
 
         return groups;
-    }, [data, allowEdit, unipikaSettings]);
+    }, [data, allowEdit, unipikaSettings, defaultPoolTree]);
 
     return (
         <React.Fragment>
@@ -222,7 +223,6 @@ function CliqueSpecletEditDialog({
                         {},
                     );
 
-                    const {restart_on_speclet_change} = values as any;
                     const initials = reduce_(
                         initialValues,
                         (acc, tabValues) => {
@@ -235,25 +235,27 @@ function CliqueSpecletEditDialog({
                         (acc, value, key) => {
                             const oldValue = initials[key as keyof typeof initials];
                             const {converter} = fieldTypeByName[key];
-                            const oldV = converter.fromFieldValue(oldValue);
-                            const v = converter.fromFieldValue(value, oldV);
-                            if (v !== oldV) {
-                                if (v !== null && v !== undefined && v !== '') {
-                                    acc[key] = v;
-                                } else {
-                                    acc[key] = undefined;
-                                }
+                            const oldV = converter.fromFieldValue(oldValue) ?? undefined;
+                            const v = converter.fromFieldValue(value, oldV) ?? undefined;
+                            // Empty controls and missing overrides both mean "use the default".
+                            const previous = oldV === '' ? undefined : oldV;
+                            const next = v === '' ? undefined : v;
+                            if (!isEqual_(next, previous)) {
+                                acc[key] = next;
                             }
                             return acc;
                         },
-                        {restart_on_speclet_change} as Record<string, unknown>,
+                        {} as Record<string, unknown>,
                     );
 
                     return dispatch(cliqueEditOptions(alias, diff))
                         .then(() => {
                             setError(undefined);
                         })
-                        .catch((e: any) => setError(e));
+                        .catch((e: YTError) => {
+                            setError(e);
+                            throw e;
+                        });
                 }}
                 fields={fields}
                 initialValues={initialValues}

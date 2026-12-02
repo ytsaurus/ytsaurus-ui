@@ -2,6 +2,7 @@ import {selectCliqueFamily} from '../../selectors/cliques/family';
 import {selectCliqueCurrentAlias} from '../../selectors/cliques';
 import {cliqueDispatch, createCliqueLoader, getCliqueApi} from './family';
 import {type ThunkAction} from 'redux-thunk';
+import {cliqueConfigs} from '../../../config/cliques';
 
 import {isCancelled} from '../../../utils/cancel-helper';
 import {wrapApiPromiseByToaster} from '../../../utils/utils';
@@ -32,16 +33,18 @@ export function cliqueLoadCliqueOptions(
         const request = beginLoad(getState);
         dispatchFamily({type: CLIQUE_OPTIONS.REQUEST, data: {dataAlias: alias}});
 
+        const {prepareOptions} = cliqueConfigs[family];
+        const requestOptions = {isAdmin, cancelToken: request.cancelToken, skipErrorToast: true};
+        const options = api('describe_options', cluster, {alias}, requestOptions);
+        const speclet = prepareOptions
+            ? api('get_speclet', cluster, {alias}, requestOptions)
+            : undefined;
+
         return wrapApiPromiseByToaster(
-            api(
-                'describe_options',
-                cluster,
-                {alias},
-                {
-                    isAdmin,
-                    cancelToken: request.cancelToken,
-                    skipErrorToast: true,
-                },
+            Promise.all([options, speclet]).then(([description, rawSpeclet]) =>
+                prepareOptions
+                    ? prepareOptions(description.result, rawSpeclet?.result)
+                    : description.result,
             ),
             {
                 toasterName: 'cliqueLoadCliqueOptions_' + alias,
@@ -55,7 +58,7 @@ export function cliqueLoadCliqueOptions(
                 }
                 dispatchFamily({
                     type: CLIQUE_OPTIONS.SUCCESS,
-                    data: {data: data.result, dataAlias: alias},
+                    data: {data, dataAlias: alias},
                 });
             })
             .catch((error) => {
