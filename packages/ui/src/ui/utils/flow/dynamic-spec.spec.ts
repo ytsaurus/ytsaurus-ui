@@ -7,6 +7,7 @@ import {
     dynamicSpecPathParts,
     dynamicSpecSource,
     encodeDynamicSpecValue,
+    toDynamicSpecPatchChange,
 } from './dynamic-spec';
 
 describe('dynamic spec blame', () => {
@@ -92,6 +93,21 @@ describe('dynamic spec patch editing', () => {
         ).toEqual([{path: ['computations', 'noop'], value: {batch_duration: 1002, limit: 10000}}]);
         expect(patch.changes[0].value.batch_duration).toBe(1001);
     });
+    it('preserves explicit removals when editing a sibling, and allows assigning a value again', () => {
+        const removal = {path: '/optional', remove: true} as const;
+        const mixed = {...patch, changes: [removal, {path: '/count', value: 1}]};
+        const diff = dynamicSpecPatchDiff(mixed);
+        expect(diff).toEqual({optional: null, count: 1});
+        expect(
+            dynamicSpecPatchChangesFromDiff(mixed, {...diff, count: 2}).map(
+                toDynamicSpecPatchChange,
+            ),
+        ).toEqual([removal, {path: '/count', value: 2}]);
+        expect(
+            dynamicSpecPatchChangesFromDiff(mixed, {optional: 5}).map(toDynamicSpecPatchChange),
+        ).toEqual([{path: '/optional', value: 5}]);
+    });
+
     it('round-trips escaped YPath keys', () => {
         const parts = ['computations', 'a/b', 'key\\name', '@value'];
         expect(dynamicSpecPathParts(dynamicSpecPath(parts))).toEqual(parts);
@@ -148,12 +164,19 @@ describe('root dynamic spec diff', () => {
             {path: ['title'], value: encodeDynamicSpecValue('Причина', 'ascii')},
         ]);
     });
-    it.each([{}, {computations: {}}])('marks removed maps or fields for rejection: %j', (after) => {
+    it.each([{}, {computations: {}}])('records the path of a removed map or field: %j', (after) => {
         expect(dynamicSpecEdits({computations: {noop: {limit: 4}}}, after)).toEqual([
             {
                 path: Object.keys(after).length ? ['computations', 'noop'] : ['computations'],
                 value: undefined,
             },
+        ]);
+    });
+    it('distinguishes removing a field from setting a YSON entity', () => {
+        const changes = dynamicSpecEdits({'a/b': 1, keep: 2}, {keep: null});
+        expect(changes.map(toDynamicSpecPatchChange)).toEqual([
+            {path: '/a\\/b', remove: true},
+            {path: '/keep', value: null},
         ]);
     });
     it('treats an edited list as one Set and detects lifecycle changes explicitly', () => {
