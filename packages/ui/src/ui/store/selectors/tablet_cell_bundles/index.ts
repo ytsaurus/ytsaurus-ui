@@ -71,6 +71,12 @@ export const selectTabletsActiveBundleData = createSelector(
     },
 );
 
+export const selectIsActiveBundleDrillsModeEnabled = (state: RootState) => {
+    const activeBundleData = selectTabletsActiveBundleData(state);
+
+    return activeBundleData?.bundle_controller_target_config?.enable_drills_mode === true;
+};
+
 export const selectTabletsDefaultMemoryConfiguration = createSelector(
     [selectBundleDefaultConfig, selectTabletCellBundleEditorState],
     (config, editorState) => {
