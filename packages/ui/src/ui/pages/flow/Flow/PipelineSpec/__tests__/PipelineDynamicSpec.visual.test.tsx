@@ -46,8 +46,13 @@ for (const theme of ['light', 'dark'] as const) {
             await router.use(dynamicSpecHandler(authorsSnapshot));
             await mount(<PipelineDynamicSpecStories.Authors />);
             const blame = page.locator('[data-qa="dynamic-spec-blame"]');
+            const commit = {name: 'abc12345', exact: true};
+            const commitUrl = 'https://example.com/commit/abc12345def67890abc12345def67890abc12345';
             const revision = {name: 'r12345', exact: true};
             const href = 'https://example.com/revisions/r12345';
+            await expect(
+                blame.filter({hasText: PATCH_ID}).getByRole('link', commit),
+            ).toHaveAttribute('href', commitUrl);
             await expect(
                 blame.filter({hasText: PATCH_ID}).getByRole('link', revision),
             ).toHaveAttribute('href', href);
@@ -68,6 +73,17 @@ for (const theme of ['light', 'dark'] as const) {
                 const cells = first.getByRole('cell');
                 await expect(cells.nth(2)).toHaveText('First patch');
                 await expect(cells.nth(3)).toHaveText('alice');
+                const buildLinks = cells.nth(4).getByRole('link');
+                await expect(buildLinks).toHaveText(['abc12345', 'r12345']);
+                const [commitBox, revisionBox] = await buildLinks.evaluateAll((links) =>
+                    links.map((link) => link.getBoundingClientRect().toJSON()),
+                );
+                expect(revisionBox.top).toBeGreaterThanOrEqual(commitBox.bottom);
+                expect(revisionBox.left).toBe(commitBox.left);
+                await expect(cells.nth(4).getByRole('link', commit)).toHaveAttribute(
+                    'href',
+                    commitUrl,
+                );
                 await expect(cells.nth(4).getByRole('link', revision)).toHaveAttribute(
                     'href',
                     href,
@@ -86,7 +102,7 @@ for (const theme of ['light', 'dark'] as const) {
     }
 }
 
-test('PipelineDynamicSpec: patches without a revision URL still show the author', async ({
+test('PipelineDynamicSpec: patches show each available build link independently', async ({
     mount,
     page,
     router,
@@ -94,7 +110,13 @@ test('PipelineDynamicSpec: patches without a revision URL still show the author'
     await router.use(
         dynamicSpecHandler({
             ...blameSnapshot,
-            patches: authorsSnapshot.patches.map((patch) => ({...patch, revision_url: undefined})),
+            patches: [
+                {...authorsSnapshot.patches[0], revision_url: undefined},
+                {
+                    ...authorsSnapshot.patches[1],
+                    revision_url: authorsSnapshot.patches[0].revision_url,
+                },
+            ],
             blame: {
                 ...blameSnapshot.blame,
                 '/computations/noop/options/changed': {
@@ -112,8 +134,9 @@ test('PipelineDynamicSpec: patches without a revision URL still show the author'
     await page.getByRole('radio', {name: 'Patches', exact: true}).click();
     const cells = page.getByRole('row').filter({hasText: PATCH_ID}).getByRole('cell');
     await expect(cells.nth(3)).toHaveText('alice');
-    await expect(cells.nth(4)).toHaveText('—');
-    await expect(page.getByRole('link', {name: 'r12345'})).toHaveCount(0);
+    await expect(cells.nth(4).getByRole('link')).toHaveText(['abc12345']);
+    const legacy = page.getByRole('row').filter({hasText: VERSION}).getByRole('cell').nth(4);
+    await expect(legacy.getByRole('link')).toHaveText(['r12345']);
 });
 
 test('PipelineDynamicSpec: effective patch blame', async ({mount, page, router}) => {
@@ -188,7 +211,7 @@ for (const theme of ['light', 'dark'] as const) {
                 'Diff',
                 'Comment',
                 'Author',
-                'Revision',
+                'Commit / Revision',
                 'Time',
                 '',
             ]);
