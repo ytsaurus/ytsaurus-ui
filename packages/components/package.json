@@ -42,7 +42,8 @@
     "test:components:impl": "playwright test -c playwright-components/playwright.config.ts ${PW_OPTIONS}",
     "test:components": "scripts/docker-run.sh npm run test:components:impl",
     "test:components:update": "scripts/docker-run.sh npm run test:components:impl -- -u",
-    "prepublishOnly": "npm run build"
+    "prepublishOnly": "npm run build",
+    "prepare-local": "node ../../scripts/local-packages.mjs pack"
   },
   "peerDependencies": {
     "@gravity-ui/date-utils": ">=2.0.0",

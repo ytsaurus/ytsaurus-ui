@@ -6,5 +6,7 @@
     "bootstrap": {
       "hoist": false
     }
-  }
+  },
+  "packages": ["packages/*"],
+  "useNx": true
 }

@@ -17,3 +17,28 @@ The repository contains code related to UI for [YTsaurus platform](https://ytsau
 - to release new version of a changed package your PR should contain at least one `fix`/`feat`/`BREAKING_CHANGES` commit
 - CHANGELOG.md files are automatically generated from titles of `fix`/`feat`/`BREAKING_CHANGES` commits, so they should have short clear descriptions
 
+## Local libraries
+
+Run `npm run deps:install` in the repository root for a complete installation.
+Each library keeps its own dependencies. Lerna/Nx prepares local library
+prerequisites in dependency order, runs each available build, and creates npm
+archives. The UI installs these archives using root overrides.
+
+To update local libraries without reinstalling all dependencies, run
+`npm run deps:ytsaurus` in the repository root or `packages/ui`. Stop the UI dev
+server before updating and restart it afterwards. `npm run build` and the dev
+commands use the installed packages; they do not rebuild or repack libraries.
+
+The install updates `package.json` and `package-lock.json` with
+`file:overrides/*.tgz` references and package integrity values. These changes
+remain available for inspection; archives under `overrides/` are generated and
+ignored by version control. Review dependency changes before committing.
+A complete installation recreates missing archives before installing the app,
+including when its manifest already contains local archive references.
+
+CI runs installation with `CHECK_LOCAL_DEPS=1`. It compares the manifests and
+lockfile before and after the local package substitution, allowing only known
+local package changes. If a library requires additional third-party dependency
+changes, update the baseline dependency tree and lockfile explicitly with npm.
+`npm run deps:ytsaurus:check` in `packages/ui` performs the same check during an
+incremental update. Statoscope checks the resulting application bundles.
