@@ -48,6 +48,7 @@ export interface BundleControllerConfig {
     tablet_node_resource_guarantee: BundleResourceGuarantee;
     rpc_proxy_count: number;
     rpc_proxy_resource_guarantee: BundleResourceGuarantee;
+    enable_drills_mode?: boolean;
 }
 
 export interface BundleResourceGuarantee {

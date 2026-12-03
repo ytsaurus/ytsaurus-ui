@@ -1,5 +1,6 @@
 import React from 'react';
 import cn from 'bem-cn-lite';
+import {Flex} from '@gravity-ui/uikit';
 
 import i18n from './i18n';
 
@@ -15,6 +16,7 @@ import {useUpdater} from '../../hooks/use-updater';
 import {useDispatch, useSelector} from '../../store/redux-hooks';
 import {fetchTabletsBundles} from '../../store/actions/tablet_cell_bundles';
 import {
+    selectIsActiveBundleDrillsModeEnabled,
     selectTabletBundlesWriteableByName,
     selectTabletsActiveBundle,
     selectTabletsActiveBundleData,
@@ -27,6 +29,7 @@ import './TabletCellBundles.scss';
 import BundleStatisticsTab from './bundle/BundleStatisticsTab';
 import BundleMonitorTab from './bundle/BundleMonitorTab';
 import BundleAclTab from './bundle/BundleAclTab';
+import {BundleDrillsModeAlert} from './bundle/BundleDrillsModeAlert';
 import BundleMetaTable from './bundle/BundleMetaTable';
 import {BundleInstancesTab} from './bundle/BundleInstancesTab';
 import {BundleProxiesTab} from './bundle/BundleProxiesTab';
@@ -223,6 +226,7 @@ function ActiveBundleDetails({
 }) {
     const dispatch = useDispatch();
     const allowAccounting = useSelector(selectClusterUiConfigEnablePerBundleTabletAccounting);
+    const isDrillsModeEnabled = useSelector(selectIsActiveBundleDrillsModeEnabled);
 
     const showEditor = React.useCallback(() => {
         if (activeBundle) {
@@ -254,7 +258,11 @@ function ActiveBundleDetails({
                     </div>
                 </div>
             )}
-            <BundleMetaTable cluster={cluster} bundle={activeBundle} />
+            <Flex direction="column" gap={4}>
+                {isDrillsModeEnabled && <BundleDrillsModeAlert />}
+
+                <BundleMetaTable cluster={cluster} bundle={activeBundle} />
+            </Flex>
         </React.Fragment>
     );
 }
