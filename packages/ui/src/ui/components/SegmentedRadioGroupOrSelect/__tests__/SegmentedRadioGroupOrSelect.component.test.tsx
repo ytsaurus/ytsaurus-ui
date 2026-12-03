@@ -1,7 +1,4 @@
-import React from 'react';
-
 import {expect, test} from '../../../playwright-components/core';
-import {SegmentedRadioGroupOrSelectStories} from '../__stories__';
 
 test.use({viewport: {width: 1600, height: 900}});
 
@@ -9,7 +6,9 @@ test('SegmentedRadioGroupOrSelect: observe each neighbor and preserve selection'
     mount,
     page,
 }) => {
-    await mount(<SegmentedRadioGroupOrSelectStories.ObserveNeighbors />);
+    await mount(
+        'components/SegmentedRadioGroupOrSelect/__tests__/SegmentedRadioGroupOrSelect/ObserveNeighbors',
+    );
     const first = page.getByRole('button', {name: 'Resize first neighbor', exact: true});
     const second = page.getByRole('button', {name: 'Resize second neighbor', exact: true});
 
@@ -32,7 +31,9 @@ test('SegmentedRadioGroupOrSelect: observe each neighbor and preserve selection'
 });
 
 test('SegmentedRadioGroupOrSelect: observe added and replaced elements', async ({mount, page}) => {
-    await mount(<SegmentedRadioGroupOrSelectStories.ObserveNeighbors />);
+    await mount(
+        'components/SegmentedRadioGroupOrSelect/__tests__/SegmentedRadioGroupOrSelect/ObserveNeighbors',
+    );
     const selectedRadio = page.getByRole('radio', {name: 'Option 1', exact: true});
     const selectedButton = page.getByRole('button', {name: 'Option 1', exact: true});
     const showFirst = page.getByRole('checkbox', {name: 'Show first neighbor'});
@@ -65,7 +66,9 @@ test('SegmentedRadioGroupOrSelect: observe added and replaced elements', async (
 });
 
 test('SegmentedRadioGroupOrSelect: spacer signals released space', async ({mount, page}) => {
-    await mount(<SegmentedRadioGroupOrSelectStories.ObserveSpacer />);
+    await mount(
+        'components/SegmentedRadioGroupOrSelect/__tests__/SegmentedRadioGroupOrSelect/ObserveSpacer',
+    );
     const selectedRadio = page.getByRole('radio', {name: 'Option 1', exact: true});
     const selectedButton = page.getByRole('button', {name: 'Option 1', exact: true});
     const resizeNeighbor = page.getByRole('button', {name: 'Resize first neighbor', exact: true});

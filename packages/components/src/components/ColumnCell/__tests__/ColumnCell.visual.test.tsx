@@ -1,69 +1,22 @@
-import {type ComponentProps, type ReactElement} from 'react';
-
 import {test} from '../../../../playwright-components/core';
 
-import {ColumnCell} from '../ColumnCell';
-import {columnCellStoryBaseArgsForVisual, columnCellStoryFrameStyle} from '../columnCellStorySetup';
-
-const noopPreview = () => {};
-
-const columnCellBaseProps = {
-    ...columnCellStoryBaseArgsForVisual,
-    logError: () => undefined,
-} as unknown as ComponentProps<typeof ColumnCell>;
-
-const columnCellVisualTree = (cell: ReactElement) => (
-    <div style={columnCellStoryFrameStyle}>{cell}</div>
-);
-
 test('ColumnCell: Default', async ({mount, expectScreenshot}) => {
-    await mount(
-        columnCellVisualTree(<ColumnCell {...columnCellBaseProps} onShowPreview={noopPreview} />),
-    );
+    await mount('components/ColumnCell/__tests__/ColumnCell/Default');
     await expectScreenshot();
 });
 
 test('ColumnCell: YqlInt64', async ({mount, expectScreenshot}) => {
-    await mount(
-        columnCellVisualTree(
-            <ColumnCell
-                {...columnCellBaseProps}
-                value={[42, 0]}
-                yqlTypes={[['DataType', 'Int64']]}
-                onShowPreview={noopPreview}
-            />,
-        ),
-    );
+    await mount('components/ColumnCell/__tests__/ColumnCell/YqlInt64');
     await expectScreenshot();
 });
 
 test('ColumnCell: YsonNumber', async ({mount, expectScreenshot}) => {
-    await mount(
-        columnCellVisualTree(
-            <ColumnCell
-                {...columnCellBaseProps}
-                yqlTypes={null}
-                useYqlTypes={false}
-                value={42}
-                onShowPreview={noopPreview}
-            />,
-        ),
-    );
+    await mount('components/ColumnCell/__tests__/ColumnCell/YsonNumber');
     await expectScreenshot();
 });
 
 test('ColumnCell: IncompleteYson', async ({mount, expectScreenshot, page}) => {
-    await mount(
-        columnCellVisualTree(
-            <ColumnCell
-                {...columnCellBaseProps}
-                yqlTypes={null}
-                useYqlTypes={false}
-                value={{$incomplete: true, $value: 'Truncated…'}}
-                onShowPreview={noopPreview}
-            />,
-        ),
-    );
+    await mount('components/ColumnCell/__tests__/ColumnCell/IncompleteYson');
     await expectScreenshot();
     await expectScreenshot({
         nameSuffix: 'Preview',
@@ -91,17 +44,6 @@ test('ColumnCell: IncompleteYson', async ({mount, expectScreenshot, page}) => {
 });
 
 test('ColumnCell: RawString', async ({mount, expectScreenshot}) => {
-    await mount(
-        columnCellVisualTree(
-            <ColumnCell
-                {...columnCellBaseProps}
-                yqlTypes={null}
-                useYqlTypes={false}
-                allowRawStrings
-                value={{$type: 'string', $value: '"hello"'}}
-                onShowPreview={noopPreview}
-            />,
-        ),
-    );
+    await mount('components/ColumnCell/__tests__/ColumnCell/RawString');
     await expectScreenshot();
 });
