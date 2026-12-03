@@ -22,7 +22,7 @@ jobs:
           node-version: 24
           cache: "npm"
       - name: Install Packages
-        run: npm ci
+        run: CHECK_LOCAL_DEPS=1 npm ci
       - name: Lint Files
         run: npm run lint
       - name: Unit Tests
