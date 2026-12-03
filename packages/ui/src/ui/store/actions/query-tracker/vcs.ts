@@ -13,6 +13,7 @@ import {
     setList,
     setListError,
     setListFilter,
+    setListLoading,
     setPath,
     setPreview,
     setRepositories,
@@ -140,6 +141,8 @@ export const getRepositoryContent =
 
         if (!repository) return;
 
+        dispatch(setListLoading());
+
         try {
             const response: {
                 data: {name: string; type: string; url: string}[];
@@ -164,10 +167,9 @@ export const getRepositoryContent =
             );
 
             dispatch(setListFilter(''));
-            dispatch(setListError(false));
             dispatch(setList(result));
         } catch (e) {
-            dispatch(setListError(true));
+            dispatch(setListError());
         } finally {
             dispatch(setPath(path));
             await updateVcsSettings(dispatch, {path});

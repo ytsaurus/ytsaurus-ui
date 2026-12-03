@@ -32,6 +32,8 @@ export type VcsState = {
         content: string;
     };
     listError: boolean;
+    listLoading: boolean;
+    listLoaded: boolean;
 };
 
 const getVcsConfig = (): VcsConfig[] | undefined => {
@@ -55,6 +57,8 @@ const initialState: VcsState = {
         content: '',
     },
     listError: false,
+    listLoading: false,
+    listLoaded: false,
 };
 
 const vcsSlice = createSlice({
@@ -88,12 +92,17 @@ const vcsSlice = createSlice({
         },
         setList(state, {payload}: PayloadAction<Record<string, DirectoryItem | FileItem>>) {
             state.list = payload;
+            state.listError = false;
+            state.listLoading = false;
+            state.listLoaded = true;
         },
         setRepository(state, {payload}: PayloadAction<string | undefined>) {
             return {
                 ...state,
                 path: initialState.path,
                 list: initialState.list,
+                listLoading: false,
+                listLoaded: false,
                 branch: payload ? state.repositories[payload].defaultBranch : initialState.branch,
                 repository: payload,
             };
@@ -110,8 +119,15 @@ const vcsSlice = createSlice({
         setListFilter(state, {payload}: PayloadAction<string>) {
             state.listFilter = payload;
         },
-        setListError(state, {payload}: PayloadAction<boolean>) {
-            state.listError = payload;
+        setListLoading(state) {
+            state.listError = false;
+            state.listLoading = true;
+            state.listLoaded = false;
+        },
+        setListError(state) {
+            state.listError = true;
+            state.listLoading = false;
+            state.listLoaded = false;
         },
     },
 });
@@ -128,6 +144,7 @@ export const {
     setPreview,
     setListFilter,
     setListError,
+    setListLoading,
     setVcsTokensAvailability,
 } = vcsSlice.actions;
 
