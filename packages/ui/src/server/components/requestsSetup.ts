@@ -59,7 +59,10 @@ function getClusterSetup(clusterConfig: ClusterConfig): {
             useEncodedParameters: true,
             useHeavyProxy: false,
             timeout: 5000,
-            disableHeavyProxies: clusterConfig?.disableHeavyProxies || false,
+            disableHeavyProxies:
+                getApp().config.ytApiDisableHeavyProxies ||
+                clusterConfig?.disableHeavyProxies ||
+                false,
         },
         proxyBaseUrl: secure ? `https://${proxy}` : `http://${proxy}`,
     };
