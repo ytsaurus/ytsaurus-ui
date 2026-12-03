@@ -1,9 +1,6 @@
-import React from 'react';
-
 import {YTApiId} from '../../../../../../../shared/constants/yt-api-id';
 import {expect, test} from '../../../../../../playwright-components/core/ytApiFixtures';
 import {mockYTApi} from '../../../../../../playwright-components/core/mockYTApi';
-import {Lifecycle} from '../__stories__/ChartsTab.stories';
 import {dashboardQuery} from '../__stories__/fixtures';
 
 function deferred() {
@@ -33,7 +30,9 @@ test('ChartsTab: reopening during save preserves edits in the next write', async
             return Response.json({});
         }),
     );
-    const component = await mount(<Lifecycle />);
+    const component = await mount(
+        'pages/query-tracker/querieskit/QueryResults/ChartsTab/__tests__/ChartsTab/Lifecycle',
+    );
 
     await test.step('Delete the first chart and reopen before persistence completes', async () => {
         await expect(component.getByText('First', {exact: true})).toBeVisible();
@@ -83,7 +82,9 @@ test('ChartsTab: a failed save survives closing and allows retry', async ({
             return Response.json({});
         }),
     );
-    const component = await mount(<Lifecycle />);
+    const component = await mount(
+        'pages/query-tracker/querieskit/QueryResults/ChartsTab/__tests__/ChartsTab/Lifecycle',
+    );
     await component.getByRole('button', {name: 'Delete', exact: true}).first().click();
     await started.promise;
     await component.getByRole('button', {name: 'Close charts'}).click();

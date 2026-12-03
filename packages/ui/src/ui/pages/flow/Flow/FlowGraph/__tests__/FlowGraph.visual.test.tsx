@@ -1,10 +1,7 @@
-import React from 'react';
-
 import {type Locator, type Page} from '@playwright/test';
 
 import {expect, test} from '../../../../../playwright-components/core';
 
-import {FlowGraphStories} from '../__stories__';
 import {
     INPUT_ONLY_SINK_NAME,
     INPUT_ONLY_STREAM_NAME,
@@ -47,7 +44,7 @@ async function zoomOutToGroups(page: Page, graph: Locator) {
 
 test('FlowGraph: drained anchor', async ({mount, expectScreenshot, page, router}) => {
     await router.use(drainedFlowGraphHandler);
-    await mount(<FlowGraphStories.Drained />);
+    await mount('pages/flow/Flow/FlowGraph/__tests__/FlowGraph/Drained');
 
     await expect(page.locator(`.${anchor}`)).toHaveCount(1);
     await expect(page.locator(`.${summary}_drained`)).toHaveCount(1);
@@ -62,7 +59,7 @@ test('FlowGraph: selected source has full-height selection', async ({
     router,
 }) => {
     await router.use(drainedFlowGraphHandler);
-    await mount(<FlowGraphStories.Drained />);
+    await mount('pages/flow/Flow/FlowGraph/__tests__/FlowGraph/Drained');
 
     const source = page.locator('.graph-block-wrapper', {hasText: SOURCE_NAME});
     await source.click();
@@ -94,7 +91,7 @@ test('FlowGraph: selected source has full-height selection', async ({
 
 test('FlowGraph: backpressured anchor', async ({mount, expectScreenshot, page, router}) => {
     await router.use(backpressuredFlowGraphHandler);
-    await mount(<FlowGraphStories.Backpressured />);
+    await mount('pages/flow/Flow/FlowGraph/__tests__/FlowGraph/Backpressured');
 
     await expect(page.locator(`.${anchor}`)).toHaveCount(1);
     await expect(page.locator(`.${summary}_drained`)).toHaveCount(0);
@@ -109,7 +106,7 @@ test('FlowGraph: drained and backpressured anchor', async ({
     router,
 }) => {
     await router.use(mixedFlowGraphHandler);
-    await mount(<FlowGraphStories.DrainedAndBackpressured />);
+    await mount('pages/flow/Flow/FlowGraph/__tests__/FlowGraph/DrainedAndBackpressured');
 
     await expect(page.locator(`.${anchor}`)).toHaveCount(1);
     await expect(page.locator(`.${summary}_drained.${summary}_backpressured`)).toHaveCount(1);
@@ -119,7 +116,7 @@ test('FlowGraph: drained and backpressured anchor', async ({
 
 test('FlowGraph: messages-only anchor', async ({mount, expectScreenshot, page, router}) => {
     await router.use(messagesFlowGraphHandler);
-    await mount(<FlowGraphStories.MessagesOnly />);
+    await mount('pages/flow/Flow/FlowGraph/__tests__/FlowGraph/MessagesOnly');
 
     const messagesAnchor = page.locator(
         `.${summary}:not(.${summary}_drained):not(.${summary}_backpressured)`,
@@ -131,7 +128,7 @@ test('FlowGraph: messages-only anchor', async ({mount, expectScreenshot, page, r
 
 test('FlowGraph: messages dialog', async ({mount, expectScreenshot, page, router}) => {
     await router.use(messagesFlowGraphHandler);
-    await mount(<FlowGraphStories.MessagesOnly />);
+    await mount('pages/flow/Flow/FlowGraph/__tests__/FlowGraph/MessagesOnly');
 
     const messagesAnchor = page.locator(
         `.${summary}:not(.${summary}_drained):not(.${summary}_backpressured)`,
@@ -143,7 +140,7 @@ test('FlowGraph: messages dialog', async ({mount, expectScreenshot, page, router
 
 test('FlowGraph: anchor without details is hidden', async ({mount, page, router}) => {
     await router.use(emptyFlowGraphHandler);
-    await mount(<FlowGraphStories.WithoutDetails />);
+    await mount('pages/flow/Flow/FlowGraph/__tests__/FlowGraph/WithoutDetails');
 
     await page.getByText(SOURCE_NAME, {exact: true}).waitFor();
     await expect(page.locator(`.${anchor}`)).toHaveCount(0);
@@ -158,7 +155,7 @@ test('FlowGraph: input-only stream does not overlap sink', async ({
     test.slow();
 
     await router.use(inputOnlyStreamFlowGraphHandler);
-    await mount(<FlowGraphStories.InputOnlyStream />);
+    await mount('pages/flow/Flow/FlowGraph/__tests__/FlowGraph/InputOnlyStream');
 
     const graph = page.locator('.yt-flow-graph__graph');
     await graph.hover();
@@ -215,7 +212,7 @@ test('FlowGraph: input-only stream does not overlap sink', async ({
 
 test('FlowGraph: schematic anchors', async ({mount, expectScreenshot, page, router}) => {
     await router.use(backpressuredFlowGraphHandler);
-    await mount(<FlowGraphStories.Backpressured />);
+    await mount('pages/flow/Flow/FlowGraph/__tests__/FlowGraph/Backpressured');
 
     const graph = page.locator('.yt-flow-graph__graph');
     await graph.hover();
@@ -235,7 +232,7 @@ test('FlowGraph: sources follow the order of their source streams', async ({
     router,
 }) => {
     await router.use(multipleSourcesFlowGraphHandler);
-    await mount(<FlowGraphStories.MultipleSources />);
+    await mount('pages/flow/Flow/FlowGraph/__tests__/FlowGraph/MultipleSources');
 
     async function getTopDown(names: Array<string>) {
         const tops = await Promise.all(
@@ -338,7 +335,7 @@ test('FlowGraph: data-channel edge connects sink and source', async ({
     test.slow();
 
     await router.use(dataChannelFlowGraphHandler);
-    await mount(<FlowGraphStories.DataChannel />);
+    await mount('pages/flow/Flow/FlowGraph/__tests__/FlowGraph/DataChannel');
 
     await page.getByText('Zoom to:').waitFor();
     const graph = page.locator('.yt-flow-graph__graph');
@@ -373,7 +370,7 @@ test('FlowGraph: sinks follow the order of their output streams', async ({
     router,
 }) => {
     await router.use(multipleSinksFlowGraphHandler);
-    await mount(<FlowGraphStories.MultipleSinks />);
+    await mount('pages/flow/Flow/FlowGraph/__tests__/FlowGraph/MultipleSinks');
 
     async function getTopDown(names: Array<string>) {
         const tops = await Promise.all(
@@ -413,7 +410,7 @@ test('FlowGraph: key-visitor streams are drawn inside their computation group', 
     test.slow();
 
     await router.use(keyVisitorFlowGraphHandler);
-    await mount(<FlowGraphStories.KeyVisitorStreams />);
+    await mount('pages/flow/Flow/FlowGraph/__tests__/FlowGraph/KeyVisitorStreams');
 
     await page.getByText('Zoom to:').waitFor();
     const graph = page.locator('.yt-flow-graph__graph');
@@ -430,7 +427,7 @@ test('FlowGraph: dense computation group', async ({mount, expectScreenshot, page
     test.slow();
 
     await router.use(denseFlowGraphHandler);
-    await mount(<FlowGraphStories.DenseComputation />);
+    await mount('pages/flow/Flow/FlowGraph/__tests__/FlowGraph/DenseComputation');
 
     await page.getByText('Zoom to:').waitFor();
     await page.locator('.yt-flow-graph__graph').hover({position: {x: 10, y: 10}});

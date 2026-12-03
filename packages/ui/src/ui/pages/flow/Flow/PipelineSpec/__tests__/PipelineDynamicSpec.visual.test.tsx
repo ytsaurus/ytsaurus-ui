@@ -1,11 +1,7 @@
-import React from 'react';
 import {http} from 'msw';
-import {ThemeProvider} from '@gravity-ui/uikit';
 import {type Page} from '@playwright/test';
 
 import {expect, test} from '../../../../../playwright-components/core';
-import {PipelineDynamicSpecStories} from '../__stories__';
-import {MonacoHoverProbe} from './MonacoHoverProbe';
 import {
     PATCH_ID,
     VERSION,
@@ -47,7 +43,7 @@ for (const theme of ['light', 'dark'] as const) {
             expectScreenshot,
         }) => {
             await router.use(dynamicSpecHandler(authorsSnapshot));
-            await mount(<PipelineDynamicSpecStories.Authors />);
+            await mount('pages/flow/Flow/PipelineSpec/__tests__/PipelineDynamicSpec/Authors');
             const blame = page.locator('[data-qa="dynamic-spec-blame"]');
             const commit = {name: 'abc12345', exact: true};
             const commitUrl = 'https://example.com/commit/abc12345def67890abc12345def67890abc12345';
@@ -109,7 +105,7 @@ test('PipelineDynamicSpec: patches show each available build link independently'
             ],
         }),
     );
-    await mount(<PipelineDynamicSpecStories.Authors />);
+    await mount('pages/flow/Flow/PipelineSpec/__tests__/PipelineDynamicSpec/Authors');
     await page.getByRole('radio', {name: 'Patches', exact: true}).click();
     const cells = page.getByRole('row').filter({hasText: PATCH_ID}).getByRole('cell');
     await expect(cells.nth(3)).toHaveText('alice');
@@ -134,7 +130,7 @@ test('PipelineDynamicSpec: revision links preserve the href supplied by the back
             patches: [patch, {...authorsSnapshot.patches[1], revision_url: 'https://'}],
         }),
     );
-    await mount(<PipelineDynamicSpecStories.Authors />);
+    await mount('pages/flow/Flow/PipelineSpec/__tests__/PipelineDynamicSpec/Authors');
     await page.getByRole('radio', {name: 'Patches', exact: true}).click();
     const cell = page.getByRole('row').filter({hasText: PATCH_ID}).getByRole('cell').nth(4);
     await expect(cell.getByRole('link', {name: 'abc12345'})).toHaveAttribute(
@@ -164,14 +160,14 @@ test('PipelineDynamicSpec: blame omits missing author and comment', async ({
             },
         }),
     );
-    await mount(<PipelineDynamicSpecStories.Authors />);
+    await mount('pages/flow/Flow/PipelineSpec/__tests__/PipelineDynamicSpec/Authors');
     const blame = page.locator('[data-qa="dynamic-spec-blame"]');
     await expect(blame).toHaveText(['(alice)']);
 });
 
 test('PipelineDynamicSpec: effective patch blame', async ({mount, page, router}) => {
     await router.use(dynamicSpecHandler(blameSnapshot));
-    await mount(<PipelineDynamicSpecStories.Blame />);
+    await mount('pages/flow/Flow/PipelineSpec/__tests__/PipelineDynamicSpec/Blame');
     const blame = page.locator('[data-qa="dynamic-spec-blame"]');
     await test.step('Only changed fields show the patch that supplied their effective value', async () => {
         await expect(blame).toHaveCount(3);
@@ -213,12 +209,7 @@ test('PipelineDynamicSpec: Monaco hover still works after patch editors are disp
         }),
         dynamicSpecHandler(fourChangesSnapshot),
     );
-    await mount(
-        <>
-            <PipelineDynamicSpecStories.FourChanges />
-            <MonacoHoverProbe />
-        </>,
-    );
+    await mount('pages/flow/Flow/PipelineSpec/__tests__/PipelineDynamicSpec/FourChangesWithHover');
     await page.getByRole('radio', {name: 'Patches', exact: true}).click();
     const editors = page.getByTestId('dynamic-spec-patch-diff').locator('.monaco-diff-editor');
     const toggles = page.getByRole('button', {name: /^(Show|Hide) diff$/});
@@ -250,7 +241,7 @@ for (const scenario of ['version change', 'read error'] as const) {
             }),
             dynamicSpecHandler(snapshot),
         );
-        await mount(<PipelineDynamicSpecStories.Patches />);
+        await mount('pages/flow/Flow/PipelineSpec/__tests__/PipelineDynamicSpec/Patches');
         await page.getByRole('radio', {name: 'Patches', exact: true}).click();
         const row = page.getByRole('row').filter({hasText: PATCH_ID});
         const preview = row.getByRole('region', {name: 'Hide preview'});
@@ -270,7 +261,7 @@ test('PipelineDynamicSpec: a refresh keeps an unchanged diff editor mounted', as
     router,
 }) => {
     await router.use(dynamicSpecHandler(snapshot));
-    await mount(<PipelineDynamicSpecStories.Patches />);
+    await mount('pages/flow/Flow/PipelineSpec/__tests__/PipelineDynamicSpec/Patches');
     await page.getByRole('radio', {name: 'Patches', exact: true}).click();
     await page
         .getByRole('button', {name: /^(Show|Hide) diff$/})
@@ -308,11 +299,9 @@ test('PipelineDynamicSpec: changing the theme preserves the diff scroll position
 }) => {
     await router.use(dynamicSpecHandler(largePatchSnapshot));
     await page.emulateMedia({colorScheme: 'light'});
-    await mount(
-        <ThemeProvider theme="system">
-            <PipelineDynamicSpecStories.LargePatch />
-        </ThemeProvider>,
-    );
+    await mount('pages/flow/Flow/PipelineSpec/__tests__/PipelineDynamicSpec/ThemedLargePatch', {
+        props: {theme: 'system'},
+    });
     await page.getByRole('radio', {name: 'Patches', exact: true}).click();
     await page.getByRole('button', {name: 'Show diff'}).first().click();
     const diff = page.getByTestId('dynamic-spec-patch-diff');
@@ -339,7 +328,7 @@ test('PipelineDynamicSpec: mounts patch editors near the viewport and keeps row 
         patch_id: String(index + 1),
     }));
     await router.use(dynamicSpecHandler({...snapshot, patches}));
-    await mount(<PipelineDynamicSpecStories.Patches />);
+    await mount('pages/flow/Flow/PipelineSpec/__tests__/PipelineDynamicSpec/Patches');
     await page.getByRole('radio', {name: 'Patches', exact: true}).click();
     const toggles = page.getByRole('button', {name: /^(Show|Hide) diff$/});
     await expect(toggles).toHaveCount(patches.length);
@@ -381,10 +370,15 @@ for (const theme of ['light', 'dark'] as const) {
             }),
             dynamicSpecHandler(fourChangesSnapshot),
         );
+        await page.setViewportSize({width: 1280, height: 1100});
+        await page.emulateMedia({colorScheme: theme});
         await mount(
-            <ThemeProvider theme={theme}>
-                <PipelineDynamicSpecStories.FourChanges />
-            </ThemeProvider>,
+            'pages/flow/Flow/PipelineSpec/__tests__/PipelineDynamicSpec/ThemedFourChanges',
+            {props: {theme}},
+        );
+        await page.evaluate(
+            (selectedTheme) => document.body.classList.add(`theme-${selectedTheme}`),
+            theme,
         );
         await test.step('Effective remains readable without inline editing or blame', async () => {
             await expect(page.getByRole('radio', {name: 'Effective', exact: true})).toBeChecked();
@@ -399,7 +393,7 @@ for (const theme of ['light', 'dark'] as const) {
             await expect(page.getByText('100', {exact: true}).first()).toBeVisible();
             expect(reads).toEqual(['effective', 'base']);
             await page.getByRole('radio', {name: 'Patches', exact: true}).click();
-            await expect(page.getByRole('row').first().getByRole('cell')).toHaveText([
+            await expect(page.getByRole('row').first().getByRole('columnheader')).toHaveText([
                 'Patch ID',
                 'Patch',
                 'Comment',
@@ -424,6 +418,7 @@ for (const theme of ['light', 'dark'] as const) {
             await toggle.click();
             await expect(first.getByTestId('dynamic-spec-patch-diff')).toHaveCount(0);
             const diff = second.getByTestId('dynamic-spec-patch-diff');
+            await diff.scrollIntoViewIfNeeded();
             await expect(diff.locator('.line-delete').filter({hasText: '30s'})).toBeVisible();
             expect(reads).toEqual(['effective', 'base', 'patches', 'base']);
             await expect(diff.locator('.line-insert').first()).toBeVisible();
@@ -447,6 +442,9 @@ for (const theme of ['light', 'dark'] as const) {
             await preview.press('Enter');
             await expect(previewContent).toBeHidden();
             await expect(diff.locator('.line-delete').filter({hasText: '30s'})).toBeVisible();
+            await expect(
+                diff.locator('.modified .view-line').filter({hasText: '45s'}),
+            ).toBeVisible();
             await expect(first).toContainText('batch_duration');
             await expectScreenshot({themes: [theme]});
             await second.getByRole('button', {name: 'Show preview', exact: true}).click();
@@ -467,7 +465,9 @@ for (const theme of ['light', 'dark'] as const) {
         expectScreenshot,
     }) => {
         await router.use(dynamicSpecHandler());
-        await mount(<PipelineDynamicSpecStories.WithTabs />, {width: 1200});
+        await mount('pages/flow/Flow/PipelineSpec/__tests__/PipelineDynamicSpec/WithTabs', {
+            width: 1200,
+        });
         await page.getByRole('link', {name: 'Dynamic spec', exact: true}).click();
         const mainTabs = page.locator('.yt-flow__tabs');
         const views = page.getByRole('radiogroup');
@@ -502,11 +502,14 @@ for (const theme of ['light', 'dark'] as const) {
     }) => {
         test.slow();
         await router.use(dynamicSpecHandler(largePatchSnapshot));
-        await page.setViewportSize({width: 1280, height: 1100});
-        await mount(
-            <ThemeProvider theme={theme}>
-                <PipelineDynamicSpecStories.LargePatch />
-            </ThemeProvider>,
+        await page.setViewportSize({width: 1280, height: 1800});
+        await page.emulateMedia({colorScheme: theme});
+        await mount('pages/flow/Flow/PipelineSpec/__tests__/PipelineDynamicSpec/ThemedLargePatch', {
+            props: {theme},
+        });
+        await page.evaluate(
+            (selectedTheme) => document.body.classList.add(`theme-${selectedTheme}`),
+            theme,
         );
         await page.getByRole('radio', {name: 'Patches', exact: true}).click();
         const table = page.getByRole('table');
@@ -515,15 +518,15 @@ for (const theme of ['light', 'dark'] as const) {
             .first()
             .click();
         const diff = page.getByTestId('dynamic-spec-patch-diff');
-        await expect(diff.locator('.line-insert').first()).toBeVisible();
+        await expect(diff.locator('.line-insert').first()).toBeVisible({timeout: 10_000});
         await expect(diff).toContainText('option_23');
         const header = table.getByRole('row').first();
-        const patchHeader = header.getByRole('cell', {name: 'Patch', exact: true});
-        const commentHeader = header.getByRole('cell', {name: 'Comment', exact: true});
+        const patchHeader = header.getByRole('columnheader', {name: 'Patch', exact: true});
+        const commentHeader = header.getByRole('columnheader', {name: 'Comment', exact: true});
         const cellWidth = (cell: Element) => cell.getBoundingClientRect().width;
         expect(await commentHeader.evaluate(cellWidth)).toBe(200);
         const initialPatchWidth = await patchHeader.evaluate(cellWidth);
-        await page.setViewportSize({width: 1800, height: 1100});
+        await page.setViewportSize({width: 1800, height: 1800});
         await expect.poll(() => patchHeader.evaluate(cellWidth)).toBeGreaterThan(initialPatchWidth);
         expect(await commentHeader.evaluate(cellWidth)).toBe(200);
         const dimensions = await table.evaluate((element) => ({
@@ -555,6 +558,16 @@ for (const theme of ['light', 'dark'] as const) {
         ).toHaveCount(1);
         const horizontalSlider = diff.locator('.editor.modified .scrollbar.horizontal .slider');
         await expect(horizontalSlider).toBeVisible();
+        await expect(diff).toBeInViewport({ratio: 1});
+        await expect
+            .poll(async () => {
+                const lastLine = await diff.locator('.modified .view-line').last().boundingBox();
+                const scrollbar = await horizontalSlider.boundingBox();
+                return Boolean(
+                    lastLine && scrollbar && scrollbar.y >= lastLine.y + lastLine.height - 1,
+                );
+            })
+            .toBe(true);
         await expectScreenshot({
             themes: [theme],
             style: '.monaco-diff-editor .scrollbar.horizontal { visibility: hidden; }',
@@ -569,7 +582,7 @@ for (const theme of ['light', 'dark'] as const) {
 
 test('PipelineDynamicSpec: old controller keeps legacy view', async ({mount, page, router}) => {
     await router.use(unsupportedHandler, legacyHandler);
-    await mount(<PipelineDynamicSpecStories.Unsupported />);
+    await mount('pages/flow/Flow/PipelineSpec/__tests__/PipelineDynamicSpec/Unsupported');
     await expect(page.getByRole('button', {name: 'Edit dynamic specification'})).toBeVisible();
     await expect(page.getByRole('radio')).toHaveCount(0);
     await expect(page.getByText('1002', {exact: true})).toBeVisible();
@@ -601,7 +614,7 @@ for (const theme of ['light', 'dark'] as const) {
                 return Response.json({});
             }),
         );
-        await mount(<PipelineDynamicSpecStories.Patches />);
+        await mount('pages/flow/Flow/PipelineSpec/__tests__/PipelineDynamicSpec/Patches');
         await page.getByRole('button', {name: 'Edit dynamic specification'}).click();
         const dialog = page.getByRole('dialog');
         await expect(dialog.getByRole('textbox', {name: 'Editor content'})).toBeAttached();
@@ -659,7 +672,7 @@ test('PipelineDynamicSpec: old Controller still saves base through Set', async (
             return Response.json({});
         }),
     );
-    await mount(<PipelineDynamicSpecStories.Unsupported />);
+    await mount('pages/flow/Flow/PipelineSpec/__tests__/PipelineDynamicSpec/Unsupported');
     await page.getByRole('button', {name: 'Edit dynamic specification'}).click();
     const dialog = page.getByRole('dialog');
     await expect(dialog.getByRole('textbox', {name: 'Comment'})).toHaveCount(0);
@@ -692,7 +705,7 @@ test('PipelineDynamicSpec: failed fresh read does not open a stale editor', asyn
         }),
         dynamicSpecHandler(),
     );
-    await mount(<PipelineDynamicSpecStories.Patches />);
+    await mount('pages/flow/Flow/PipelineSpec/__tests__/PipelineDynamicSpec/Patches');
     await page.getByRole('button', {name: 'Edit dynamic specification'}).click();
     await expect(page.getByText('Cannot read specification').first()).toBeVisible();
     await expect(page.getByRole('dialog')).toHaveCount(0);
@@ -719,7 +732,7 @@ test('PipelineDynamicSpec: Cancel and Reset require confirmation', async ({
         }),
         dynamicSpecHandler(),
     );
-    await mount(<PipelineDynamicSpecStories.Patches />);
+    await mount('pages/flow/Flow/PipelineSpec/__tests__/PipelineDynamicSpec/Patches');
     await page.getByRole('radio', {name: 'Patches', exact: true}).click();
     await page.getByRole('button', {name: `Remove ${PATCH_ID}`, exact: true}).click();
     await expect(page.getByRole('dialog')).toBeVisible();
@@ -770,7 +783,7 @@ test('PipelineDynamicSpec: Cancel keeps its dialog and original version on failu
         }),
         dynamicSpecHandler(),
     );
-    await mount(<PipelineDynamicSpecStories.Patches />);
+    await mount('pages/flow/Flow/PipelineSpec/__tests__/PipelineDynamicSpec/Patches');
     await page.getByRole('radio', {name: 'Patches', exact: true}).click();
     await page.getByRole('button', {name: `Remove ${PATCH_ID}`, exact: true}).click();
     await page.evaluate(() => {
@@ -822,7 +835,7 @@ test('PipelineDynamicSpec: Reset keeps its dialog and original version on failur
         }),
         dynamicSpecHandler(),
     );
-    await mount(<PipelineDynamicSpecStories.Patches />);
+    await mount('pages/flow/Flow/PipelineSpec/__tests__/PipelineDynamicSpec/Patches');
     await page.getByRole('radio', {name: 'Patches', exact: true}).click();
     await page.getByRole('button', {name: 'Remove all patches', exact: true}).click();
     await page.evaluate(() => {
@@ -867,7 +880,7 @@ for (const theme of ['light', 'dark'] as const) {
         expectScreenshot,
     }) => {
         await router.use(dynamicSpecHandler());
-        await mount(<PipelineDynamicSpecStories.Patches />);
+        await mount('pages/flow/Flow/PipelineSpec/__tests__/PipelineDynamicSpec/Patches');
         await page.getByRole('radio', {name: 'Patches', exact: true}).click();
         await page.getByRole('button', {name: `Remove ${PATCH_ID}`, exact: true}).click();
         await expect(page.getByRole('dialog')).toBeVisible();
@@ -888,7 +901,7 @@ for (const theme of ['light', 'dark'] as const) {
         expectScreenshot,
     }) => {
         await router.use(dynamicSpecHandler());
-        await mount(<PipelineDynamicSpecStories.Patches />);
+        await mount('pages/flow/Flow/PipelineSpec/__tests__/PipelineDynamicSpec/Patches');
         await page.getByRole('radio', {name: 'Patches', exact: true}).click();
         await page.getByRole('button', {name: 'Remove all patches', exact: true}).click();
         await expect(page.getByRole('dialog')).toBeVisible();
@@ -909,7 +922,7 @@ for (const theme of ['light', 'dark'] as const) {
     }) => {
         test.slow();
         await router.use(dynamicSpecHandler());
-        await mount(<PipelineDynamicSpecStories.Patches />);
+        await mount('pages/flow/Flow/PipelineSpec/__tests__/PipelineDynamicSpec/Patches');
         // The application also supplies the selected theme to Monaco through Redux.
         await page.evaluate((selectedTheme) => {
             (
@@ -937,7 +950,7 @@ for (const theme of ['light', 'dark'] as const) {
 
 test('PipelineDynamicSpec: Update sends a comment-only change', async ({mount, page, router}) => {
     await router.use(dynamicSpecHandler());
-    await mount(<PipelineDynamicSpecStories.Patches />);
+    await mount('pages/flow/Flow/PipelineSpec/__tests__/PipelineDynamicSpec/Patches');
     await page.getByRole('radio', {name: 'Patches', exact: true}).click();
     await page.getByRole('button', {name: `Update ${PATCH_ID}`, exact: true}).click();
     const dialog = page.getByRole('dialog');
@@ -971,7 +984,7 @@ test('PipelineDynamicSpec: Update replaces all changes of an existing patch', as
         }),
         dynamicSpecHandler(),
     );
-    await mount(<PipelineDynamicSpecStories.Patches />);
+    await mount('pages/flow/Flow/PipelineSpec/__tests__/PipelineDynamicSpec/Patches');
     await page.getByRole('radio', {name: 'Patches', exact: true}).click();
     await page.getByRole('button', {name: `Update ${VERSION}`, exact: true}).click();
     const dialog = page.getByRole('dialog');
@@ -1010,7 +1023,7 @@ test('PipelineDynamicSpec: Update keeps its captured patch and version after con
         }),
         dynamicSpecHandler(),
     );
-    await mount(<PipelineDynamicSpecStories.Patches />);
+    await mount('pages/flow/Flow/PipelineSpec/__tests__/PipelineDynamicSpec/Patches');
     await page.getByRole('radio', {name: 'Patches', exact: true}).click();
     await page.getByRole('button', {name: `Update ${PATCH_ID}`, exact: true}).click();
     await page.evaluate(() => {
@@ -1074,11 +1087,9 @@ for (const createPatch of [true, false]) {
             ),
         );
         await mount(
-            createPatch ? (
-                <PipelineDynamicSpecStories.Patches />
-            ) : (
-                <PipelineDynamicSpecStories.NoPatchFeature />
-            ),
+            createPatch
+                ? 'pages/flow/Flow/PipelineSpec/__tests__/PipelineDynamicSpec/Patches'
+                : 'pages/flow/Flow/PipelineSpec/__tests__/PipelineDynamicSpec/NoPatchFeature',
         );
         await page.getByRole('button', {name: 'Edit dynamic specification'}).click();
         const dialog = page.getByRole('dialog');
@@ -1153,7 +1164,7 @@ test('PipelineDynamicSpec: create conflict keeps the draft without fallback Set'
             return Response.json({});
         }),
     );
-    await mount(<PipelineDynamicSpecStories.Patches />);
+    await mount('pages/flow/Flow/PipelineSpec/__tests__/PipelineDynamicSpec/Patches');
     await page.getByRole('button', {name: 'Edit dynamic specification'}).click();
     const dialog = page.getByRole('dialog');
     await replaceEditorContent(
@@ -1198,7 +1209,7 @@ for (const [name, edited, error] of [
             }),
             dynamicSpecHandler(),
         );
-        await mount(<PipelineDynamicSpecStories.Patches />);
+        await mount('pages/flow/Flow/PipelineSpec/__tests__/PipelineDynamicSpec/Patches');
         await page.getByRole('button', {name: 'Edit dynamic specification'}).click();
         const dialog = page.getByRole('dialog');
         await replaceEditorContent(page, JSON.stringify(edited));
@@ -1224,7 +1235,7 @@ test('PipelineDynamicSpec: discovery failure does not enable legacy editing', as
             return Response.json({version: 42, spec: {}});
         }),
     );
-    await mount(<PipelineDynamicSpecStories.Patches />);
+    await mount('pages/flow/Flow/PipelineSpec/__tests__/PipelineDynamicSpec/Patches');
     await expect(page.getByText('Access denied').first()).toBeVisible();
     await expect(page.getByRole('button', {name: 'Edit dynamic specification'})).toBeDisabled();
     expect(legacyReads).toHaveLength(0);
@@ -1232,24 +1243,26 @@ test('PipelineDynamicSpec: discovery failure does not enable legacy editing', as
 
 for (const theme of ['light', 'dark'] as const) {
     test(`PipelineDynamicSpec: Zero diff patches ${theme}`, async ({
+        browserName,
         mount,
         page,
         router,
         expectScreenshot,
     }) => {
+        test.slow();
         await router.use(dynamicSpecHandler(zeroDiffSnapshot));
         await page.emulateMedia({colorScheme: theme});
-        await mount(
-            <ThemeProvider theme={theme}>
-                <PipelineDynamicSpecStories.ZeroDiff />
-            </ThemeProvider>,
-            {width: 1240},
-        );
+        await mount('pages/flow/Flow/PipelineSpec/__tests__/PipelineDynamicSpec/ThemedZeroDiff', {
+            props: {theme},
+            width: 1240,
+        });
         await page.getByRole('radio', {name: 'Patches', exact: true}).click();
         await page.evaluate((selectedTheme) => {
             document.body.classList.remove('theme-light', 'theme-dark');
             document.body.classList.add(`theme-${selectedTheme}`);
         }, theme);
+        // Recalculate native scrollbar layout after applying the theme in WebKit.
+        await page.setViewportSize({width: 1280, height: 1200});
         const warning = page.getByText(
             "Zero-diff patch. It doesn't change the base specification.",
             {
@@ -1279,6 +1292,21 @@ for (const theme of ['light', 'dark'] as const) {
         await expect(patchRows).toHaveCount(4);
         const regularRow = page.getByRole('row').filter({hasText: VERSION});
         await expect(regularRow).toContainText('max_rows_per_batch');
+        if (browserName === 'webkit' && theme === 'dark') {
+            // WebKit applies the non-overlay scrollbar after the theme changes.
+            await expect
+                .poll(
+                    () =>
+                        regularRow
+                            .locator('.yt-flow-dynamic-spec__preview pre')
+                            .evaluate(
+                                (element: HTMLElement) =>
+                                    element.offsetHeight - element.clientHeight,
+                            ),
+                    {timeout: 5000},
+                )
+                .toBeGreaterThan(0);
+        }
         await expect(page.getByTestId('dynamic-spec-patch-diff')).toHaveCount(0);
         const rowBackground = await regularRow
             .getByRole('cell')
