@@ -1,0 +1,1 @@
+export {CliqueFamilyTestComponent} from './CliqueFamilyTestComponent';

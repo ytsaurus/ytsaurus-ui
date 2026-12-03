@@ -1,9 +1,9 @@
-import React from 'react';
+import type {FlowRowDeleteOutcome} from '../../types';
 
 import {expect, test} from '../../../../../../playwright-components/core';
 import {TYPED_INPUT_FORMAT} from '../../../../../../constants';
 import type {FlowDeleteStatesBody} from '../../../../../../../shared/yt-types';
-import {FlowDeleteStatesWorkflowStories} from '../__stories__';
+
 import {createDeleteWorkflowHandlers} from '../__stories__/workflow-mocks';
 
 test('FlowDeleteStatesWorkflow: submits typed rows and closes after success', async ({
@@ -28,12 +28,16 @@ test('FlowDeleteStatesWorkflow: submits typed rows and closes after success', as
             beforeDelete: () => pending,
         }),
     );
+
     await mount(
-        <FlowDeleteStatesWorkflowStories.Success
-            onCommitted={(_outcomes, allCommitted) => {
-                commits.push(allCommitted);
-            }}
-        />,
+        'pages/flow/flow-components/FlowStateViewer/FlowDeleteStatesDialog/__tests__/FlowDeleteStatesWorkflow/Success',
+        {
+            props: {
+                onCommitted: (_outcomes: Array<FlowRowDeleteOutcome>, allCommitted: boolean) => {
+                    commits.push(allCommitted);
+                },
+            },
+        },
     );
     const dialog = page.getByRole('dialog');
     await dialog.getByRole('button', {name: 'Delete', exact: true}).click();
@@ -85,12 +89,16 @@ test('FlowDeleteStatesWorkflow: retries only failed rows after a partial failure
             onDelete: (body) => requests.push(body),
         }),
     );
+
     await mount(
-        <FlowDeleteStatesWorkflowStories.PartialFailure
-            onCommitted={(_outcomes, allCommitted) => {
-                commits.push(allCommitted);
-            }}
-        />,
+        'pages/flow/flow-components/FlowStateViewer/FlowDeleteStatesDialog/__tests__/FlowDeleteStatesWorkflow/PartialFailure',
+        {
+            props: {
+                onCommitted: (_outcomes: Array<FlowRowDeleteOutcome>, allCommitted: boolean) => {
+                    commits.push(allCommitted);
+                },
+            },
+        },
     );
     const dialog = page.getByRole('dialog');
     const submit = dialog.getByRole('button', {name: 'Delete', exact: true});
