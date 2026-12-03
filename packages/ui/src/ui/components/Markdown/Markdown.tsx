@@ -12,11 +12,13 @@ import './yfm-overrides.scss';
 
 type Props = {
     text: string;
+    allowHTML?: boolean;
     errorMode?: 'block' | 'inline';
     keepPreviousContent?: boolean;
+    contentBelow?: React.ReactNode;
 };
 
-const MarkdownImpl = ({text, errorMode}: Props) => {
+const MarkdownImpl = ({text, allowHTML = true, errorMode, contentBelow}: Props) => {
     const [renderState, setRenderState] = useState<MarkdownRenderState>({status: 'loading'});
 
     if (renderState.status === 'error') {
@@ -29,9 +31,20 @@ const MarkdownImpl = ({text, errorMode}: Props) => {
         );
     }
 
-    const customMarkdown = UIFactory.renderMarkdown({text, setRenderState});
+    const customMarkdown = UIFactory.renderMarkdown({text, allowHTML, setRenderState});
 
-    return customMarkdown ?? <MarkdownFallback text={text} setRenderState={setRenderState} />;
+    return (
+        <>
+            {customMarkdown ?? (
+                <MarkdownFallback
+                    text={text}
+                    allowHTML={allowHTML}
+                    setRenderState={setRenderState}
+                />
+            )}
+            {renderState.status === 'ready' && contentBelow}
+        </>
+    );
 };
 
 export const Markdown = memo((props: Props) => {
@@ -39,7 +52,8 @@ export const Markdown = memo((props: Props) => {
         return null;
     }
 
-    return <MarkdownImpl key={props.keepPreviousContent ? undefined : props.text} {...props} />;
+    const key = `${props.allowHTML ?? true}:${props.keepPreviousContent ? '' : props.text}`;
+    return <MarkdownImpl key={key} {...props} />;
 });
 
 Markdown.displayName = 'Markdown';
