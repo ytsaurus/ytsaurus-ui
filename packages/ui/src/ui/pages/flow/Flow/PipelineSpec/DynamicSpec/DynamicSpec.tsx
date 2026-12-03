@@ -40,12 +40,13 @@ import './DynamicSpec.scss';
 
 const block = cn('yt-flow-dynamic-spec');
 
-function renderPatchRevision(url: FlowDynamicSpecPatch['revision_url']) {
+function renderBuildLink(url: string | null | undefined, maxLength?: number) {
     if (!url) return null;
 
+    const label = url.split('/').pop() || url;
     return (
-        <Link href={url} target="_blank" rel="noopener noreferrer">
-            {url.split('/').pop() || url}
+        <Link href={url} title={label} target="_blank" rel="noopener noreferrer">
+            {label.slice(0, maxLength)}
         </Link>
     );
 }
@@ -85,13 +86,15 @@ export function DynamicSpec({
         const source = dynamicSpecSource(data.blame, path.slice(1));
         if (!source) return null;
         const patchId = String(ypath.getValue(source.patch_id));
-        const revision = renderPatchRevision(source.revision_url);
+        const commit = renderBuildLink(source.commit_url, 8);
+        const revision = renderBuildLink(source.revision_url);
         return (
             <div
                 className={block('attribution')}
                 data-qa="dynamic-spec-blame"
                 title={[
                     source.author && `${i18n('field_author')}: ${source.author}`,
+                    source.commit_url && `${i18n('field_commit')}: ${source.commit_url}`,
                     source.revision_url && `${i18n('field_revision')}: ${source.revision_url}`,
                     source.comment,
                     source.timestamp,
@@ -103,6 +106,11 @@ export function DynamicSpec({
                 {source.author && (
                     <div>
                         {i18n('field_author')}: {source.author}
+                    </div>
+                )}
+                {commit && (
+                    <div>
+                        {i18n('field_commit')}: {commit}
                     </div>
                 )}
                 {revision && (
@@ -177,9 +185,17 @@ export function DynamicSpec({
         },
         {
             id: 'revision',
-            header: () => i18n('field_revision'),
-            size: 110,
-            cell: ({row: {original: patch}}) => renderPatchRevision(patch.revision_url) ?? '—',
+            header: () => `${i18n('field_commit')} / ${i18n('field_revision')}`,
+            size: 140,
+            cell: ({row: {original: patch}}) =>
+                patch.commit_url || patch.revision_url ? (
+                    <Flex direction="column" alignItems="flex-start">
+                        {renderBuildLink(patch.commit_url, 8)}
+                        {renderBuildLink(patch.revision_url)}
+                    </Flex>
+                ) : (
+                    '—'
+                ),
         },
         {
             id: 'time',

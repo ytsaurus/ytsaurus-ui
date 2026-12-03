@@ -13,6 +13,7 @@
   "field_version": "Version",
   "field_comment": "Comment",
   "field_author": "Author",
+  "field_commit": "Commit",
   "field_revision": "Revision",
   "value_patches": "Patches",
   "context_patch-order": "Patches are applied from top to bottom: later rows can cover earlier changes.",
