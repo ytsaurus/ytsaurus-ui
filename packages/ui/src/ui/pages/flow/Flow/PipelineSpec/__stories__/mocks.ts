@@ -117,7 +117,6 @@ export const authorsSnapshot: FlowDynamicSpecSnapshot = {
         {
             ...blameSnapshot.patches[0],
             author: 'alice',
-            revision: 12345,
             revision_url: 'https://example.com/revisions/r12345',
         },
         blameSnapshot.patches[1],
@@ -129,7 +128,6 @@ export const authorsSnapshot: FlowDynamicSpecSnapshot = {
             timestamp: snapshot.patches[0].timestamp,
             comment: snapshot.patches[0].comment,
             author: 'alice',
-            revision: 12345,
             revision_url: 'https://example.com/revisions/r12345',
         },
     },

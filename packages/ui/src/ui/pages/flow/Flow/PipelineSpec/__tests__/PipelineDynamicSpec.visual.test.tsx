@@ -86,7 +86,7 @@ for (const theme of ['light', 'dark'] as const) {
     }
 }
 
-test('PipelineDynamicSpec: patches without a revision URL show the number as text', async ({
+test('PipelineDynamicSpec: patches without a revision URL still show the author', async ({
     mount,
     page,
     router,
@@ -105,10 +105,14 @@ test('PipelineDynamicSpec: patches without a revision URL show the number as tex
         }),
     );
     await mount(<PipelineDynamicSpecStories.Authors />);
-    await expect(page.getByText('Revision: r12345', {exact: true})).toBeVisible();
+    const attribution = page.locator('[data-qa="dynamic-spec-blame"]').filter({hasText: PATCH_ID});
+    await expect(attribution).toContainText('Author: alice');
+    await expect(attribution).not.toContainText('Revision:');
     await expect(page.getByRole('link', {name: 'r12345'})).toHaveCount(0);
     await page.getByRole('radio', {name: 'Patches', exact: true}).click();
-    await expect(page.getByRole('cell', {name: 'r12345', exact: true})).toBeVisible();
+    const cells = page.getByRole('row').filter({hasText: PATCH_ID}).getByRole('cell');
+    await expect(cells.nth(3)).toHaveText('alice');
+    await expect(cells.nth(4)).toHaveText('—');
     await expect(page.getByRole('link', {name: 'r12345'})).toHaveCount(0);
 });
 

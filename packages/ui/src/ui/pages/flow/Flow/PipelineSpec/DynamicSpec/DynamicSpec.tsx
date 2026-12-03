@@ -40,19 +40,13 @@ import './DynamicSpec.scss';
 
 const block = cn('yt-flow-dynamic-spec');
 
-function renderPatchRevision({
-    revision,
-    revision_url,
-}: Pick<FlowDynamicSpecPatch, 'revision' | 'revision_url'>) {
-    if (typeof revision !== 'number' || revision <= 0) return null;
+function renderPatchRevision(url: FlowDynamicSpecPatch['revision_url']) {
+    if (!url) return null;
 
-    const label = `r${revision}`;
-    return revision_url ? (
-        <Link href={revision_url} target="_blank" rel="noopener noreferrer">
-            {label}
+    return (
+        <Link href={url} target="_blank" rel="noopener noreferrer">
+            {url.split('/').pop() || url}
         </Link>
-    ) : (
-        label
     );
 }
 
@@ -91,16 +85,14 @@ export function DynamicSpec({
         const source = dynamicSpecSource(data.blame, path.slice(1));
         if (!source) return null;
         const patchId = String(ypath.getValue(source.patch_id));
-        const revision = renderPatchRevision(source);
+        const revision = renderPatchRevision(source.revision_url);
         return (
             <div
                 className={block('attribution')}
                 data-qa="dynamic-spec-blame"
                 title={[
                     source.author && `${i18n('field_author')}: ${source.author}`,
-                    source.revision && source.revision > 0
-                        ? `${i18n('field_revision')}: r${source.revision}`
-                        : undefined,
+                    source.revision_url && `${i18n('field_revision')}: ${source.revision_url}`,
                     source.comment,
                     source.timestamp,
                     `${i18n('field_patch-id')}: ${patchId}`,
@@ -187,7 +179,7 @@ export function DynamicSpec({
             id: 'revision',
             header: () => i18n('field_revision'),
             size: 110,
-            cell: ({row: {original: patch}}) => renderPatchRevision(patch) ?? '—',
+            cell: ({row: {original: patch}}) => renderPatchRevision(patch.revision_url) ?? '—',
         },
         {
             id: 'time',
