@@ -1,8 +1,6 @@
-import React from 'react';
 import {type Page, type Request} from '@playwright/test';
 
 import {expect, test} from '../../../../playwright-components/core';
-import {AccountEditorHostStories} from '../__stories__/index';
 
 const ACCOUNT_NAME = 'account';
 
@@ -73,7 +71,9 @@ async function mockAccountEditorData(page: Page, beforeTreeResponse?: () => Prom
 
 test('AccountEditorHost: opening blocks other edit buttons', async ({mount, page}) => {
     const response = await delayAccountTree(page);
-    const component = await mount(<AccountEditorHostStories.Opening />);
+    const component = await mount(
+        'pages/accounts/AccountEditorDialog/__tests__/AccountEditorHost/Opening',
+    );
     await response.requested;
 
     await expect(component.getByRole('button', {name: 'Edit account'})).toHaveClass(
@@ -96,7 +96,7 @@ test('AccountEditorHost: disables Parent for a regular user', async ({mount, pag
     });
 
     await mockAccountEditorData(page);
-    await mount(<AccountEditorHostStories.Opened />);
+    await mount('pages/accounts/AccountEditorDialog/__tests__/AccountEditorHost/Opened');
 
     await expect(page.getByRole('button', {name: 'root', exact: true})).toBeDisabled();
     expect(accountNamesRequests).toHaveLength(0);
@@ -108,7 +108,7 @@ test('AccountEditorHost: enables Parent for an administrator', async ({mount, pa
     });
 
     await mockAccountEditorData(page);
-    await mount(<AccountEditorHostStories.OpenedAsAdmin />);
+    await mount('pages/accounts/AccountEditorDialog/__tests__/AccountEditorHost/OpenedAsAdmin');
 
     await expect(page.getByRole('button', {name: '<Root>', exact: true})).toBeEnabled();
     await page.getByRole('button', {name: '<Root>', exact: true}).click();
@@ -123,7 +123,9 @@ test('AccountEditorHost: reports a loading error and allows retry', async ({moun
             json: {message: 'Failed to load account'},
         });
     });
-    const component = await mount(<AccountEditorHostStories.LoadedThroughApi />);
+    const component = await mount(
+        'pages/accounts/AccountEditorDialog/__tests__/AccountEditorHost/LoadedThroughApi',
+    );
 
     await test.step('Report the loading error and enable editing again', async () => {
         await expect(page.getByText('Failed to load account account')).toBeVisible();
@@ -163,7 +165,7 @@ test('AccountEditorHost: keeps the dialog usable after a Parent mutation error',
     });
 
     await mockAccountEditorData(page);
-    await mount(<AccountEditorHostStories.OpenedAsAdmin />);
+    await mount('pages/accounts/AccountEditorDialog/__tests__/AccountEditorHost/OpenedAsAdmin');
 
     await page.getByRole('button', {name: '<Root>', exact: true}).click();
     const requestPromise = page.waitForRequest('**/api/v3/set**');
@@ -217,7 +219,9 @@ async function delayAccountTree(page: Page) {
 for (const action of ['Cancel', 'Unmount host']) {
     test(`AccountEditorHost: ignores late data after ${action}`, async ({mount, page}) => {
         const response = await delayAccountTree(page);
-        const component = await mount(<AccountEditorHostStories.OpeningLifecycle />);
+        const component = await mount(
+            'pages/accounts/AccountEditorDialog/__tests__/AccountEditorHost/OpeningLifecycle',
+        );
 
         await test.step('Start loading the editor', async () => {
             await component.getByRole('button', {name: 'Open', exact: true}).click();
@@ -246,7 +250,9 @@ for (const action of ['Cancel', 'Unmount host']) {
 
 test('AccountEditorHost: can reopen after cancelling loading', async ({mount, page}) => {
     const response = await delayAccountTree(page);
-    const component = await mount(<AccountEditorHostStories.OpeningLifecycle />);
+    const component = await mount(
+        'pages/accounts/AccountEditorDialog/__tests__/AccountEditorHost/OpeningLifecycle',
+    );
 
     await test.step('Start loading the editor', async () => {
         await component.getByRole('button', {name: 'Open', exact: true}).click();

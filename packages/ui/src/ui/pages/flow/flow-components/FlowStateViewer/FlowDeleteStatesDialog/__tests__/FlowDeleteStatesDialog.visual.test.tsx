@@ -1,7 +1,5 @@
-import React from 'react';
-
 import {expect, test} from '../../../../../../playwright-components/core';
-import {PendingDelete} from '../__stories__/FlowDeleteStatesDialog.stories';
+
 test('FlowDeleteStatesDialog: keeps progress in the footer while deletion is pending', async ({
     mount,
     page,
@@ -10,7 +8,9 @@ test('FlowDeleteStatesDialog: keeps progress in the footer while deletion is pen
     await page.route('**/api/v4/get_pipeline_state**', async (route) => {
         await route.fulfill({contentType: 'application/json', body: '"Paused"'});
     });
-    await mount(<PendingDelete />);
+    await mount(
+        'pages/flow/flow-components/FlowStateViewer/FlowDeleteStatesDialog/__tests__/PendingDelete/PendingDelete',
+    );
 
     const dialog = page.getByRole('dialog');
     const deleteButton = dialog.getByRole('button', {name: 'Delete', exact: true});

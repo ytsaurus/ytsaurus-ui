@@ -1,15 +1,14 @@
-import React from 'react';
-
 import {expect, test} from '../../../../../../playwright-components/core';
-
-import {FlowStateKeyStories} from '../__stories__';
 
 test('FlowStateKeyBuilder: narrow raw input and pencil launcher stay adjacent', async ({
     mount,
     page,
     expectScreenshot,
 }) => {
-    await mount(<FlowStateKeyStories.Narrow />, {width: 480});
+    await mount(
+        'pages/flow/flow-components/FlowStateViewer/FlowStateKeyBuilder/__tests__/FlowStateKey/Narrow',
+        {width: 480},
+    );
 
     const rawInput = page.getByPlaceholder('[account]');
     const launcher = page.getByRole('button', {name: 'Edit fields'});
@@ -25,7 +24,9 @@ test('FlowStateKeyDialog: has an accessible title and vertical fields', async ({
     page,
     expectScreenshot,
 }) => {
-    await mount(<FlowStateKeyStories.Fields />);
+    await mount(
+        'pages/flow/flow-components/FlowStateViewer/FlowStateKeyBuilder/__tests__/FlowStateKey/Fields',
+    );
 
     const dialog = page.getByRole('dialog');
     await expect(dialog).toHaveAccessibleName('Edit key fields');
@@ -46,14 +47,18 @@ test('FlowStateKeyDialog: has an accessible title and vertical fields', async ({
 
 test('FlowStateKeyDialog: preserves whitespace in string keys on Apply', async ({mount, page}) => {
     let applied: Record<string, string> | undefined;
+
     await mount(
-        <FlowStateKeyStories.Fields
-            columns={[{name: 'account', type: 'string'}]}
-            values={{account: 'alice'}}
-            onChange={(values) => {
-                applied = values;
-            }}
-        />,
+        'pages/flow/flow-components/FlowStateViewer/FlowStateKeyBuilder/__tests__/FlowStateKey/Fields',
+        {
+            props: {
+                onChange: (values: Record<string, string>) => {
+                    applied = values;
+                },
+                columns: [{name: 'account', type: 'string'}],
+                values: {account: 'alice'},
+            },
+        },
     );
 
     const dialog = page.getByRole('dialog');
@@ -68,7 +73,13 @@ test('FlowStateKeyDialog: applies unchanged values and an entirely empty key', a
     page,
 }) => {
     const applied: Array<Record<string, string>> = [];
-    await mount(<FlowStateKeyStories.Narrow onChange={(values) => applied.push(values)} />);
+
+    await mount(
+        'pages/flow/flow-components/FlowStateViewer/FlowStateKeyBuilder/__tests__/FlowStateKey/Narrow',
+        {
+            props: {onChange: (values: Record<string, string>) => applied.push(values)},
+        },
+    );
     const edit = page.getByRole('button', {name: 'Edit fields'});
     await edit.click();
     const dialog = page.getByRole('dialog');
@@ -87,15 +98,19 @@ test('FlowStateKeyDialog: validates partial keys and resets cancelled drafts and
     page,
 }) => {
     const applied: Array<Record<string, string>> = [];
+
     await mount(
-        <FlowStateKeyStories.Narrow
-            columns={[
-                {name: 'account', type: 'string'},
-                {name: 'region', type: 'int64'},
-            ]}
-            values={{account: 'alice', region: '42'}}
-            onChange={(values) => applied.push(values)}
-        />,
+        'pages/flow/flow-components/FlowStateViewer/FlowStateKeyBuilder/__tests__/FlowStateKey/Narrow',
+        {
+            props: {
+                onChange: (values: Record<string, string>) => applied.push(values),
+                columns: [
+                    {name: 'account', type: 'string'},
+                    {name: 'region', type: 'int64'},
+                ],
+                values: {account: 'alice', region: '42'},
+            },
+        },
     );
     const edit = page.getByRole('button', {name: 'Edit fields'});
     await edit.click();

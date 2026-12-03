@@ -1,6 +1,6 @@
 import type * as React from 'react';
 
-import {type MountOptions, type MountResult} from '@playwright/experimental-ct-react';
+import {type RequestHandler} from 'msw';
 import {
     type Locator,
     type Page,
@@ -12,14 +12,14 @@ import {
     type TestFixture,
 } from '@playwright/test';
 
+export interface MountOptions {
+    props?: Record<string, unknown>;
+    width?: number | string;
+    rootStyle?: React.CSSProperties;
+}
+
 interface ComponentFixtures {
-    mount<HooksConfig>(
-        component: React.JSX.Element,
-        options?: MountOptions<HooksConfig> & {
-            width?: number | string;
-            rootStyle?: React.CSSProperties;
-        },
-    ): Promise<MountResult>;
+    router: {use(...handlers: RequestHandler[]): Promise<void>};
 }
 
 type PlaywrightTestFixtures = PlaywrightTestArgs & PlaywrightTestOptions & ComponentFixtures;
@@ -28,11 +28,9 @@ type PlaywrightFixtures = PlaywrightTestFixtures & PlaywrightWorkerFixtures;
 export type PlaywrightFixture<T> = TestFixture<T, PlaywrightFixtures>;
 
 export type Fixtures = {
-    mount: MountFixture;
+    router: ComponentFixtures['router'];
     expectScreenshot: ExpectScreenshotFixture;
 };
-
-export type MountFixture = ComponentFixtures['mount'];
 
 export interface ExpectScreenshotFixture {
     (props?: CaptureScreenshotParams): Promise<void>;

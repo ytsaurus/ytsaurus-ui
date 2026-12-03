@@ -1,4 +1,4 @@
-import {expect} from '@playwright/experimental-ct-react';
+import {expect} from '@playwright/test';
 
 import {
     type CaptureScreenshotParams,

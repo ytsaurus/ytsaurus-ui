@@ -1,19 +1,10 @@
 import {test} from '../../../../playwright-components/core';
 
-import {MetaTable} from '../MetaTable';
-import {
-    metaTableStoryConfigs,
-    metaTableStoryFrameStyle,
-    metaTableVisualCaseOrder,
-} from '../metaTableStorySetup';
+import {metaTableVisualCaseOrder} from '../metaTableVisualCases';
 
 for (const example of metaTableVisualCaseOrder) {
     test(`MetaTable: ${example}`, async ({mount, expectScreenshot}) => {
-        await mount(
-            <div style={metaTableStoryFrameStyle}>
-                <MetaTable {...metaTableStoryConfigs[example]} />
-            </div>,
-        );
+        await mount('components/MetaTable/__tests__/MetaTable/Variants', {props: {example}});
         await expectScreenshot();
     });
 }

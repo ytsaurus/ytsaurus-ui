@@ -1,7 +1,4 @@
-import React from 'react';
-
 import {expect, test} from '../../../../playwright-components/core';
-import {CreationOptionsTestComponent} from './CreationOptionsTestComponent';
 
 for (const context of ['cluster', 'admin'] as const) {
     test(`creation options: retry after changing ${context}`, async ({mount, page}) => {
@@ -16,7 +13,10 @@ for (const context of ['cluster', 'admin'] as const) {
                 // The first request is cancelled when the context changes.
             });
         });
-        const component = await mount(<CreationOptionsTestComponent context={context} />);
+        const component = await mount(
+            'pages/chyt/ChytPageTopRow/__tests__/CreationOptionsTestComponent/CreationOptionsTestComponent',
+            {props: {context}},
+        );
         await component.getByRole('button', {name: 'Load', exact: true}).click();
         await expect(component.locator('output')).toHaveText('Loading');
         await expect.poll(() => requests).toBe(1);

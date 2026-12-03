@@ -1,35 +1,31 @@
-import React from 'react';
-
 import {test} from '../../../playwright-components/core';
 
-import {NoContentStories} from '../__stories__';
-
 test('NoContent: Default', async ({mount, expectScreenshot}) => {
-    await mount(<NoContentStories.Default />);
+    await mount('components/NoContent/__tests__/NoContent/Default');
     await expectScreenshot();
 });
 
 test('NoContent: WithAction', async ({mount, expectScreenshot}) => {
-    await mount(<NoContentStories.WithAction />);
+    await mount('components/NoContent/__tests__/NoContent/WithAction');
     await expectScreenshot();
 });
 
 test('NoContent: WithComplexHint', async ({mount, expectScreenshot}) => {
-    await mount(<NoContentStories.WithComplexHint />);
+    await mount('components/NoContent/__tests__/NoContent/WithComplexHint');
     await expectScreenshot();
 });
 
 test('NoContent: WithCustomSize', async ({mount, expectScreenshot}) => {
-    await mount(<NoContentStories.WithCustomSize />);
+    await mount('components/NoContent/__tests__/NoContent/WithCustomSize');
     await expectScreenshot();
 });
 
 test('NoContent: WithLargePadding', async ({mount, expectScreenshot}) => {
-    await mount(<NoContentStories.WithLargePadding />);
+    await mount('components/NoContent/__tests__/NoContent/WithLargePadding');
     await expectScreenshot();
 });
 
 test('NoContent: WithVerticalLayout', async ({mount, expectScreenshot}) => {
-    await mount(<NoContentStories.WithVerticalLayout />);
+    await mount('components/NoContent/__tests__/NoContent/WithVerticalLayout');
     await expectScreenshot();
 });

@@ -1,11 +1,13 @@
-import '@gravity-ui/uikit/styles/fonts.css';
 import '@gravity-ui/uikit/styles/styles.css';
 
 import React from 'react';
 import {MemoryRouter} from 'react-router';
 import {Provider} from 'react-redux';
 import {combineReducers, configureStore} from '@reduxjs/toolkit';
-import {beforeMount} from '@playwright/experimental-ct-react/hooks';
+import {flushSync} from 'react-dom';
+import {createRoot} from 'react-dom/client';
+import {loadStory} from './stories';
+import {type MountOptions} from '../core/types';
 import {ThemeProvider, configure} from '@gravity-ui/uikit';
 
 // @ts-expect-error
@@ -26,35 +28,73 @@ import '../../legacy-styles/legacy.scss';
 import '../../styles/redefinitions/redefinitions.scss';
 import '../../containers/App/App.scss';
 
-beforeMount(async ({App}) => {
-    configure({lang: 'en'});
-    configureUIFactory(defaultUIFactory);
-    yt.setup.setGlobalOption('proxy', 'test-cluster.yt.my-domain.com');
+const container = document.getElementById('root');
+if (!container) {
+    throw new Error('Component gallery root is missing');
+}
+const root = createRoot(container);
 
-    const store = configureStore({
-        reducer: combineReducers(appReducers),
-        middleware: (getDefaultMiddleware) =>
-            getDefaultMiddleware({serializableCheck: false}).concat(rootApi.middleware),
-        devTools: process.env.NODE_ENV !== 'production',
-    });
-    // Legacy consumers read the same store directly from window.
-    Object.assign(window, {store});
-    registerPlugins();
+declare global {
+    interface Window {
+        mount(params: {story: string; props?: MountOptions}): Promise<void>;
+        unmount(): void;
+    }
+}
 
-    return (
-        <React.StrictMode>
-            <Provider store={store}>
-                <MemoryRouter initialEntries={['/']}>
-                    <ThemeProvider>
-                        {/* ignore theme prop error, applying theme inside mountFixture.tsx */}
-                        {/* @ts-ignore */}
-                        <AppThemeFont>
-                            <ModalErrors />
-                            <App />
-                        </AppThemeFont>
-                    </ThemeProvider>
-                </MemoryRouter>
-            </Provider>
-        </React.StrictMode>
-    );
+// The page is reloaded for each mount; keep this store across component updates.
+
+configure({lang: 'en'});
+configureUIFactory(defaultUIFactory);
+yt.setup.setGlobalOption('proxy', 'test-cluster.yt.my-domain.com');
+
+const store = configureStore({
+    reducer: combineReducers(appReducers),
+    middleware: (getDefaultMiddleware) =>
+        getDefaultMiddleware({serializableCheck: false}).concat(rootApi.middleware),
+    devTools: process.env.NODE_ENV !== 'production',
 });
+// Legacy consumers read the same store directly from window.
+Object.assign(window, {store});
+registerPlugins();
+
+window.mount = async ({story, props: {props, width, rootStyle} = {}}) => {
+    const Story = await loadStory(story);
+    flushSync(() =>
+        root.render(
+            <React.StrictMode>
+                <Provider store={store}>
+                    <MemoryRouter initialEntries={['/']}>
+                        <ThemeProvider>
+                            {/* ignore theme prop error, applying theme inside expectScreenshotFixture.ts */}
+                            {/* @ts-ignore */}
+                            <AppThemeFont>
+                                <ModalErrors />
+                                <div
+                                    className="playwright-wrapper-test"
+                                    style={{
+                                        padding: 20,
+                                        boxSizing: width ? 'content-box' : undefined,
+                                        width: width ?? 'fit-content',
+                                        height: 'fit-content',
+                                        ...rootStyle,
+                                    }}
+                                >
+                                    <style>
+                                        {
+                                            '.g-button, .g-button::after { transform: scale(1) !important; }'
+                                        }
+                                    </style>
+                                    <Story {...props} />
+                                </div>
+                            </AppThemeFont>
+                        </ThemeProvider>
+                    </MemoryRouter>
+                </Provider>
+            </React.StrictMode>,
+        ),
+    );
+};
+
+window.unmount = () => {
+    flushSync(() => root.render(null));
+};
