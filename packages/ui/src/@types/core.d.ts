@@ -6,6 +6,8 @@ import {type ClusterConfig} from '../shared/yt-types';
 import {type AppLang, type DescribedSettings} from '../shared/constants/settings-types';
 
 export interface YTCoreConfig {
+    insecurePersonalAuthToken?: string;
+
     /**
      * Enables YT-password authentication when defined
      */

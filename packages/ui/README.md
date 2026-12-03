@@ -60,6 +60,22 @@ You also could run application without nginx, right on localhost port. All that 
 LOCAL_DEV_PORT=8080 YT_AUTH_ALLOW_INSECURE=true ALLOW_PASSWORD_AUTH=true npm run dev:oss
 ```
 
+### Personal YT token
+
+The `insecure-personal-token` installation runs the UI with your personal token and binds to `127.0.0.1`.
+**Do not expose it to other users: anyone with access to this UI can act with your token's permissions.**
+
+Prepare `clusters-config.json` and `secrets/yt-interface-secret.json` as described above (the secret file may contain `{}`), then run from `packages/ui`:
+
+```bash
+export YT_UI_INSECURE_PERSONAL_AUTH_TOKEN="$(cat "$HOME/.yt/token")"
+npm run dev:insecure-personal-token
+```
+
+Open `http://127.0.0.1:8080`. Use `LOCAL_DEV_PORT` to change the browser port.
+For an existing build, run `APP_INSTALLATION=insecure-personal-token APP_PORT=8080 npm start` with the same token variable.
+Background requests retain the priority of tokens from `ytInterfaceSecret`. Table uploads directly to cluster proxies do not use the personal token.
+
 ### Docker
 
 There is ability to build docker-image:
