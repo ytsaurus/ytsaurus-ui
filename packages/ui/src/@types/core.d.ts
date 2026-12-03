@@ -31,6 +31,11 @@ export interface YTCoreConfig {
     ytApiUseCORS: boolean;
 
     /**
+     * Send heavy YT API requests through cluster proxies without selecting dedicated heavy proxies.
+     */
+    ytApiDisableHeavyProxies?: boolean;
+
+    /**
      * Allows to connect to local-clusters
      */
     ytAllowRemoteLocalProxy?: boolean;
