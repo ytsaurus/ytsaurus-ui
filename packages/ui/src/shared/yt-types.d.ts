@@ -556,17 +556,13 @@ export type FlowDynamicSpecPatch = {
     comment?: string;
     zero_diff?: boolean | null;
     author?: string | null;
-    revision?: number | null;
     revision_url?: string | null;
     changes: Array<{path: string; value: unknown}>;
 };
 
 export type FlowDynamicSpecBlame = Record<
     string,
-    Pick<
-        FlowDynamicSpecPatch,
-        'patch_id' | 'timestamp' | 'comment' | 'author' | 'revision' | 'revision_url'
-    >
+    Pick<FlowDynamicSpecPatch, 'patch_id' | 'timestamp' | 'comment' | 'author' | 'revision_url'>
 >;
 
 export type ExpectedVersion = {
