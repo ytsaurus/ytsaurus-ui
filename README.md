@@ -42,3 +42,8 @@ local package changes. If a library requires additional third-party dependency
 changes, update the baseline dependency tree and lockfile explicitly with npm.
 `npm run deps:ytsaurus:check` in `packages/ui` performs the same check during an
 incremental update. Statoscope checks the resulting application bundles.
+
+The UI Dockerfile remains in `packages/ui`, with the repository root as its
+build context. From `packages/ui`, use the existing `npm run docker:build`
+command. The image builds local libraries before the application and prunes
+only after the application has been built.

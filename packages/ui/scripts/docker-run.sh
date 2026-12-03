@@ -119,6 +119,7 @@ run_command() {
         )
     fi
 
+    # The pinned browser image may ship older Node/npm than the application requires.
     $CONTAINER_TOOL run \
         --rm \
         --network host \
@@ -135,7 +136,7 @@ run_command() {
         "${snapshotArgs[@]}" \
         "${extraCaArgs[@]}" \
         "$IMAGE_NAME:$IMAGE_TAG" \
-        /bin/bash -c "umask 0000; $toRun"
+        /bin/bash -c 'umask 0000; exec npx --yes --package=node@24 --package=npm@11 --call "$1"' -- "$toRun"
 }
 
 action=${1:-test}

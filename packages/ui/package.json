@@ -27,7 +27,7 @@
     "dev:localmode:cluster": "APP_INSTALLATION=${APP_INSTALLATION:-e2e} . scripts/dev.localmode-env.sh",
     "dev:localmode:e2e": "APP_INSTALLATION=${APP_INSTALLATION:-e2e} npm run dev:localmode",
     "dev:oss": "APP_INSTALLATION=oss npm run dev",
-    "docker:build": "docker build . -t ${npm_package_config_docker_image}:${npm_config_dockertag}",
+    "docker:build": "docker build -f Dockerfile ../.. -t ${npm_package_config_docker_image}:${npm_config_dockertag}",
     "docker:push": "docker push ${npm_package_config_docker_image}:${npm_config_dockertag}",
     "e2e:ci": "cd tests; npm ci",
     "e2e:localmode:init": "YT_PROXY=${YT_PROXY:-$(hostname):8000} tests/init-cluster-e2e.sh",

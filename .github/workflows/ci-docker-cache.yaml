@@ -7,9 +7,13 @@ on:
       - main
     paths:
       - .github/workflows/ci-docker-cache.yaml
-      - packages/ui/Dockerfile
-      - packages/ui/package.json
-      - packages/ui/package-lock.json
+      - packages/**
+      - scripts/local-packages.mjs
+      - package.json
+      - package-lock.json
+      - lerna.json
+      - nx.json
+      - .dockerignore
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -38,6 +42,7 @@ jobs:
       - name: Build UI
         uses: docker/build-push-action@v7
         with:
-          context: packages/ui
+          context: .
+          file: packages/ui/Dockerfile
           cache-from: type=registry,ref=ghcr.io/ytsaurus/ui-nightly:buildcache-main
           cache-to: type=registry,ref=ghcr.io/ytsaurus/ui-nightly:buildcache-main,mode=max
