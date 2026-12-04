@@ -248,7 +248,7 @@ function CliqueSpecletEditDialog({
                         {} as Record<string, unknown>,
                     );
 
-                    return dispatch(cliqueEditOptions(alias, diff))
+                    return dispatch(cliqueEditOptions(alias, diff, data ?? []))
                         .then(() => {
                             setError(undefined);
                         })

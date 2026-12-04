@@ -3,6 +3,7 @@ import {selectCliqueCurrentAlias} from '../../selectors/cliques';
 import {cliqueDispatch, createCliqueLoader, getCliqueApi} from './family';
 import {type ThunkAction} from 'redux-thunk';
 import {cliqueConfigs} from '../../../config/cliques';
+import {type OptionsGroup} from '../../../containers/Dialog/df-dialog-utils';
 
 import {isCancelled} from '../../../utils/cancel-helper';
 import {wrapApiPromiseByToaster} from '../../../utils/utils';
@@ -71,14 +72,20 @@ export function cliqueLoadCliqueOptions(
 
 export function cliqueEditOptions(
     alias: string,
-    options: Record<string, unknown>,
+    changes: Record<string, unknown>,
+    initialOptions: OptionsGroup[],
 ): OptionsThunkAction {
-    return (dispatch, getState) => {
+    return async (dispatch, getState) => {
         const family = selectCliqueFamily(getState());
         const api = getCliqueApi(family);
         const state = getState();
         const cluster = selectCluster(state);
         const isAdmin = selectIsAdmin(state);
+
+        const {prepareOptionChanges} = cliqueConfigs[family];
+        const options = prepareOptionChanges
+            ? await prepareOptionChanges(changes, initialOptions)
+            : changes;
 
         const options_to_remove: Array<string> = [];
         const options_to_set: typeof options = {};

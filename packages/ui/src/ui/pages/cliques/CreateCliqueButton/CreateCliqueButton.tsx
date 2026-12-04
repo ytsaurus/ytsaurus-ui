@@ -101,6 +101,11 @@ export function CreateCliqueButton<T extends CliqueCreationValues>({
                             className={block('create-dialog')}
                             headerProps={{title: i18n('action_create-clique')}}
                             onClose={() => setVisible(false)}
+                            validate={({pool, runAfterCreation}) =>
+                                runAfterCreation && !pool
+                                    ? {pool: i18n('context_select-pool-for-start')}
+                                    : undefined
+                            }
                             onAdd={async (form) => {
                                 const {values} = form.getState();
                                 try {
@@ -205,12 +210,6 @@ export function CreateCliqueButton<T extends CliqueCreationValues>({
                                     name: 'runAfterCreation',
                                     type: 'tumbler',
                                     caption: i18n('action_start-after-creation'),
-                                    visibilityCondition: {
-                                        when: 'pool',
-                                        isActive(v) {
-                                            return Boolean(v);
-                                        },
-                                    },
                                 },
                                 ...fields,
                                 ...makeErrorFields([error]),

@@ -16,7 +16,7 @@ export function makeDqCreateParams(values: DqCreationValues) {
             ...(values.worker_capacity?.value === undefined
                 ? {}
                 : {backend: {worker_capacity: values.worker_capacity.value}}),
-            active: values.runAfterCreation && Boolean(values.pool),
+            active: values.runAfterCreation,
         },
     };
 }

@@ -23,12 +23,12 @@ it.each([undefined, {value: undefined}])(
     },
 );
 
-it('uses DQ resource names and does not activate a clique without a pool', () => {
+it('uses DQ resource names and allows explicitly creating a stopped clique', () => {
     const result = makeDqCreateParams({
         alias: 'sample',
         pool: '',
         tree: ['default'],
-        runAfterCreation: true,
+        runAfterCreation: false,
         instance_count: 2,
         worker_capacity: {value: 17},
         instance_cpu: {value: 6},
