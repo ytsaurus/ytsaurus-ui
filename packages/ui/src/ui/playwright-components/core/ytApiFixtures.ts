@@ -19,7 +19,7 @@ export const test = base.extend<{
             const requests: YTApiRequest[] = [];
             const unexpected: YTApiRequest[] = [];
             const record = (request: PlaywrightRequest) => {
-                if (new URL(request.url()).pathname.startsWith('/api/v3/')) {
+                if (/^\/api\/v[34]\//.test(new URL(request.url()).pathname)) {
                     const headers = request.headers();
                     requests.push({
                         id: headers[YT_API_REQUEST_ID_HEADER.toLowerCase()] ?? null,
@@ -30,7 +30,7 @@ export const test = base.extend<{
             page.on('request', record);
             await router.use(
                 mockSettings(settings),
-                http.all('*/api/v3/*', async ({request}) => {
+                http.all(/\/api\/v[34]\//, async ({request}) => {
                     unexpected.push({
                         id: request.headers.get(YT_API_REQUEST_ID_HEADER),
                         parameters: parseYTApiParameters(

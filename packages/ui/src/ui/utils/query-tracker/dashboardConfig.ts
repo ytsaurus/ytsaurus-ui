@@ -1,19 +1,16 @@
 import {validateChartDefinition} from '@gravity-ui/querieskit/helpers/chartDefinitions';
 import type {ChartDefinition} from '@gravity-ui/querieskit';
+import {isPlainObject} from '../../../shared/utils/toolkit';
 
 export type DashboardLayout = {i: string; x: number; y: number; w: number; h: number}[];
 export type DashboardConfig = {charts: ChartDefinition[]; layout: DashboardLayout};
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-    return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
-
 export function readDashboard(value: unknown, resultIndex: number): DashboardConfig {
-    if (!isRecord(value) || value.version !== 1 || !isRecord(value.results)) {
+    if (!isPlainObject(value) || value.version !== 1 || !isPlainObject(value.results)) {
         return {charts: [], layout: []};
     }
     const result = value.results[resultIndex];
-    if (!isRecord(result) || !Array.isArray(result.charts)) {
+    if (!isPlainObject(result) || !Array.isArray(result.charts)) {
         return {charts: [], layout: []};
     }
     const ids = new Set<string>();
@@ -27,7 +24,7 @@ export function readDashboard(value: unknown, resultIndex: number): DashboardCon
     });
     const layout = Array.isArray(result.layout)
         ? result.layout.flatMap((item) => {
-              if (!isRecord(item) || typeof item.i !== 'string' || !ids.has(item.i)) {
+              if (!isPlainObject(item) || typeof item.i !== 'string' || !ids.has(item.i)) {
                   return [];
               }
               const {i, x, y, w, h} = item;
@@ -53,28 +50,30 @@ export function readDashboard(value: unknown, resultIndex: number): DashboardCon
 export function updateDashboard(value: unknown, resultIndex: number, config: DashboardConfig) {
     if (
         value !== undefined &&
-        (!isRecord(value) || value.version !== 1 || !isRecord(value.results))
+        (!isPlainObject(value) || value.version !== 1 || !isPlainObject(value.results))
     ) {
         throw new Error('Unsupported dashboard configuration');
     }
-    const stored = isRecord(value) ? value : {};
-    const results = isRecord(stored.results) ? stored.results : {};
+    const stored = isPlainObject(value) ? value : {};
+    const results = isPlainObject(stored.results) ? stored.results : {};
     const previous = results[resultIndex];
     const unknownCharts =
-        isRecord(previous) && Array.isArray(previous.charts)
+        isPlainObject(previous) && Array.isArray(previous.charts)
             ? previous.charts.filter((chart) => !validateChartDefinition(chart).valid)
             : [];
     const unknownIds = new Set(
         unknownCharts.flatMap((chart) =>
-            isRecord(chart) && typeof chart.id === 'string' ? [chart.id] : [],
+            isPlainObject(chart) && typeof chart.id === 'string' ? [chart.id] : [],
         ),
     );
     if (config.charts.some(({id}) => unknownIds.has(id))) {
         throw new Error('Dashboard chart id conflict');
     }
     const unknownLayout =
-        isRecord(previous) && Array.isArray(previous.layout)
-            ? previous.layout.filter((item) => isRecord(item) && unknownIds.has(String(item.i)))
+        isPlainObject(previous) && Array.isArray(previous.layout)
+            ? previous.layout.filter(
+                  (item) => isPlainObject(item) && unknownIds.has(String(item.i)),
+              )
             : [];
     return {
         ...stored,
@@ -82,7 +81,7 @@ export function updateDashboard(value: unknown, resultIndex: number, config: Das
         results: {
             ...results,
             [resultIndex]: {
-                ...(isRecord(previous) ? previous : {}),
+                ...(isPlainObject(previous) ? previous : {}),
                 charts: [...config.charts, ...unknownCharts],
                 layout: [...config.layout, ...unknownLayout],
             },

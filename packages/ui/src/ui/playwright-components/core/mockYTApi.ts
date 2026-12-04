@@ -8,7 +8,7 @@ type MockYTApiResponse =
     {data: unknown; error?: never} | {error: YTError; data?: never} | HttpResponseResolver;
 
 export function mockYTApi(id: YTApiId, response: MockYTApiResponse) {
-    return http.all('*/api/v3/*', (info) => {
+    return http.all(/\/api\/v[34]\//, (info) => {
         if (info.request.headers.get(YT_API_REQUEST_ID_HEADER) !== id) {
             return undefined;
         }
