@@ -6,6 +6,8 @@ import {type ClusterConfig} from '../shared/yt-types';
 import {type AppLang, type DescribedSettings} from '../shared/constants/settings-types';
 
 export interface YTCoreConfig {
+    insecurePersonalAuthToken?: string;
+
     /**
      * Enables YT-password authentication when defined
      */
@@ -29,6 +31,11 @@ export interface YTCoreConfig {
      * If disabled then only some heavy requests like write_table, read_table(for Download) are sent directly.
      */
     ytApiUseCORS: boolean;
+
+    /**
+     * Send heavy YT API requests through cluster proxies without selecting dedicated heavy proxies.
+     */
+    ytApiDisableHeavyProxies?: boolean;
 
     /**
      * Allows to connect to local-clusters
