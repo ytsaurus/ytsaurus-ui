@@ -210,7 +210,7 @@ export function DynamicSpec({
         {
             id: 'actions',
             header: '',
-            size: 100,
+            size: 84,
             cell: ({row: {original: patch}}) => (
                 <div className={block('actions')}>
                     <Tooltip content={i18n('context_update-patch')}>
@@ -300,7 +300,6 @@ export function DynamicSpec({
                                 headerCellClassName={(header) =>
                                     header.column.id === 'diff' ? block('diff-column') : ''
                                 }
-                                cellAttributes={{className: block('cell')}}
                             />
                         </>
                     ) : (
