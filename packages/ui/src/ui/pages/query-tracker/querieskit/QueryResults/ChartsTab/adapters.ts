@@ -7,8 +7,10 @@ import {
     NumberTypes,
 } from '../../../../../types/query-tracker/yqlTypes';
 
+const chartNumberTypes = [...NumberTypes, 'yql.int8', 'yql.int16', 'yql.uint16'];
+
 function fieldType(cell: Result): TabularChartField['type'] | undefined {
-    if ([...NumberTypes, 'yql.int8', 'yql.int16', 'yql.uint16'].includes(cell.$type)) {
+    if (chartNumberTypes.includes(cell.$type)) {
         return 'number';
     }
     if ([...DateTimeTypes, ...DateTime64Types].includes(cell.$type)) {
@@ -24,22 +26,28 @@ function pointValue(cell?: Result) {
     if (!cell || cell.$value === null || cell.$value === undefined) {
         return undefined;
     }
-    const type = fieldType(cell);
-    if (!type) {
-        return undefined;
-    }
-    if (type === 'string') {
-        return String(cell.$value);
-    }
-    let value = Number(cell.$value);
-    if (type === 'datetime') {
-        if (cell.$type === 'yql.date' || cell.$type === 'yql.date64') {
-            value *= 86400000;
-        } else if (cell.$type === 'yql.timestamp' || cell.$type === 'yql.timestamp64') {
-            value /= 1000;
-        } else {
-            value *= 1000;
-        }
+    let value: number;
+    switch (cell.$type) {
+        case 'yql.date':
+        case 'yql.date64':
+            value = Number(cell.$value) * 86400000;
+            break;
+        case 'yql.datetime':
+        case 'yql.datetime64':
+            value = Number(cell.$value) * 1000;
+            break;
+        case 'yql.timestamp':
+        case 'yql.timestamp64':
+            value = Number(cell.$value) / 1000;
+            break;
+        default:
+            if (chartNumberTypes.includes(cell.$type)) {
+                value = Number(cell.$value);
+            } else if (typeof cell.$value === 'string' || typeof cell.$value === 'boolean') {
+                return String(cell.$value);
+            } else {
+                return undefined;
+            }
     }
     return Number.isFinite(value) ? value : undefined;
 }
