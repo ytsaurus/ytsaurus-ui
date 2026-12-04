@@ -87,6 +87,8 @@ RUN npm run deps:truncate
 
 FROM base
 
+RUN rm -rf /usr/lib/node_modules/npm /usr/bin/npm /usr/bin/npx
+
 WORKDIR /opt/app
 
 COPY --from=production /opt/app ./
