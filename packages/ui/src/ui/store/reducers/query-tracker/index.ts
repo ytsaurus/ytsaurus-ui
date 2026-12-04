@@ -8,6 +8,7 @@ import {vcsReducer} from './vcsSlice';
 import {queryNavigationReducer} from './queryNavigationSlice';
 import {queryChartReducer} from './queryChartSlice';
 import {queryTabsReducer} from './queryTabsSlice';
+import {queryDashboardReducer} from './queryDashboardSlice';
 
 export const queryTracker = combineReducers({
     list: queryList,
@@ -18,5 +19,6 @@ export const queryTracker = combineReducers({
     vcs: vcsReducer,
     queryNavigation: queryNavigationReducer,
     queryChart: queryChartReducer,
+    queryDashboard: queryDashboardReducer,
     tabs: queryTabsReducer,
 });

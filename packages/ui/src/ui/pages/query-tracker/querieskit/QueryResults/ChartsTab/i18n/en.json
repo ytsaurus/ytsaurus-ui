@@ -1,0 +1,7 @@
+{
+  "context_author-only": "Only the query author can save charts. Your changes are temporary.",
+  "context_partial-data": "Charts use only the currently loaded result rows.",
+  "context_saving": "Saving charts…",
+  "alert_save-error": "Failed to save charts",
+  "action_retry": "Retry"
+}
