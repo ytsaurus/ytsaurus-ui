@@ -15,6 +15,7 @@ import {
 } from '../../../../../../components/MetaTable/templates/OperationTemplate';
 import CollapsibleTable from '../../../../../../components/CollapsibleTable/CollapsibleTable';
 import {Yson} from '../../../../../../components/Yson/Yson';
+import {Description} from '../Description';
 
 import {
     inputTableProps,
@@ -53,6 +54,7 @@ const scriptProps = PropTypes.shape({
     ),
 });
 export const specificationProps = PropTypes.shape({
+    description: PropTypes.object,
     transferTask: PropTypes.shape({
         id: PropTypes.string.isRequired,
         url: PropTypes.string,
@@ -246,8 +248,19 @@ export default class Specification extends Component {
         return tasks.map((task) => task && this.renderScript(task));
     }
 
+    renderDescription(description) {
+        return (
+            <div className={specificationBlock('description')}>
+                <div className={headingBlock({size: 's'})}>{i18n('title_description')}</div>
+
+                <Description description={description} />
+            </div>
+        );
+    }
+
     render() {
         const {
+            description,
             mode,
             transferTask,
             remote,
@@ -265,6 +278,7 @@ export default class Specification extends Component {
 
         return (
             <div className={specificationBlock()}>
+                {description && this.renderDescription(description)}
                 {(transferTask || mode) && this.renderTransferTask({...transferTask, mode})}
 
                 {remote && this.renderRemote(remote)}
