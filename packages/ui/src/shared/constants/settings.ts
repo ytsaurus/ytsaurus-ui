@@ -25,6 +25,7 @@ export const Page = {
     VERSIONS: 'versions',
     QUERIES: 'queries',
     CHYT: 'chyt',
+    DQ: 'dq',
 } as const;
 
 /**

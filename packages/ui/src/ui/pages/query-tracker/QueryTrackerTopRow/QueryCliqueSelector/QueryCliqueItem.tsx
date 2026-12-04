@@ -1,5 +1,5 @@
 import React, {type FC} from 'react';
-import {type ChytInfo} from '../../../../store/reducers/chyt/list';
+import {type CliqueInfo} from '../../../../store/reducers/cliques/list';
 import './QueryCliqueItem.scss';
 import cn from 'bem-cn-lite';
 import {Flex, Label, Text} from '@gravity-ui/uikit';
@@ -7,8 +7,8 @@ import {Flex, Label, Text} from '@gravity-ui/uikit';
 const block = cn('query-clique-item');
 
 type Props = {
-    alias?: ChytInfo['alias'];
-    id: ChytInfo['yt_operation_id'];
+    alias?: CliqueInfo['alias'];
+    id: CliqueInfo['yt_operation_id'];
     active?: boolean;
     showStatus?: boolean;
 };

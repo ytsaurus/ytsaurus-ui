@@ -173,6 +173,7 @@ interface VCSSettings {
 
 interface ChytSettings {
     'global::chyt::list_columns': Array<string>;
+    'global::dq::list_columns': Array<string>;
 }
 
 type DashboardSettings = {

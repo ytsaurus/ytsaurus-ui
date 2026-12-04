@@ -1,0 +1,15 @@
+{
+  "group_container": "Container",
+  "group_layers": "Layers",
+  "group_service": "Service",
+  "group_coordinator": "Coordinator",
+  "group_backend": "Backend",
+  "group_scheduler": "Scheduler",
+  "group_environment": "Environment",
+  "group_runtime-data": "Runtime data",
+  "error_speclet-map": "The clique configuration must be a map.",
+  "context_controller-default": "Leave empty to use the controller default.",
+  "context_worker-capacity": "Number of workers per dq_service_process instance. Leave empty to use the controller default.",
+  "error_backend-map": "The backend configuration must be a map.",
+  "error_worker-capacity-use-field": "Use the Worker capacity field to set worker_capacity instead of the Backend JSON editor."
+}

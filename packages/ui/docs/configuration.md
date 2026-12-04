@@ -181,6 +181,38 @@ Example of usage:
 };
 ```
 
+### DQ cliques
+
+DQ and CHYT use the same clique pages, with separate Strawberry controllers,
+favourites and list settings. To enable the DQ navigation item, set
+`//sys/@ui_config/dq_controller_base_url` to the DQ Strawberry endpoint reachable
+from the UI server. For a reverse proxy that routes by the HTTP Host header, also
+set `dq_controller_host`. CHYT continues to use `chyt_controller_base_url`.
+
+The creation dialog contains the alias, instance count, CPU/memory overrides,
+pool and network project. Resource defaults and limits come from
+`describe_default_options`. Start is enabled initially and requires a pool.
+
+Configure deployment defaults and YT credentials on the DQ controller. The UI
+sends neither `yt_user` nor `secrets.YT_TOKEN`; the controller selects credentials
+for the cluster and supplies the service alias and coordinator path. UI-side
+`dq_clique_speclet_defaults` is no longer used.
+
+The edit dialog uses vertical tabs like CHYT. Common parameters and resources
+come from `describe_options`; explicit values come from `get_speclet`. Additional
+DQ groups cover containers, layers, environment, runtime data, and the nested
+`service`, `coordinator`, `backend` and `scheduler` sections. Structured settings
+use the same JSON editor as CHYT. Changes are sent through `edit_options`;
+clearing an override removes it so the controller defaults apply again.
+
+Use snake_case names inside application sections, for example
+`{"worker_capacity": 5}` in Backend or `{"log_level": "INFO"}` in Service.
+Do not put credentials, token files or vault references in configuration sections.
+
+The DQ Monitoring tab is available when an installation supplies
+`UIFactory.getMonitoringComponentForDq`. The component receives `cluster` and `alias`. DQ does not display CHYT query-log
+links.
+
 ## AI chat
 
 See [AI chat configuration](ai-chat.md) for backend requirements, authentication, and setup.

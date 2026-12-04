@@ -124,6 +124,10 @@ export const APP_PAGES: Array<HeaderItem> = [
         },
     },
     {
+        id: Page.DQ,
+        name: 'DQ',
+    },
+    {
         id: Page.CHYT,
         get name() {
             return i18n('title_cliques');

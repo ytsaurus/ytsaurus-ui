@@ -1,0 +1,14 @@
+{
+  "action_create-clique": "Create clique",
+  "alert_load-options-failed": "Failed to load clique resource options",
+  "field_alias-name": "Alias name",
+  "field_instance-count": "Instance count",
+  "field_instance-cpu": "CPU cores per instance",
+  "field_instance-memory": "Memory per instance",
+  "context_default-resources": "Leave empty to use the controller defaults.",
+  "field_pool-tree": "Pool tree",
+  "field_pool": "Pool",
+  "field_pool-placeholder": "Pool name...",
+  "context_select-pool-for-start": "Select a pool to start the clique after creation.",
+  "action_start-after-creation": "Start after creation"
+}

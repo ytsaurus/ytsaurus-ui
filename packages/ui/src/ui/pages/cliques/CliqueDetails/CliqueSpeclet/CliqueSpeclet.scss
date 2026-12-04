@@ -1,0 +1,20 @@
+.yt-clique-clique-speclet {
+    &__edit {
+        text-align: right;
+        height: 0px;
+    }
+
+    &__raw-speclet {
+        margin-top: -10px;
+    }
+
+    &__raw-speclet-error {
+        margin-top: 40px;
+    }
+
+    &__dialog {
+        .df-dialog {
+            min-height: 400px;
+        }
+    }
+}

@@ -175,7 +175,7 @@ export type RenderSchedulingTableItemExtraProps = {
     clusterUiConfig: ClusterUiConfig;
 };
 
-export type ChytMonitoringProps = {cluster: string; alias: string};
+export type CliqueMonitoringProps = {cluster: string; alias: string};
 export type BundleMonitoringProps = {
     cluster: string;
     tablet_cell_bundle: string;
@@ -308,10 +308,13 @@ export interface UIFactory {
     getMonitoringComponentForChyt():
         | undefined
         | {
-              component?: React.ComponentType<ChytMonitoringProps>;
+              component?: React.ComponentType<CliqueMonitoringProps>;
               urlTemplate?: string;
               title?: string;
           };
+
+    getMonitoringComponentForDq():
+        undefined | {component: React.ComponentType<CliqueMonitoringProps>};
 
     getMonitoringComponentForNavigationFlow():
         | undefined

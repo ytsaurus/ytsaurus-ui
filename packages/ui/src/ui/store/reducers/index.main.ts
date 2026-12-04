@@ -40,7 +40,7 @@ import {queryTracker} from './query-tracker';
 import aiChat from './ai/chatSlice';
 import {odinPageInfo, odinRootPageInfo} from '../../pages/odin/lazy';
 import {hasOdinPage} from '../../config';
-import {chyt} from './chyt';
+import {createCliqueReducer} from './cliques';
 import {getMainLocations} from '../../store/location.main';
 import {flow} from '../../store/reducers/flow';
 import {rootApi} from '../../store/api';
@@ -85,7 +85,8 @@ export const appReducers = {
     queryTracker,
     aiChat,
 
-    chyt,
+    chyt: createCliqueReducer('chyt'),
+    dq: createCliqueReducer('dq'),
     manageTokens,
     flow,
     [rootApi.reducerPath]: rootApi.reducer,

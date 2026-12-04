@@ -1,0 +1,4 @@
+{
+  "field_worker-capacity": "Worker capacity",
+  "context_worker-capacity": "Number of workers per dq_service_process instance. Leave empty to use the controller default."
+}

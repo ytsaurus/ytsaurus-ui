@@ -93,11 +93,11 @@ import {
 } from './reducers/chaos_cell_bundles/url-mapping';
 import {draftQueryParameters, getDraftQueryParameters} from './reducers/query-tracker/url_mapping';
 
-import {chytListParams, getGhytListPreparedState} from './reducers/chyt/url-mapping';
+import {getCliqueListParams, getCliqueListPreparedState} from './reducers/cliques/url-mapping';
 
 import {type PathParameters} from '../store/location';
 
-import {ChytCliquePageTab} from '../constants/chyt-page';
+import {CliquePageTab} from '../constants/clique-page';
 
 import {
     flowComputationMonitorParams,
@@ -152,8 +152,10 @@ export const getMainLocations = (): Array<[string, PathParameters]> => [
     [`/*/${Page.ACCOUNTS}/*`, [accountOnlyParams, getAccountOnlyPreparedState]],
     [`/*/${Page.ACCOUNTS}`, [accountOnlyParams, getAccountOnlyPreparedState]],
 
-    [`/*/${Page.CHYT}`, [chytListParams, getGhytListPreparedState]],
-    [`/*/${Page.CHYT}/*/${ChytCliquePageTab.MONITORING}`, [prometheusDashboardParams]],
+    [`/*/${Page.CHYT}`, [getCliqueListParams('chyt'), (state, params) => getCliqueListPreparedState(state, params, 'chyt')]],
+    [`/*/${Page.DQ}`, [getCliqueListParams('dq'), (state, params) => getCliqueListPreparedState(state, params, 'dq')]],
+    [`/*/${Page.CHYT}/*/${CliquePageTab.MONITORING}`, [prometheusDashboardParams]],
+    [`/*/${Page.DQ}/*/${CliquePageTab.MONITORING}`, [prometheusDashboardParams]],
 
     [`/*/${Page.DASHBOARD}`, [dashboardParams, getDashboardPreparedState]],
 
