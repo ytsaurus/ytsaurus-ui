@@ -294,8 +294,6 @@ export class DetailedOperationSelector extends OperationSelector {
 
         const runtimeAnnotations = ypath.getValue(attributes, '/runtime_parameters/annotations');
         this.description = ypath.getValue(runtimeAnnotations, '/description');
-        // TODO: get rid of the following string when all cluster are updated to 20.1 version
-        this.description = this.description || ypath.getValue(spec, '/description');
 
         this.type =
             ypath.getValue(attributes, '/operation_type') || ypath.getValue(attributes, '/type');

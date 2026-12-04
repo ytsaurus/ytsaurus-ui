@@ -1,5 +1,6 @@
 import filter_ from 'lodash/filter';
 import forEach_ from 'lodash/forEach';
+import isEqual_ from 'lodash/isEqual';
 import keys_ from 'lodash/keys';
 import map_ from 'lodash/map';
 import sortBy_ from 'lodash/sortBy';
@@ -27,6 +28,17 @@ function prepareMeta(meta: Record<string, unknown>) {
     const prepared = map_(meta, (value, name) => ({name, value}));
 
     return sortBy_(prepared, 'name');
+}
+
+function prepareDescription(
+    operation: DetailedOperationSelector,
+): Record<string, unknown> | undefined {
+    const description: Record<string, unknown> | undefined = ypath.getValue(
+        operation,
+        '/@spec/description',
+    );
+
+    return isEqual_(description, operation.description) ? undefined : description;
 }
 
 function prepareStartedBy(operation: DetailedOperationSelector) {
@@ -427,6 +439,7 @@ export function prepareSpecification(
     const remote = prepareRemote(operation);
 
     const specification = {
+        description: prepareDescription(operation),
         startedBy: prepareStartedBy(operation),
 
         // Remote copy
