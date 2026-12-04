@@ -12,6 +12,7 @@ import {
     largePatchSnapshot,
     legacyHandler,
     markdownHandler,
+    optionalFieldSnapshot,
     requestParameters,
     snapshot,
     unsupportedHandler,
@@ -216,10 +217,6 @@ for (const theme of ['light', 'dark'] as const) {
     }) => {
         test.slow();
         const calls: Array<{command: string; body: unknown}> = [];
-        const effective = {
-            computations: {noop: {batch_duration: 1002, max_rows_per_batch: 2000}},
-            controller: {limit: 4, stable: 8},
-        };
         await router.use(
             http.put('*/api/v4/flow_execute', async ({request}) => {
                 if (requestParameters(request).flow_command !== 'patch-pipeline-dynamic-spec')
@@ -227,13 +224,13 @@ for (const theme of ['light', 'dark'] as const) {
                 calls.push({command: 'patch', body: await request.json()});
                 return Response.json({version: snapshot.version});
             }),
-            dynamicSpecHandler({...snapshot, effective_spec: effective}),
+            dynamicSpecHandler(optionalFieldSnapshot),
             http.put('*/api/v4/set_pipeline_dynamic_spec', () => {
                 calls.push({command: 'set', body: {}});
                 return Response.json({});
             }),
         );
-        await mount(<PipelineDynamicSpecStories.Patches />);
+        await mount(<PipelineDynamicSpecStories.OptionalField />);
         await page.getByRole('button', {name: 'Edit dynamic specification'}).click();
         const dialog = page.getByRole('dialog');
         await expect(dialog.getByRole('textbox', {name: 'Editor content'})).toBeAttached();
@@ -248,8 +245,7 @@ for (const theme of ['light', 'dark'] as const) {
         await replaceEditorContent(
             page,
             JSON.stringify({
-                ...effective,
-                computations: {noop: {...effective.computations.noop, batch_duration: 1003}},
+                computations: {noop: {batch_duration: 1003, max_rows_per_batch: 2000}},
                 controller: {limit: 5, stable: 8},
             }),
         );
@@ -264,6 +260,7 @@ for (const theme of ['light', 'dark'] as const) {
             body: {
                 set_changes: [
                     {path: '/computations/noop/batch_duration', value: 1003},
+                    {path: '/computations/noop/max_keys_per_batch', remove: true},
                     {path: '/controller/limit', value: 5},
                 ],
                 comment,
@@ -567,11 +564,12 @@ test('PipelineDynamicSpec: Update sends a comment-only change', async ({mount, p
     await expect(dialog).toHaveCount(0);
 });
 
-test('PipelineDynamicSpec: Update replaces all changes of an existing patch', async ({
+test('PipelineDynamicSpec: Update preserves a removal when editing another field', async ({
     mount,
     page,
     router,
 }) => {
+    const patch = snapshot.patches[1];
     const calls: unknown[] = [];
     await router.use(
         http.put('*/api/v4/flow_execute', async ({request}) => {
@@ -579,7 +577,18 @@ test('PipelineDynamicSpec: Update replaces all changes of an existing patch', as
             calls.push(await request.json());
             return Response.json({version: snapshot.version});
         }),
-        dynamicSpecHandler(),
+        dynamicSpecHandler({
+            ...snapshot,
+            patches: [
+                {
+                    ...patch,
+                    changes: [
+                        ...patch.changes,
+                        {path: '/computations/noop/max_keys_per_batch', remove: true},
+                    ],
+                },
+            ],
+        }),
     );
     await mount(<PipelineDynamicSpecStories.Patches />);
     await page.getByRole('radio', {name: 'Patches', exact: true}).click();
@@ -587,18 +596,23 @@ test('PipelineDynamicSpec: Update replaces all changes of an existing patch', as
     const dialog = page.getByRole('dialog');
     await replaceEditorContent(
         page,
-        JSON.stringify({computations: {noop: {batch_duration: 1003, max_rows_per_batch: 3000}}}),
+        JSON.stringify({
+            computations: {
+                noop: {batch_duration: 1003, max_rows_per_batch: 2000, max_keys_per_batch: null},
+            },
+        }),
     );
     await dialog.getByRole('textbox', {name: 'Comment'}).fill('Value reason');
     await dialog.getByRole('button', {name: 'Confirm', exact: true}).click();
     await expect.poll(() => calls.length).toBe(1);
     expect(calls[0]).toEqual({
-        patch: snapshot.patches[1].patch_id,
+        patch: patch.patch_id,
         expected_version: snapshot.version,
         comment: 'Value reason',
         set_changes: [
             {path: '/computations/noop/batch_duration', value: 1003},
-            {path: '/computations/noop/max_rows_per_batch', value: 3000},
+            {path: '/computations/noop/max_rows_per_batch', value: 2000},
+            {path: '/computations/noop/max_keys_per_batch', remove: true},
         ],
     });
 });
@@ -778,12 +792,7 @@ test('PipelineDynamicSpec: create conflict keeps the draft without fallback Set'
 });
 
 for (const [name, edited, error] of [
-    [
-        'parameter deletion',
-        {computations: {noop: {batch_duration: 1002}}},
-        'Deleting dynamic specification parameters',
-    ],
-    ['map deletion', {}, 'Deleting dynamic specification parameters'],
+    ['non-map specification', [], 'The dynamic specification must be a map'],
     [
         'lifecycle change',
         {

@@ -2,7 +2,11 @@ import isEqual_ from 'lodash/isEqual';
 
 import unipika from '../../common/thor/unipika';
 import ypath from '../../common/thor/ypath';
-import {type FlowDynamicSpecBlame, type FlowDynamicSpecPatch} from '../../../shared/yt-types';
+import {
+    type FlowDynamicSpecBlame,
+    type FlowDynamicSpecPatch,
+    type FlowDynamicSpecPatchChange,
+} from '../../../shared/yt-types';
 
 export function dynamicSpecHasComment(comment?: string): boolean {
     return typeof comment === 'string' && !/^[\s\u0085]*$/u.test(comment);
@@ -94,10 +98,19 @@ export function dynamicSpecSource(blame: FlowDynamicSpecBlame, path: Array<strin
 
 export type DynamicSpecEdit = {path: Array<string>; value: unknown};
 
+export function toDynamicSpecPatchChange({
+    path,
+    value,
+}: DynamicSpecEdit): FlowDynamicSpecPatchChange {
+    return value === undefined
+        ? {path: dynamicSpecPath(path), remove: true}
+        : {path: dynamicSpecPath(path), value};
+}
+
 export function dynamicSpecPatchDiff(patch: FlowDynamicSpecPatch): Record<string, unknown> {
     const changes = patch.changes;
     const diff: Record<string, unknown> = Object.create(null);
-    for (const {path, value} of changes) {
+    for (const {path, value, remove} of changes) {
         const parts = dynamicSpecPathParts(path);
         let node = diff;
         for (const key of parts.slice(0, -1)) {
@@ -105,7 +118,7 @@ export function dynamicSpecPatchDiff(patch: FlowDynamicSpecPatch): Record<string
             node = node[key] as Record<string, unknown>;
         }
         if (parts.length) {
-            node[parts[parts.length - 1]] = value;
+            node[parts[parts.length - 1]] = remove ? null : value;
         }
     }
     return diff;
@@ -115,18 +128,15 @@ export function dynamicSpecPatchChangesFromDiff(
     patch: FlowDynamicSpecPatch,
     diff: unknown,
 ): Array<DynamicSpecEdit> {
-    const originalChanges = patch.changes;
-    const originalPaths = new Set(
-        originalChanges.map(({path}) => dynamicSpecPath(dynamicSpecPathParts(path))),
+    const originalChanges = new Map(
+        patch.changes.map((change) => [dynamicSpecPath(dynamicSpecPathParts(change.path)), change]),
     );
     const changes: Array<DynamicSpecEdit> = [];
     const visit = (value: unknown, path: Array<string>) => {
         const map = mapValue(value);
-        if (
-            path.length &&
-            (originalPaths.has(dynamicSpecPath(path)) || !map || !Object.keys(map).length)
-        ) {
-            changes.push({path, value});
+        const original = originalChanges.get(dynamicSpecPath(path));
+        if (path.length && (original || !map || !Object.keys(map).length)) {
+            changes.push({path, value: original?.remove && value === null ? undefined : value});
             return;
         }
         for (const [key, child] of Object.entries(map ?? {})) {

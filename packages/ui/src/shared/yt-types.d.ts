@@ -550,12 +550,15 @@ export type TableParams = {
 
 export type Int64 = string | number | {$type: 'int64'; $value: string};
 
+export type FlowDynamicSpecPatchChange =
+    {path: string; value: unknown; remove?: false} | {path: string; remove: true; value?: null};
+
 export type FlowDynamicSpecPatch = {
     patch_id: Int64;
     timestamp: string;
     comment?: string;
     zero_diff?: boolean | null;
-    changes: Array<{path: string; value: unknown}>;
+    changes: Array<FlowDynamicSpecPatchChange>;
 };
 
 export type FlowDynamicSpecBlame = Record<
@@ -680,7 +683,7 @@ export type FlowExecuteTypes = {
                       expected_version: Int64;
                   }
                 | {
-                      set_changes: Array<{path: string; value: unknown}>;
+                      set_changes: Array<FlowDynamicSpecPatchChange>;
                       comment: string;
                       patch?: Int64;
                       expected_version: Int64;

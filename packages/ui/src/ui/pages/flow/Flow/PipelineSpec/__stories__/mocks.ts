@@ -39,6 +39,16 @@ export const snapshot: FlowDynamicSpecSnapshot = {
     ],
 };
 
+export const optionalFieldSnapshot = {
+    ...snapshot,
+    effective_spec: {
+        computations: {
+            noop: {batch_duration: 1002, max_rows_per_batch: 2000, max_keys_per_batch: 64},
+        },
+        controller: {limit: 4, stable: 8},
+    },
+};
+
 export const zeroDiffSnapshot: FlowDynamicSpecSnapshot = {
     ...snapshot,
     effective_spec: {computations: {noop: {batch_duration: 1001, max_rows_per_batch: 2000}}},

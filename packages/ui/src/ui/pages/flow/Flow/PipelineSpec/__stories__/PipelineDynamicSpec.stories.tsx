@@ -13,6 +13,7 @@ import {
     largePatchSnapshot,
     legacyHandler,
     markdownHandler,
+    optionalFieldSnapshot,
     snapshot,
     unsupportedHandler,
     zeroDiffSnapshot,
@@ -34,6 +35,9 @@ type Story = StoryObj<typeof PipelineDynamicSpec>;
 
 export const Patches: Story = {
     parameters: {msw: {handlers: [dynamicSpecHandler(), markdownHandler]}},
+};
+export const OptionalField: Story = {
+    parameters: {msw: {handlers: [dynamicSpecHandler(optionalFieldSnapshot), markdownHandler]}},
 };
 export const ZeroDiff: Story = {
     parameters: {msw: {handlers: [dynamicSpecHandler(zeroDiffSnapshot), markdownHandler]}},
