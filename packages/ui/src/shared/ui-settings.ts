@@ -37,9 +37,6 @@ export interface UISettings {
     queryTrackerStage?: string;
     queryTrackerCluster?: string;
 
-    /** Editable initial DQ network project, shared or configured per cluster. */
-    dqDefaultNetworkProject?: string | Record<string, string>;
-
     oauthTokenUrl?: string;
 
     defaultFontType?: keyof Required<UISettings>['fontTypes'];

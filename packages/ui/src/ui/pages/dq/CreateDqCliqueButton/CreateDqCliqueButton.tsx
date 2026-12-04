@@ -1,6 +1,6 @@
 import React from 'react';
-import {useDispatch, useSelector} from '../../../store/redux-hooks';
-import {selectMergedUiSettings} from '../../../store/selectors/global/cluster';
+import {useDispatch} from '../../../store/redux-hooks';
+import {type NumberInputWithErrorProps} from '../../../components/NumberInput/NumberInput';
 import {useClusterFromLocation} from '../../../hooks/use-cluster';
 import {cliqueListAction} from '../../../store/actions/cliques/list';
 import {
@@ -11,27 +11,24 @@ import {
 import {makeDqCreateParams} from './creation-options';
 import i18n from './i18n';
 
-export type DqCreationValues = CliqueCreationValues & {network_project?: string};
+export type DqCreationValues = CliqueCreationValues & {
+    worker_capacity?: NumberInputWithErrorProps['value'];
+};
 
 export function CreateDqCliqueButton() {
     const dispatch = useDispatch();
     const cluster = useClusterFromLocation();
-    const defaultNetworkProject = useSelector((state) => {
-        const setting = selectMergedUiSettings(state).dqDefaultNetworkProject;
-        return typeof setting === 'string' ? setting : setting?.[cluster];
-    });
     return (
         <CreateCliqueButton<DqCreationValues>
             family="dq"
-            initialValues={(defaultPoolTree, resources) => ({
-                ...getDefaultCreationValues(defaultPoolTree, resources),
-                network_project: defaultNetworkProject,
-            })}
+            initialValues={getDefaultCreationValues}
             fields={[
                 {
-                    name: 'network_project',
-                    type: 'text',
-                    caption: i18n('field_network-project'),
+                    name: 'worker_capacity',
+                    type: 'number',
+                    caption: i18n('field_worker-capacity'),
+                    tooltip: i18n('context_worker-capacity'),
+                    extras: {min: 1, integerOnly: true, hidePrettyValue: true},
                 },
             ]}
             onCreate={(values) =>

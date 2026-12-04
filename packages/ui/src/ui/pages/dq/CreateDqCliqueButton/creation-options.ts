@@ -13,7 +13,9 @@ export function makeDqCreateParams(values: DqCreationValues) {
                 : {memory_limit: values.instance_total_memory.value}),
             ...(values.pool ? {pool: values.pool} : {}),
             pool_trees: values.tree,
-            ...(values.network_project ? {network_project: values.network_project} : {}),
+            ...(values.worker_capacity?.value === undefined
+                ? {}
+                : {backend: {worker_capacity: values.worker_capacity.value}}),
             active: values.runAfterCreation && Boolean(values.pool),
         },
     };
