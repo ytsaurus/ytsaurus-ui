@@ -211,7 +211,7 @@ for (const theme of ['light', 'dark'] as const) {
                 'Diff',
                 'Comment',
                 'Author',
-                'Commit / Revision',
+                'Revision',
                 'Time',
                 '',
             ]);
