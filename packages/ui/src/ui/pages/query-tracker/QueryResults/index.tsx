@@ -21,6 +21,7 @@ import {
 import {selectSettingsQueryTrackerNewQueriesView} from '../../../store/selectors/settings/settings-queries';
 import {StatisticsTab} from '../querieskit/QueryResults/StatisticsTab/StatisticsTab';
 import {MetaTab} from '../querieskit/QueryResults/MetaTab/MetaTab';
+import {ProgressTab} from '../querieskit/QueryResults/ProgressTab/ProgressTab';
 
 import './index.scss';
 import {ErrorTree} from './ErrorTree';
@@ -39,7 +40,10 @@ const b = block('query-results');
 const QueriesKitTabContent = {
     statistic: StatisticsTab,
     meta: MetaTab,
-} satisfies Partial<Record<QueryResultTab, typeof QueryMetaTable | typeof YQLStatisticsTable>>;
+    progress: ProgressTab,
+} satisfies Partial<
+    Record<QueryResultTab, typeof QueryMetaTable | typeof YQLStatisticsTable | typeof ProgressTab>
+>;
 
 type Props = {
     query: QueryItem;
@@ -117,10 +121,12 @@ export const QueryResults = memo<Props>(function QueryResults({
             );
         }
         if (tabId === 'progress') {
+            const ProgressContent = useNewView ? (QueriesKitTabContent[tabId] ?? Plan) : Plan;
             return (
-                <Plan
+                <ProgressContent
+                    onViewChange={setPlanView}
                     planView={planView}
-                    isActive
+                    isActive={!useNewView || (activeTabId === 'progress' && !minimized)}
                     prepareNode={handlePrepareNode}
                     operationIdToCluster={operationIdToCluster}
                 />
@@ -151,7 +157,7 @@ export const QueryResults = memo<Props>(function QueryResults({
                                 <QueryResultActions query={query} resultIndex={resultIndex ?? 0} />
                             </div>
                         )}
-                        {activeTabId === 'progress' && (
+                        {activeTabId === 'progress' && !useNewView && (
                             <PlanActions value={planView} onUpdate={setPlanView} />
                         )}
                     </div>
