@@ -5,11 +5,14 @@ test('Operation: checking details and attributes encoding errors', async ({page}
     await page.goto(makeClusterUrl('operations?user=root&state=completed&type=map'));
     await page.click('.g-link:has-text("YQL operation")');
 
-    await page.waitForSelector('.operation-details__description');
+    const runtimeDescription = page.locator('.operation-details__description');
+    const specification = page.locator('.operation-details__specification');
 
-    // check description meta table
-    const cyrillicValue = await page.locator('.meta-table-item__value_key_yql_test_cyr');
-    await expect(cyrillicValue).toHaveText('"Привет"');
+    await expect(runtimeDescription.locator('.meta-table-item__value_key_yql_test_cyr')).toHaveText(
+        '"Привет"',
+    );
+    await expect(specification).toBeVisible();
+    await expect(specification.locator('.specification__description')).toHaveCount(0);
 
     // check attributes tab
     await page.locator('.operation-detail__tabs li:has(a:has-text("Attributes"))').click();
