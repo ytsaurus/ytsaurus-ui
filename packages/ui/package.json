@@ -255,6 +255,12 @@
     },
     "@gravity-ui/date-utils": {
       "dayjs": "$dayjs"
+    },
+    "cheerio": {
+      "undici": "^7.30.1"
+    },
+    "openai": {
+      "ws": "^8.23.1"
     }
   },
   "msw": {
