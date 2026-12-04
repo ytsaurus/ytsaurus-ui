@@ -8,7 +8,10 @@ import {
     selectQueryReadyResult,
     selectQueryResult,
 } from '../../../../../store/selectors/query-tracker/queryResult';
-import {readDashboard} from '../../../../../utils/query-tracker/dashboardConfig';
+import {
+    selectQueryDashboardConfig,
+    selectQueryDashboardDraft,
+} from '../../../../../store/selectors/query-tracker/queryDashboard';
 import {prepareChartSource} from './adapters';
 
 const selectResult = (state: RootState, query: QueryItem, resultIndex: number) =>
@@ -18,23 +21,16 @@ const selectReadyResult = (state: RootState, query: QueryItem, resultIndex: numb
     selectQueryReadyResult(state, query.id, resultIndex);
 
 const selectChartFields = createSelector(selectReadyResult, prepareChartSource);
-const selectSavedConfig = createSelector(
-    [
-        (_state: RootState, query: QueryItem) => query.annotations?.dashboardChartsConfig,
-        (_state: RootState, _query: QueryItem, resultIndex: number) => resultIndex,
-    ],
-    readDashboard,
-);
-
 export const selectChartsTabData = createSelector(
     [
         selectResult,
         selectCurrentUserName,
         (_state: RootState, query: QueryItem) => query.user,
-        selectSavedConfig,
+        selectQueryDashboardConfig,
+        selectQueryDashboardDraft,
         selectChartFields,
     ],
-    (result, user, author, savedConfig, chartFields) => ({
+    (result, user, author, config, draft, chartFields) => ({
         loading: !result?.resultReady,
         error: result?.state === QueryResultState.Error ? result.error : undefined,
         canSave: user === author,
@@ -43,7 +39,8 @@ export const selectChartsTabData = createSelector(
             (result.meta.is_truncated ||
                 result.results.length < result.meta.data_statistics.row_count),
         ),
-        savedConfig,
+        config,
+        saveState: draft?.saveState ?? 'saved',
         chartFields,
     }),
 );
