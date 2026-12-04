@@ -185,7 +185,7 @@ export function DynamicSpec({
         },
         {
             id: 'revision',
-            header: () => `${i18n('field_commit')} / ${i18n('field_revision')}`,
+            header: () => i18n('field_revision'),
             size: 140,
             cell: ({row: {original: patch}}) =>
                 patch.commit_url || patch.revision_url ? (
