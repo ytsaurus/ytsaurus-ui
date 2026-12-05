@@ -2,6 +2,8 @@ import isEqual_ from 'lodash/isEqual';
 
 import unipika from '../../common/thor/unipika';
 import ypath from '../../common/thor/ypath';
+import {type UnipikaSettings} from '../../components/Yson/StructuredYson/StructuredYsonTypes';
+import {prettyPrint} from '../unipika';
 import {type FlowDynamicSpecBlame, type FlowDynamicSpecPatch} from '../../../shared/yt-types';
 
 export function dynamicSpecHasComment(comment?: string): boolean {
@@ -109,6 +111,62 @@ export function dynamicSpecPatchDiff(patch: FlowDynamicSpecPatch): Record<string
         }
     }
     return diff;
+}
+
+// Keep the enclosing maps for context without formatting the entire base spec for every row.
+export function dynamicSpecPatchFragment(base: unknown, patch: FlowDynamicSpecPatch) {
+    type Change = FlowDynamicSpecPatch['changes'][number];
+    type Branch = {children: Map<string, Branch>; change?: Change};
+    const root: Branch = {children: new Map()};
+    for (const change of patch.changes) {
+        let branch = root;
+        for (const key of dynamicSpecPathParts(change.path)) {
+            let child = branch.children.get(key);
+            if (!child) {
+                child = {children: new Map()};
+                branch.children.set(key, child);
+            }
+            branch = child;
+        }
+        branch.change = change;
+    }
+
+    function project(value: unknown, branch: Branch): {before: unknown; after: unknown} {
+        if (branch.change) {
+            return {before: value, after: branch.change.remove ? undefined : branch.change.value};
+        }
+        const raw = ypath.getValue(value);
+        const map = mapValue(raw);
+        const before: Record<string, unknown> = Object.create(null);
+        const after: Record<string, unknown> = Object.create(null);
+        for (const [key, child] of branch.children) {
+            const field = project(map && Object.hasOwn(map, key) ? map[key] : undefined, child);
+            if (field.before !== undefined) before[key] = field.before;
+            if (field.after !== undefined) after[key] = field.after;
+        }
+        const wrap = (fields: Record<string, unknown>) =>
+            map && raw !== value ? {...(value as object), $value: fields} : fields;
+        return {
+            before: map ? wrap(before) : value,
+            after: map || Object.keys(after).length ? wrap(after) : value,
+        };
+    }
+
+    return project(base, root);
+}
+
+// Keep braces on separate lines and terminate every field so adding a key only adds lines.
+export function formatDynamicSpecFragment(value: unknown, settings: UnipikaSettings): string {
+    const map = mapValue(value);
+    if (!map) return prettyPrint(value, {...settings});
+    const fields = Object.keys(map)
+        .sort()
+        .map((key) => {
+            const name = prettyPrint(key, {...settings});
+            const text = formatDynamicSpecFragment(map[key], settings);
+            return (name + ' = ' + text + ';').replace(/^/gm, '  ');
+        });
+    return ['{', ...fields, '}'].join('\n');
 }
 
 export function dynamicSpecPatchChangesFromDiff(

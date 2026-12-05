@@ -1,5 +1,6 @@
 import React from 'react';
 import {http} from 'msw';
+import {ThemeProvider} from '@gravity-ui/uikit';
 import {type Page} from '@playwright/test';
 
 import {expect, test} from '../../../../../playwright-components/core';
@@ -9,6 +10,7 @@ import {
     VERSION,
     blameSnapshot,
     dynamicSpecHandler,
+    fourChangesSnapshot,
     largePatchSnapshot,
     legacyHandler,
     markdownHandler,
@@ -67,7 +69,7 @@ test('PipelineDynamicSpec: effective patch blame', async ({mount, page, router})
 });
 
 for (const theme of ['light', 'dark'] as const) {
-    test(`PipelineDynamicSpec: tabs and grouped JSON patches ${theme}`, async ({
+    test(`PipelineDynamicSpec: inline YSON patch diff ${theme}`, async ({
         mount,
         page,
         router,
@@ -85,9 +87,13 @@ for (const theme of ['light', 'dark'] as const) {
                     reads.push('patches');
                 }
             }),
-            dynamicSpecHandler(),
+            dynamicSpecHandler(fourChangesSnapshot),
         );
-        await mount(<PipelineDynamicSpecStories.Patches />);
+        await mount(
+            <ThemeProvider theme={theme}>
+                <PipelineDynamicSpecStories.FourChanges />
+            </ThemeProvider>,
+        );
         await test.step('Effective remains readable without inline editing or blame', async () => {
             await expect(page.getByRole('radio', {name: 'Effective', exact: true})).toBeChecked();
             await expect(
@@ -98,7 +104,7 @@ for (const theme of ['light', 'dark'] as const) {
         });
         await test.step('Base and Patches show their own values', async () => {
             await page.getByRole('radio', {name: 'Base', exact: true}).click();
-            await expect(page.getByText('1000', {exact: true}).first()).toBeVisible();
+            await expect(page.getByText('100', {exact: true}).first()).toBeVisible();
             expect(reads).toEqual(['effective', 'base']);
             await page.getByRole('radio', {name: 'Patches', exact: true}).click();
             await expect(page.getByRole('row').first().getByRole('cell')).toHaveText([
@@ -108,13 +114,19 @@ for (const theme of ['light', 'dark'] as const) {
                 'Time',
                 '',
             ]);
-            expect(reads).toEqual(['effective', 'base', 'patches']);
+            expect(reads).toEqual(['effective', 'base', 'patches', 'base']);
             const first = page.getByRole('row').filter({hasText: PATCH_ID});
             const second = page.getByRole('row').filter({hasText: VERSION});
             await expect(first).toContainText('1001');
             await expect(first).not.toContainText('max_rows_per_batch');
-            await expect(second).toContainText('1002');
-            await expect(second).toContainText('max_rows_per_batch');
+            const diff = second.getByTestId('dynamic-spec-patch-diff');
+            await expect(diff.locator('.line-delete').filter({hasText: '30s'})).toBeVisible();
+            await expect(diff.locator('.insert-sign').first()).toBeVisible();
+            await expect(diff).toContainText('45s');
+            await expect(diff).toContainText('enable_united_stream_metrics');
+            await expect(diff).toContainText('min_partition_count');
+            await expect(diff).toContainText('max_partition_count');
+            await expect(diff).not.toContainText('batch_duration');
             await expect(second.getByRole('link', {name: 'YTFRONT-6091'})).toBeVisible();
             await expectScreenshot({themes: [theme]});
         });
@@ -165,10 +177,15 @@ for (const theme of ['light', 'dark'] as const) {
         test.slow();
         await router.use(dynamicSpecHandler(largePatchSnapshot));
         await page.setViewportSize({width: 1280, height: 1100});
-        await mount(<PipelineDynamicSpecStories.LargePatch />);
+        await mount(
+            <ThemeProvider theme={theme}>
+                <PipelineDynamicSpecStories.LargePatch />
+            </ThemeProvider>,
+        );
         await page.getByRole('radio', {name: 'Patches', exact: true}).click();
         const table = page.getByRole('table');
         const diff = page.locator('.yt-flow-dynamic-spec__diff').first();
+        await expect(diff.locator('.insert-sign').first()).toBeVisible();
         await expect(diff).toContainText('option_23');
         const initialDiffWidth = await diff.evaluate(
             (element) => element.getBoundingClientRect().width,
@@ -849,7 +866,11 @@ for (const theme of ['light', 'dark'] as const) {
     }) => {
         await router.use(dynamicSpecHandler(zeroDiffSnapshot));
         await page.emulateMedia({colorScheme: theme});
-        await mount(<PipelineDynamicSpecStories.ZeroDiff />);
+        await mount(
+            <ThemeProvider theme={theme}>
+                <PipelineDynamicSpecStories.ZeroDiff />
+            </ThemeProvider>,
+        );
         await page.getByRole('radio', {name: 'Patches', exact: true}).click();
         await page.evaluate((selectedTheme) => {
             document.body.classList.remove('theme-light', 'theme-dark');
@@ -874,6 +895,7 @@ for (const theme of ['light', 'dark'] as const) {
         });
         await expect(patchRows).toHaveCount(4);
         const regularRow = page.getByRole('row').filter({hasText: VERSION});
+        await expect(regularRow.locator('.insert-sign').first()).toBeVisible();
         const rowBackground = await regularRow
             .getByRole('cell')
             .first()

@@ -555,7 +555,7 @@ export type FlowDynamicSpecPatch = {
     timestamp: string;
     comment?: string;
     zero_diff?: boolean | null;
-    changes: Array<{path: string; value: unknown}>;
+    changes: Array<{path: string; value: unknown; remove?: boolean}>;
 };
 
 export type FlowDynamicSpecBlame = Record<
