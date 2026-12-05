@@ -25,11 +25,7 @@ import {
     type FlowSpecState,
 } from '../../../../../store/reducers/flow/specs';
 import {type UnipikaSettings} from '../../../../../components/Yson/StructuredYson/StructuredYsonTypes';
-import {
-    type DynamicSpecEdit,
-    dynamicSpecPatchDiff,
-    dynamicSpecSource,
-} from '../../../../../utils/flow/dynamic-spec';
+import {type DynamicSpecEdit, dynamicSpecSource} from '../../../../../utils/flow/dynamic-spec';
 import {EditDynamicSpecPatchDialog} from './EditDynamicSpecPatchDialog/EditDynamicSpecPatchDialog';
 import {CancelDynamicSpecPatchDialog} from './CancelDynamicSpecPatchDialog/CancelDynamicSpecPatchDialog';
 import {ResetDynamicSpecPatchesDialog} from './ResetDynamicSpecPatchesDialog/ResetDynamicSpecPatchesDialog';
@@ -37,6 +33,10 @@ import {ResetDynamicSpecPatchesDialog} from './ResetDynamicSpecPatchesDialog/Res
 import i18n from '../i18n';
 
 import './DynamicSpec.scss';
+
+const DynamicSpecPatchDiff = React.lazy(
+    () => import(/* webpackChunkName: "flow-dynamic-spec-patch-diff" */ './DynamicSpecPatchDiff'),
+);
 
 const block = cn('yt-flow-dynamic-spec');
 
@@ -137,10 +137,9 @@ export function DynamicSpec({
                             </span>
                         </YTText>
                     )}
-                    <Yson
-                        value={dynamicSpecPatchDiff(patch)}
-                        settings={{...settings, format: 'json', compact: false, break: true}}
-                    />
+                    <React.Suspense fallback={<Loader />}>
+                        <DynamicSpecPatchDiff base={data?.spec} patch={patch} settings={settings} />
+                    </React.Suspense>
                 </div>
             ),
         },

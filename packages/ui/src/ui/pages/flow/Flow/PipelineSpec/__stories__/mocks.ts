@@ -39,6 +39,33 @@ export const snapshot: FlowDynamicSpecSnapshot = {
     ],
 };
 
+export const fourChangesSnapshot: FlowDynamicSpecSnapshot = {
+    ...snapshot,
+    base_spec: {
+        lost_job_timeout: '30s',
+        computations: {
+            enrich: {
+                partitioning: {
+                    min_partition_count: 3,
+                    max_partition_count: 100,
+                },
+            },
+        },
+    },
+    patches: [
+        snapshot.patches[0],
+        {
+            ...snapshot.patches[1],
+            changes: [
+                {path: '/lost_job_timeout', value: '45s'},
+                {path: '/enable_united_stream_metrics', value: true},
+                {path: '/computations/enrich/partitioning/min_partition_count', value: 8},
+                {path: '/computations/enrich/partitioning/max_partition_count', value: 64},
+            ],
+        },
+    ],
+};
+
 export const zeroDiffSnapshot: FlowDynamicSpecSnapshot = {
     ...snapshot,
     effective_spec: {computations: {noop: {batch_duration: 1001, max_rows_per_batch: 2000}}},
