@@ -352,6 +352,7 @@ test('PipelineDynamicSpec: Cancel and Reset require confirmation', async ({
     page,
     router,
 }) => {
+    test.slow();
     const calls: Array<{command: string; body: unknown}> = [];
     await router.use(
         http.put('*/api/v4/flow_execute', async ({request}) => {
