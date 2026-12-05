@@ -1,7 +1,7 @@
 import React from 'react';
 import cn from 'bem-cn-lite';
 import moment from 'moment';
-import {Button, Flex, Icon, SegmentedRadioGroup, Text, Tooltip} from '@gravity-ui/uikit';
+import {Button, Flex, Icon, Link, SegmentedRadioGroup, Text, Tooltip} from '@gravity-ui/uikit';
 import {type RenderRowExtraTools} from '@gravity-ui/react-unipika';
 import {YTText} from '@ytsaurus/components';
 
@@ -40,6 +40,25 @@ import './DynamicSpec.scss';
 
 const block = cn('yt-flow-dynamic-spec');
 
+function renderBuildLink(url: string | null | undefined, maxLength?: number) {
+    if (!url) return null;
+
+    let parsed: URL;
+    try {
+        parsed = new URL(url);
+    } catch {
+        return null;
+    }
+    if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return null;
+
+    const label = parsed.pathname.split('/').pop() || parsed.hostname;
+    return (
+        <Link href={parsed.href} title={label} target="_blank" rel="noopener noreferrer">
+            {label.slice(0, maxLength)}
+        </Link>
+    );
+}
+
 export type DynamicSpecProps = {
     data: FlowSpecState['data'];
     view: FlowDynamicSpecView;
@@ -73,25 +92,19 @@ export function DynamicSpec({
     const renderRowExtraTools: RenderRowExtraTools = ({path}) => {
         if (!data?.blame || path?.[0] !== 'spec') return null;
         const source = dynamicSpecSource(data.blame, path.slice(1));
-        if (!source) return null;
-        const patchId = String(ypath.getValue(source.patch_id));
+        if (!source?.author && !source?.comment) return null;
+        const author = source.author ? `(${source.author})` : '';
         return (
             <div
                 className={block('attribution')}
                 data-qa="dynamic-spec-blame"
-                title={`${source.comment ?? ''}\n${source.timestamp}\n${i18n('field_patch-id')}: ${patchId}`}
+                title={[author, source.comment].filter(Boolean).join(' ')}
             >
-                {source.comment && (
-                    <div className={block('comment')}>
-                        <Markdown text={source.comment} errorMode="inline" />
-                    </div>
-                )}
-                <time dateTime={source.timestamp}>
-                    {moment(source.timestamp).local().format('YYYY-MM-DD HH:mm:ss')}
-                </time>
-                <span>
-                    {i18n('field_patch-id')}: {patchId}
-                </span>
+                <div className={block('comment')}>
+                    {author}
+                    {author && source.comment && ' '}
+                    {source.comment && <Markdown text={source.comment} errorMode="inline" />}
+                </div>
             </div>
         );
     };
@@ -136,9 +149,32 @@ export function DynamicSpec({
         {
             id: 'comment',
             header: () => i18n('field_comment'),
-            size: 300,
+            size: 200,
             cell: ({row: {original: patch}}) =>
                 patch.comment ? <Markdown text={patch.comment} /> : '—',
+        },
+        {
+            id: 'author',
+            header: () => i18n('field_author'),
+            size: 140,
+            cell: ({row: {original: patch}}) => patch.author || '—',
+        },
+        {
+            id: 'revision',
+            header: () => i18n('field_revision'),
+            size: 140,
+            cell: ({row: {original: patch}}) => {
+                const commit = renderBuildLink(patch.commit_url, 8);
+                const revision = renderBuildLink(patch.revision_url);
+                if (!commit && !revision) return '—';
+
+                return (
+                    <Flex direction="column" alignItems="flex-start">
+                        {commit}
+                        {revision}
+                    </Flex>
+                );
+            },
         },
         {
             id: 'time',
@@ -153,7 +189,7 @@ export function DynamicSpec({
         {
             id: 'actions',
             header: '',
-            size: 100,
+            size: 84,
             cell: ({row: {original: patch}}) => (
                 <div className={block('actions')}>
                     <Tooltip content={i18n('context_update-patch')}>
@@ -243,7 +279,6 @@ export function DynamicSpec({
                                 headerCellClassName={(header) =>
                                     header.column.id === 'diff' ? block('diff-column') : ''
                                 }
-                                cellAttributes={{className: block('cell')}}
                             />
                         </>
                     ) : (

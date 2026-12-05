@@ -555,12 +555,18 @@ export type FlowDynamicSpecPatch = {
     timestamp: string;
     comment?: string;
     zero_diff?: boolean | null;
+    author?: string | null;
+    commit_url?: string | null;
+    revision_url?: string | null;
     changes: Array<{path: string; value: unknown}>;
 };
 
 export type FlowDynamicSpecBlame = Record<
     string,
-    Pick<FlowDynamicSpecPatch, 'patch_id' | 'timestamp' | 'comment'>
+    Pick<
+        FlowDynamicSpecPatch,
+        'patch_id' | 'timestamp' | 'comment' | 'author' | 'commit_url' | 'revision_url'
+    >
 >;
 
 export type ExpectedVersion = {

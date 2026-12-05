@@ -111,6 +111,30 @@ export const blameSnapshot: FlowDynamicSpecSnapshot = {
     ],
 };
 
+export const authorsSnapshot: FlowDynamicSpecSnapshot = {
+    ...blameSnapshot,
+    patches: [
+        {
+            ...blameSnapshot.patches[0],
+            author: 'alice',
+            commit_url: 'https://example.com/commit/abc12345def67890abc12345def67890abc12345',
+            revision_url: 'https://example.com/revisions/r12345',
+        },
+        blameSnapshot.patches[1],
+    ],
+    blame: {
+        ...blameSnapshot.blame,
+        '/computations/noop/options/changed': {
+            patch_id: snapshot.patches[0].patch_id,
+            timestamp: snapshot.patches[0].timestamp,
+            comment: snapshot.patches[0].comment,
+            author: 'alice',
+            commit_url: 'https://example.com/commit/abc12345def67890abc12345def67890abc12345',
+            revision_url: 'https://example.com/revisions/r12345',
+        },
+    },
+};
+
 export function requestParameters(request: Request) {
     const encoded = [...request.headers.entries()]
         .filter(([name]) => name.startsWith('x-yt-parameters-'))
