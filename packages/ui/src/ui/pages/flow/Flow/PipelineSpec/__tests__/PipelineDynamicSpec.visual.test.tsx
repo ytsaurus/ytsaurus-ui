@@ -50,22 +50,10 @@ for (const theme of ['light', 'dark'] as const) {
             const commitUrl = 'https://example.com/commit/abc12345def67890abc12345def67890abc12345';
             const revision = {name: 'r12345', exact: true};
             const href = 'https://example.com/revisions/r12345';
-            await expect(
-                blame.filter({hasText: PATCH_ID}).getByRole('link', commit),
-            ).toHaveAttribute('href', commitUrl);
-            await expect(
-                blame.filter({hasText: PATCH_ID}).getByRole('link', revision),
-            ).toHaveAttribute('href', href);
-            await expect(blame.filter({hasText: VERSION}).getByRole('link', revision)).toHaveCount(
-                0,
-            );
-            await expect(blame.filter({hasText: PATCH_ID})).toContainText('Author: alice');
-            await expect(blame.filter({hasText: PATCH_ID})).toHaveAttribute(
-                'title',
-                /Author: alice/,
-            );
-            await expect(blame.filter({hasText: VERSION})).toHaveCount(2);
-            await expect(blame.filter({hasText: VERSION}).first()).not.toContainText('Author:');
+            const annotation = blame.filter({hasText: 'First patch'});
+            await expect(annotation).toHaveText('(alice) First patch');
+            await expect(annotation).toHaveAttribute('title', '(alice) First patch');
+            await expect(annotation.getByRole('link')).toHaveCount(0);
             if (view === 'patches') {
                 await page.getByRole('radio', {name: 'Patches', exact: true}).click();
                 const first = page.getByRole('row').filter({hasText: PATCH_ID});
@@ -97,7 +85,6 @@ for (const theme of ['light', 'dark'] as const) {
             await expectScreenshot({themes: [theme]});
             await page.getByRole('radio', {name: 'Base', exact: true}).click();
             await expect(blame).toHaveCount(0);
-            await expect(page.getByText('Author: alice', {exact: true})).toHaveCount(0);
         });
     }
 }
@@ -117,20 +104,9 @@ test('PipelineDynamicSpec: patches show each available build link independently'
                     revision_url: authorsSnapshot.patches[0].revision_url,
                 },
             ],
-            blame: {
-                ...blameSnapshot.blame,
-                '/computations/noop/options/changed': {
-                    ...authorsSnapshot.patches[0],
-                    revision_url: undefined,
-                },
-            },
         }),
     );
     await mount(<PipelineDynamicSpecStories.Authors />);
-    const attribution = page.locator('[data-qa="dynamic-spec-blame"]').filter({hasText: PATCH_ID});
-    await expect(attribution).toContainText('Author: alice');
-    await expect(attribution).not.toContainText('Revision:');
-    await expect(page.getByRole('link', {name: 'r12345'})).toHaveCount(0);
     await page.getByRole('radio', {name: 'Patches', exact: true}).click();
     const cells = page.getByRole('row').filter({hasText: PATCH_ID}).getByRole('cell');
     await expect(cells.nth(3)).toHaveText('alice');
@@ -161,15 +137,9 @@ test('PipelineDynamicSpec: only absolute HTTP and HTTPS build links are displaye
                     revision_url: 'https://',
                 },
             ],
-            blame: {...authorsSnapshot.blame, '/computations/noop/options/changed': patch},
         }),
     );
     await mount(<PipelineDynamicSpecStories.Authors />);
-    const attribution = page.locator('[data-qa="dynamic-spec-blame"]').filter({hasText: PATCH_ID});
-    await expect(attribution.getByRole('link')).toHaveCount(1);
-    await expect(attribution.getByRole('link')).toHaveAttribute('href', patch.revision_url);
-    await expect(attribution).not.toHaveAttribute('title', /javascript:/);
-
     await page.getByRole('radio', {name: 'Patches', exact: true}).click();
     const revision = page.getByRole('row').filter({hasText: PATCH_ID}).getByRole('cell').nth(4);
     await expect(revision.getByRole('link')).toHaveCount(1);
@@ -179,30 +149,45 @@ test('PipelineDynamicSpec: only absolute HTTP and HTTPS build links are displaye
     await expect(invalid.getByRole('link')).toHaveCount(0);
 });
 
+test('PipelineDynamicSpec: blame omits missing author and comment', async ({
+    mount,
+    page,
+    router,
+}) => {
+    const patch = {...authorsSnapshot.patches[0], comment: undefined};
+    await router.use(
+        dynamicSpecHandler({
+            ...blameSnapshot,
+            blame: {
+                '/computations/noop/options/changed': patch,
+                '/computations/noop/batch_duration': {...patch, author: undefined},
+            },
+        }),
+    );
+    await mount(<PipelineDynamicSpecStories.Authors />);
+    const blame = page.locator('[data-qa="dynamic-spec-blame"]');
+    await expect(blame).toHaveText(['(alice)']);
+});
+
 test('PipelineDynamicSpec: effective patch blame', async ({mount, page, router}) => {
     await router.use(dynamicSpecHandler(blameSnapshot));
     await mount(<PipelineDynamicSpecStories.Blame />);
     const blame = page.locator('[data-qa="dynamic-spec-blame"]');
     await test.step('Only changed fields show the patch that supplied their effective value', async () => {
         await expect(blame).toHaveCount(3);
-        await expect(blame.filter({hasText: PATCH_ID})).toHaveCount(1);
-        await expect(blame.filter({hasText: VERSION})).toHaveCount(2);
-        await expect(blame.filter({hasText: PATCH_ID})).toContainText('First patch');
+        await expect(blame.filter({hasText: 'First patch'})).toHaveCount(1);
+        await expect(blame.filter({hasText: 'Second patch'})).toHaveCount(2);
         await expect(page.getByText('9', {exact: true})).toBeVisible();
         await expect(page.getByRole('button', {name: /^Edit \//})).toHaveCount(0);
     });
-    await test.step('Ticket links are clickable and Patch ID follows the comment and time', async () => {
-        const annotation = blame.filter({hasText: VERSION}).first();
+    await test.step('A legacy patch shows only its comment and preserves Markdown links', async () => {
+        const annotation = blame.filter({hasText: 'Second patch'}).first();
         await expect(annotation.getByRole('link', {name: 'YTFRONT-6091'})).toHaveAttribute(
             'href',
             'https://st.yandex-team.ru/YTFRONT-6091',
         );
         await expect(annotation).not.toContainText('[YTFRONT-6091](');
-        await expect(annotation).toHaveText(
-            new RegExp(
-                `^Second patch YTFRONT-6091\\s*\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}:\\d{2}\\s*Patch ID: ${VERSION}$`,
-            ),
-        );
+        await expect(annotation).toHaveText('Second patch YTFRONT-6091');
     });
     await test.step('Base has no patch blame', async () => {
         await page.getByRole('radio', {name: 'Base', exact: true}).click();

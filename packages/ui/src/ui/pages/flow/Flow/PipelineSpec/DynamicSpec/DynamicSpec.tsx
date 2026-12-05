@@ -92,51 +92,19 @@ export function DynamicSpec({
     const renderRowExtraTools: RenderRowExtraTools = ({path}) => {
         if (!data?.blame || path?.[0] !== 'spec') return null;
         const source = dynamicSpecSource(data.blame, path.slice(1));
-        if (!source) return null;
-        const patchId = String(ypath.getValue(source.patch_id));
-        const commit = renderBuildLink(source.commit_url, 8);
-        const revision = renderBuildLink(source.revision_url);
+        if (!source?.author && !source?.comment) return null;
+        const author = source.author ? `(${source.author})` : '';
         return (
             <div
                 className={block('attribution')}
                 data-qa="dynamic-spec-blame"
-                title={[
-                    source.author && `${i18n('field_author')}: ${source.author}`,
-                    commit && `${i18n('field_commit')}: ${source.commit_url}`,
-                    revision && `${i18n('field_revision')}: ${source.revision_url}`,
-                    source.comment,
-                    source.timestamp,
-                    `${i18n('field_patch-id')}: ${patchId}`,
-                ]
-                    .filter(Boolean)
-                    .join('\n')}
+                title={[author, source.comment].filter(Boolean).join(' ')}
             >
-                {source.author && (
-                    <div>
-                        {i18n('field_author')}: {source.author}
-                    </div>
-                )}
-                {commit && (
-                    <div>
-                        {i18n('field_commit')}: {commit}
-                    </div>
-                )}
-                {revision && (
-                    <div>
-                        {i18n('field_revision')}: {revision}
-                    </div>
-                )}
-                {source.comment && (
-                    <div className={block('comment')}>
-                        <Markdown text={source.comment} errorMode="inline" />
-                    </div>
-                )}
-                <time dateTime={source.timestamp}>
-                    {moment(source.timestamp).local().format('YYYY-MM-DD HH:mm:ss')}
-                </time>
-                <span>
-                    {i18n('field_patch-id')}: {patchId}
-                </span>
+                <div className={block('comment')}>
+                    {author}
+                    {author && source.comment && ' '}
+                    {source.comment && <Markdown text={source.comment} errorMode="inline" />}
+                </div>
             </div>
         );
     };
