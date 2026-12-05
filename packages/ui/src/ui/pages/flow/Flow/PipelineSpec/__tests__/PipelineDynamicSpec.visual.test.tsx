@@ -195,6 +195,40 @@ test('PipelineDynamicSpec: effective patch blame', async ({mount, page, router})
     });
 });
 
+test('PipelineDynamicSpec: mounts patch editors near the viewport and keeps row heights on scroll', async ({
+    mount,
+    page,
+    router,
+}) => {
+    test.slow();
+    const patches = Array.from({length: 80}, (_, index) => ({
+        ...snapshot.patches[0],
+        patch_id: String(index + 1),
+    }));
+    await router.use(dynamicSpecHandler({...snapshot, patches}));
+    await mount(<PipelineDynamicSpecStories.Patches />);
+    await page.getByRole('radio', {name: 'Patches', exact: true}).click();
+    const rows = page.getByTestId('dynamic-spec-patch-diff');
+    const first = rows.first();
+    const last = rows.last();
+    await expect(rows).toHaveCount(patches.length);
+    await expect(first.locator('.insert-sign').first()).toBeVisible();
+    await expect(last.locator('.monaco-diff-editor')).toHaveCount(0);
+    const height = await first.evaluate((element) => element.clientHeight);
+    // Newly measured rows can move the end of the table as we scroll down.
+    await expect
+        .poll(async () => {
+            await last.scrollIntoViewIfNeeded();
+            return last.locator('.insert-sign').first().isVisible();
+        })
+        .toBe(true);
+    await expect(first.locator('.monaco-diff-editor')).toHaveCount(0);
+    expect(await first.evaluate((element) => element.clientHeight)).toBe(height);
+    await first.scrollIntoViewIfNeeded();
+    await expect(first.locator('.insert-sign').first()).toBeVisible();
+    await expect(last.locator('.monaco-diff-editor')).toHaveCount(0);
+});
+
 for (const theme of ['light', 'dark'] as const) {
     test(`PipelineDynamicSpec: inline YSON patch diff ${theme}`, async ({
         mount,

@@ -95,11 +95,18 @@ describe('dynamic spec patch fragments', () => {
             },
         );
         const settings = {asHTML: false, format: 'yson'};
-        const original = formatDynamicSpecFragment(before, settings).split('\n');
-        const modified = formatDynamicSpecFragment(after, settings).split('\n');
-        expect(modified.filter((line) => !line.includes('"new"') && !line.includes('"z"'))).toEqual(
-            original,
-        );
+        expect(formatDynamicSpecFragment(before, settings)).toBe(`{
+  "first" = #;
+  "nested" = {
+  };
+}`);
+        expect(formatDynamicSpecFragment(after, settings)).toBe(`{
+  "first" = #;
+  "nested" = {
+    "new" = %true;
+  };
+  "z" = 4;
+}`);
     });
 
     it('compares only the selected fields, keeps typed values and distinguishes removal from an entity', () => {
