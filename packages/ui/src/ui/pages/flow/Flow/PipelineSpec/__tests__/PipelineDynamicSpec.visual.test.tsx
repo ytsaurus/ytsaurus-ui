@@ -504,6 +504,9 @@ test('PipelineDynamicSpec: Reset keeps its dialog and original version on failur
     await expect(dialog).toHaveCount(0);
 });
 
+// Keep the table behind the rounded dialog corners out of dialog-only snapshots.
+const patchDialogScreenshotStyle = '.yt-flow-dynamic-spec__patches-table { visibility: hidden; }';
+
 for (const theme of ['light', 'dark'] as const) {
     test(`PipelineDynamicSpec: Cancel confirmation ${theme}`, async ({
         mount,
@@ -519,7 +522,11 @@ for (const theme of ['light', 'dark'] as const) {
         await expect(
             page.getByRole('dialog').getByRole('button', {name: 'Remove patch', exact: true}),
         ).toBeEnabled();
-        await expectScreenshot({themes: [theme], component: page.getByRole('dialog')});
+        await expectScreenshot({
+            themes: [theme],
+            component: page.getByRole('dialog'),
+            style: patchDialogScreenshotStyle,
+        });
     });
 
     test(`PipelineDynamicSpec: Reset confirmation ${theme}`, async ({
@@ -533,7 +540,11 @@ for (const theme of ['light', 'dark'] as const) {
         await page.getByRole('radio', {name: 'Patches', exact: true}).click();
         await page.getByRole('button', {name: 'Remove all patches', exact: true}).click();
         await expect(page.getByRole('dialog')).toBeVisible();
-        await expectScreenshot({themes: [theme], component: page.getByRole('dialog')});
+        await expectScreenshot({
+            themes: [theme],
+            component: page.getByRole('dialog'),
+            style: patchDialogScreenshotStyle,
+        });
     });
 }
 
@@ -558,7 +569,11 @@ for (const theme of ['light', 'dark'] as const) {
         await expect(dialog).not.toContainText('max_rows_per_batch');
         await dialog.getByRole('textbox', {name: 'Comment'}).fill('Updated reason');
         await dialog.locator('.monaco-editor').hover();
-        await expectScreenshot({themes: [theme], component: dialog});
+        await expectScreenshot({
+            themes: [theme],
+            component: dialog,
+            style: patchDialogScreenshotStyle,
+        });
     });
 }
 
