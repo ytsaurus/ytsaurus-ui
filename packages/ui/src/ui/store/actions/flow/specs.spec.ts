@@ -183,11 +183,14 @@ describe('dynamic spec feature discovery', () => {
             comment: raw,
             changes: [{path: '/count', value: {$type: 'uint64', $value: '18446744073709551615'}}],
         }));
-        flowExecute.mockResolvedValueOnce(features).mockResolvedValueOnce({version, patches});
+        flowExecute
+            .mockResolvedValueOnce(features)
+            .mockResolvedValueOnce({version, patches})
+            .mockResolvedValueOnce({version, spec});
         const dispatch = jest.fn();
         await loadFlowDynamicSpec(pipelinePath, 'patches')(dispatch, jest.fn(), undefined);
-        expect(flowExecute).toHaveBeenCalledTimes(2);
-        expect(flowExecute).toHaveBeenLastCalledWith({
+        expect(flowExecute).toHaveBeenCalledTimes(3);
+        expect(flowExecute).toHaveBeenNthCalledWith(2, {
             parameters: {
                 pipeline_path: pipelinePath,
                 flow_command: 'get-pipeline-dynamic-spec-patches',
@@ -201,10 +204,22 @@ describe('dynamic spec feature discovery', () => {
                 supported_features: features,
                 data: {
                     version,
-                    spec: undefined,
+                    spec,
                     patches: patches.map((patch) => ({...patch, comment: decoded})),
                 },
             }),
+        );
+    });
+
+    it('does not combine patches and base values from different versions', async () => {
+        flowExecute
+            .mockResolvedValueOnce(features)
+            .mockResolvedValueOnce({version, patches: [{}]})
+            .mockResolvedValueOnce({version: {...version, $value: '1917083822153720178'}, spec});
+        const dispatch = jest.fn();
+        await loadFlowDynamicSpec(pipelinePath, 'patches')(dispatch, jest.fn(), undefined);
+        expect(dispatch).toHaveBeenLastCalledWith(
+            dynamicSpecActions.onError({error: expect.any(Error)}),
         );
     });
 

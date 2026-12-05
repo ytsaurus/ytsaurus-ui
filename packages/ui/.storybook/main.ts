@@ -33,6 +33,7 @@ const config: StorybookConfig = {
             'production',
             {
                 includes: [path.resolve(__dirname, '../src')],
+                monaco: {languages: ['markdown', 'json']},
                 fallback: {
                     path: require.resolve('path-browserify'),
                 },

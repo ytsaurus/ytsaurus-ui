@@ -52,3 +52,10 @@ monaco.editor.defineTheme(YT_DARK_HC_MONACO_THEME, {
     rules: darkRules,
     colors: {},
 });
+
+export const MONACO_THEMES: Record<string, string> = {
+    dark: YT_DARK_MONACO_THEME,
+    'dark-hc': YT_DARK_HC_MONACO_THEME,
+    light: YT_LIGHT_MONACO_THEME,
+    'light-hc': YT_LIGHT_HC_MONACO_THEME,
+};
