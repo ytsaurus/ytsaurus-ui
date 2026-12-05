@@ -139,6 +139,45 @@ test('PipelineDynamicSpec: patches show each available build link independently'
     await expect(legacy.getByRole('link')).toHaveText(['r12345']);
 });
 
+test('PipelineDynamicSpec: only absolute HTTP and HTTPS build links are displayed', async ({
+    mount,
+    page,
+    router,
+}) => {
+    const patch = {
+        ...authorsSnapshot.patches[0],
+        commit_url: 'javascript:',
+        revision_url: 'http://example.com/commit/r12345',
+    };
+    await router.use(
+        dynamicSpecHandler({
+            ...authorsSnapshot,
+            patches: [
+                patch,
+                {
+                    ...authorsSnapshot.patches[1],
+                    commit_url: '/commit/abc',
+                    revision_url: 'https://',
+                },
+            ],
+            blame: {...authorsSnapshot.blame, '/computations/noop/options/changed': patch},
+        }),
+    );
+    await mount(<PipelineDynamicSpecStories.Authors />);
+    const attribution = page.locator('[data-qa="dynamic-spec-blame"]').filter({hasText: PATCH_ID});
+    await expect(attribution.getByRole('link')).toHaveCount(1);
+    await expect(attribution.getByRole('link')).toHaveAttribute('href', patch.revision_url);
+    await expect(attribution).not.toHaveAttribute('title', /javascript:/);
+
+    await page.getByRole('radio', {name: 'Patches', exact: true}).click();
+    const revision = page.getByRole('row').filter({hasText: PATCH_ID}).getByRole('cell').nth(4);
+    await expect(revision.getByRole('link')).toHaveCount(1);
+    await expect(revision.getByRole('link')).toHaveAttribute('href', patch.revision_url);
+    const invalid = page.getByRole('row').filter({hasText: VERSION}).getByRole('cell').nth(4);
+    await expect(invalid).toHaveText('—');
+    await expect(invalid.getByRole('link')).toHaveCount(0);
+});
+
 test('PipelineDynamicSpec: effective patch blame', async ({mount, page, router}) => {
     await router.use(dynamicSpecHandler(blameSnapshot));
     await mount(<PipelineDynamicSpecStories.Blame />);
