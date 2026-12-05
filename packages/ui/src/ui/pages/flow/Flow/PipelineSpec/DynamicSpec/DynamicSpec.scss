@@ -69,6 +69,19 @@
 
     &__diff {
         overflow-wrap: anywhere;
+
+        .monaco-diff-editor .insert-sign::before,
+        .monaco-diff-editor .delete-sign::before {
+            font-family: monospace;
+        }
+
+        .monaco-diff-editor .insert-sign::before {
+            content: '+';
+        }
+
+        .monaco-diff-editor .delete-sign::before {
+            content: '−';
+        }
     }
 
     &__zero-diff-warning {

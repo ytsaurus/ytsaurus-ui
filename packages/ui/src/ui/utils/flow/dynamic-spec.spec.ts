@@ -3,10 +3,12 @@ import {
     dynamicSpecEdits,
     dynamicSpecPatchChangesFromDiff,
     dynamicSpecPatchDiff,
+    dynamicSpecPatchFragment,
     dynamicSpecPath,
     dynamicSpecPathParts,
     dynamicSpecSource,
     encodeDynamicSpecValue,
+    formatDynamicSpecFragment,
 } from './dynamic-spec';
 
 describe('dynamic spec blame', () => {
@@ -75,6 +77,49 @@ describe('dynamic spec patch JSON', () => {
         });
         expect(Object.getPrototypeOf(diff)).toBeNull();
         expect(Object.getOwnPropertyDescriptor(diff, '__proto__')?.value).toEqual({'a/b': 3});
+    });
+});
+
+describe('dynamic spec patch fragments', () => {
+    it('keeps unchanged YSON lines when adding the first or last selected field', () => {
+        const {before, after} = dynamicSpecPatchFragment(
+            {nested: {other: 3}, first: null},
+            {
+                patch_id: 1,
+                timestamp: '',
+                changes: [
+                    {path: '/nested/new', value: true},
+                    {path: '/first', value: null},
+                    {path: '/z', value: 4},
+                ],
+            },
+        );
+        const settings = {asHTML: false, format: 'yson'};
+        const original = formatDynamicSpecFragment(before, settings).split('\n');
+        const modified = formatDynamicSpecFragment(after, settings).split('\n');
+        expect(modified.filter((line) => !line.includes('"new"') && !line.includes('"z"'))).toEqual(
+            original,
+        );
+    });
+
+    it('compares only the selected fields, keeps typed values and distinguishes removal from an entity', () => {
+        const oldLimit = {$type: 'uint64', $value: '18446744073709551615'};
+        const base = {nested: {'a/b': oldLimit, optional: 9, ignored: true}, replace: {old: 2}};
+        const patch = {
+            patch_id: 1,
+            timestamp: '',
+            changes: [
+                {path: dynamicSpecPath(['nested', 'a/b']), value: null},
+                {path: '/nested/optional', remove: true, value: null},
+                {path: '/replace', value: [1, 2]},
+                {path: '/__proto__/added', value: false},
+            ],
+        };
+        expect(dynamicSpecPatchFragment(base, patch)).toEqual({
+            before: {nested: {'a/b': oldLimit, optional: 9}, replace: {old: 2}},
+            after: {nested: {'a/b': null}, replace: [1, 2], ['__proto__']: {added: false}},
+        });
+        expect(base.nested.optional).toBe(9);
     });
 });
 
