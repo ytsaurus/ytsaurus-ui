@@ -43,9 +43,17 @@ const block = cn('yt-flow-dynamic-spec');
 function renderBuildLink(url: string | null | undefined, maxLength?: number) {
     if (!url) return null;
 
-    const label = url.split('/').pop() || url;
+    let parsed: URL;
+    try {
+        parsed = new URL(url);
+    } catch {
+        return null;
+    }
+    if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return null;
+
+    const label = parsed.pathname.split('/').pop() || parsed.hostname;
     return (
-        <Link href={url} title={label} target="_blank" rel="noopener noreferrer">
+        <Link href={parsed.href} title={label} target="_blank" rel="noopener noreferrer">
             {label.slice(0, maxLength)}
         </Link>
     );
@@ -94,8 +102,8 @@ export function DynamicSpec({
                 data-qa="dynamic-spec-blame"
                 title={[
                     source.author && `${i18n('field_author')}: ${source.author}`,
-                    source.commit_url && `${i18n('field_commit')}: ${source.commit_url}`,
-                    source.revision_url && `${i18n('field_revision')}: ${source.revision_url}`,
+                    commit && `${i18n('field_commit')}: ${source.commit_url}`,
+                    revision && `${i18n('field_revision')}: ${source.revision_url}`,
                     source.comment,
                     source.timestamp,
                     `${i18n('field_patch-id')}: ${patchId}`,
@@ -187,15 +195,18 @@ export function DynamicSpec({
             id: 'revision',
             header: () => i18n('field_revision'),
             size: 140,
-            cell: ({row: {original: patch}}) =>
-                patch.commit_url || patch.revision_url ? (
+            cell: ({row: {original: patch}}) => {
+                const commit = renderBuildLink(patch.commit_url, 8);
+                const revision = renderBuildLink(patch.revision_url);
+                if (!commit && !revision) return '—';
+
+                return (
                     <Flex direction="column" alignItems="flex-start">
-                        {renderBuildLink(patch.commit_url, 8)}
-                        {renderBuildLink(patch.revision_url)}
+                        {commit}
+                        {revision}
                     </Flex>
-                ) : (
-                    '—'
-                ),
+                );
+            },
         },
         {
             id: 'time',
