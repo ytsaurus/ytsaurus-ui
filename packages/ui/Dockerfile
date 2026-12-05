@@ -81,17 +81,18 @@ FROM scratch AS statoscope-output
 
 COPY --from=builder /opt/app/dist/public/build/stats.json /stats.json
 
-FROM builder AS production
-
-RUN npm run deps:truncate
-
-FROM base
+FROM base AS production
 
 WORKDIR /opt/app
 
-COPY --from=production /opt/app ./
-COPY --from=production /etc/nginx /etc/nginx
-COPY --from=production /etc/supervisor /etc/supervisor
+COPY package.json package-lock.json ./
+RUN --mount=type=cache,target=/root/.npm \
+    npm ci --omit=dev && rm -rf /usr/lib/node_modules/npm /usr/bin/npm /usr/bin/npx
+
+COPY . .
+COPY --from=builder /opt/app/dist ./dist
+COPY deploy/nginx /etc/nginx
+COPY deploy/supervisor /etc/supervisor
 
 EXPOSE 80
 
