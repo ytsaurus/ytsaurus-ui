@@ -84,6 +84,10 @@
         }
     }
 
+    &__diff-editor {
+        height: 72px;
+    }
+
     &__zero-diff-warning {
         display: flex;
         align-items: flex-start;

@@ -3,6 +3,7 @@ import {useThemeValue} from '@gravity-ui/uikit';
 import * as monaco from 'monaco-editor/editor/editor.api';
 
 import {type FlowDynamicSpecPatch} from '../../../../../../shared/yt-types';
+import {useIntersectionEntry} from '../../../../../hooks/use-intersection';
 import {MONACO_THEMES} from '../../../../../components/MonacoEditor/MonacoEditorThemes';
 import {type UnipikaSettings} from '../../../../../components/Yson/StructuredYson/StructuredYsonTypes';
 import {
@@ -13,9 +14,16 @@ import {
 type Props = {base: unknown; patch: FlowDynamicSpecPatch; settings: UnipikaSettings};
 
 export default function DynamicSpecPatchDiff({base, patch, settings}: Props) {
-    const container = React.useRef<HTMLDivElement>(null);
+    const [element, setElement] = React.useState<HTMLDivElement | null>(null);
+    const visible = useIntersectionEntry({
+        element,
+        options: {threshold: [0], rootMargin: '240px 0px'},
+    })?.isIntersecting;
     const theme = useThemeValue();
-    const {original, modified} = React.useMemo(() => {
+
+    React.useEffect(() => {
+        if (!element || !visible) return;
+
         const {before, after} = dynamicSpecPatchFragment(base, patch);
         const format = {
             ...settings,
@@ -26,14 +34,8 @@ export default function DynamicSpecPatchDiff({base, patch, settings}: Props) {
             break: true,
             nonBreakingIndent: false,
         };
-        return {
-            original: formatDynamicSpecFragment(before, format),
-            modified: formatDynamicSpecFragment(after, format),
-        };
-    }, [base, patch, settings]);
-
-    React.useEffect(() => {
-        const element = container.current!;
+        const original = formatDynamicSpecFragment(before, format);
+        const modified = formatDynamicSpecFragment(after, format);
         const editor = monaco.editor.createDiffEditor(element, {
             theme: MONACO_THEMES[theme],
             readOnly: true,
@@ -52,20 +54,26 @@ export default function DynamicSpecPatchDiff({base, patch, settings}: Props) {
             wordWrap: 'on',
             scrollbar: {alwaysConsumeMouseWheel: false},
         });
-        const before = monaco.editor.createModel(original);
-        const after = monaco.editor.createModel(modified);
+        const originalModel = monaco.editor.createModel(original);
+        const modifiedModel = monaco.editor.createModel(modified);
         const updateHeight = () => {
             element.style.height = editor.getModifiedEditor().getContentHeight() + 'px';
         };
         editor.getModifiedEditor().onDidContentSizeChange(updateHeight);
-        editor.setModel({original: before, modified: after});
+        editor.setModel({original: originalModel, modified: modifiedModel});
         updateHeight();
         return () => {
             editor.dispose();
-            before.dispose();
-            after.dispose();
+            originalModel.dispose();
+            modifiedModel.dispose();
         };
-    }, [original, modified, theme]);
+    }, [base, element, patch, settings, theme, visible]);
 
-    return <div ref={container} data-qa="dynamic-spec-patch-diff" />;
+    return (
+        <div
+            ref={setElement}
+            className="yt-flow-dynamic-spec__diff-editor"
+            data-qa="dynamic-spec-patch-diff"
+        />
+    );
 }
