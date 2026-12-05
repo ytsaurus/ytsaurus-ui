@@ -146,6 +146,7 @@ test('PipelineDynamicSpec: only absolute HTTP and HTTPS build links are displaye
 }) => {
     const patch = {
         ...authorsSnapshot.patches[0],
+        // eslint-disable-next-line no-script-url -- Verify that the UI rejects this API value.
         commit_url: 'javascript:',
         revision_url: 'http://example.com/commit/r12345',
     };
