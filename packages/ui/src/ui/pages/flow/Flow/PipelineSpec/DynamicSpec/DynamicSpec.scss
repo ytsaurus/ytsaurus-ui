@@ -69,23 +69,20 @@
 
     &__diff {
         overflow-wrap: anywhere;
-
-        .monaco-diff-editor .insert-sign::before,
-        .monaco-diff-editor .delete-sign::before {
-            font-family: monospace;
-        }
-
-        .monaco-diff-editor .insert-sign::before {
-            content: '+';
-        }
-
-        .monaco-diff-editor .delete-sign::before {
-            content: '−';
-        }
     }
 
     &__diff-editor {
         height: 72px;
+
+        // The inline diff still reserves a narrow strip for the original editor.
+        .monaco-diff-editor .editor.original {
+            opacity: 0;
+        }
+
+        .monaco-editor {
+            --vscode-editor-background: var(--g-color-base-background);
+            --vscode-editorGutter-background: var(--g-color-base-background);
+        }
     }
 
     &__zero-diff-warning {
