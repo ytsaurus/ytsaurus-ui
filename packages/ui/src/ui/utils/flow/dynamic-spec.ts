@@ -139,7 +139,9 @@ export function dynamicSpecPatchFragment(base: unknown, patch: FlowDynamicSpecPa
         const map = mapValue(raw);
         const before: Record<string, unknown> = Object.create(null);
         const after: Record<string, unknown> = Object.create(null);
-        for (const [key, child] of branch.children) {
+        for (const [part, child] of branch.children) {
+            // web_json doubles the leading dollar of literal map keys.
+            const key = part.startsWith('$') ? '$' + part : part;
             const field = project(map && Object.hasOwn(map, key) ? map[key] : undefined, child);
             if (field.before !== undefined) before[key] = field.before;
             if (field.after !== undefined) after[key] = field.after;
@@ -157,16 +159,28 @@ export function dynamicSpecPatchFragment(base: unknown, patch: FlowDynamicSpecPa
 
 // Keep braces on separate lines and terminate every field so adding a key only adds lines.
 export function formatDynamicSpecFragment(value: unknown, settings: UnipikaSettings): string {
-    const map = mapValue(value);
-    if (!map) return prettyPrint(value, {...settings});
-    const fields = Object.keys(map)
-        .sort()
-        .map((key) => {
-            const name = prettyPrint(key, {...settings});
-            const text = formatDynamicSpecFragment(map[key], settings);
-            return (name + ' = ' + text + ';').replace(/^/gm, '  ');
-        });
-    return ['{', ...fields, '}'].join('\n');
+    const format = {
+        ...settings,
+        asHTML: false,
+        format: 'yson',
+        indent: 2,
+        compact: false,
+        break: true,
+        nonBreakingIndent: false,
+        escapeWhitespace: true,
+    };
+    function render(node: unknown): string {
+        const map = mapValue(node);
+        if (!map || Object.hasOwn(map, '$value')) return prettyPrint(node, {...format});
+        const fields = Object.keys(map)
+            .sort()
+            .map((key) => {
+                const name = prettyPrint(unipika.unescapeKeyValue(key), {...format});
+                return (name + ' = ' + render(map[key]) + ';').replace(/^/gm, '  ');
+            });
+        return ['{', ...fields, '}'].join('\n');
+    }
+    return render(value);
 }
 
 export function dynamicSpecPatchChangesFromDiff(

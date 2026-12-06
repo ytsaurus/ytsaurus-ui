@@ -217,6 +217,30 @@ test('PipelineDynamicSpec: Monaco hover still works after patch editors are disp
     await expect(page.getByText('Hover created', {exact: true})).toBeVisible();
 });
 
+test('PipelineDynamicSpec: a refresh keeps an unchanged diff editor mounted', async ({
+    mount,
+    page,
+    router,
+}) => {
+    await router.use(dynamicSpecHandler(snapshot));
+    await mount(<PipelineDynamicSpecStories.Patches />);
+    await page.getByRole('radio', {name: 'Patches', exact: true}).click();
+    const diff = page.getByTestId('dynamic-spec-patch-diff').first();
+    await expect(diff.locator('.line-insert').first()).toBeVisible();
+    const editor = await diff.locator('.monaco-diff-editor').elementHandle();
+    await page.evaluate(({base_spec: spec, version, patches}) => {
+        patches[0].comment = 'Updated comment';
+        (
+            window as typeof window & {store: {dispatch: (action: unknown) => unknown}}
+        ).store.dispatch({
+            type: 'flow.dynamicSpec/onSuccess',
+            payload: {data: {spec, version, patches}, supported_features: ['dynamic_spec_patches']},
+        });
+    }, snapshot);
+    await expect(page.getByText('Updated comment', {exact: true})).toBeVisible();
+    expect(await editor?.evaluate((node) => node.isConnected)).toBe(true);
+});
+
 test('PipelineDynamicSpec: mounts patch editors near the viewport and keeps row heights on scroll', async ({
     mount,
     page,
@@ -311,6 +335,14 @@ for (const theme of ['light', 'dark'] as const) {
             await expect(diff.locator('.line-delete').filter({hasText: '30s'})).toBeVisible();
             await expect(diff.locator('.line-insert').first()).toBeVisible();
             await expect(diff.locator('.insert-sign, .delete-sign')).toHaveCount(0);
+            await expect(diff.locator('.original [role="textbox"]')).toHaveAttribute(
+                'tabindex',
+                '-1',
+            );
+            await expect(diff.locator('.modified [role="textbox"]')).toHaveAttribute(
+                'tabindex',
+                '0',
+            );
             await expect(diff).toContainText('45s');
             await expect(diff).toContainText('enable_united_stream_metrics');
             await expect(diff).toContainText('min_partition_count');
@@ -701,7 +733,7 @@ test('PipelineDynamicSpec: Reset keeps its dialog and original version on failur
 });
 
 // Keep the table behind the rounded dialog corners out of dialog-only snapshots.
-const patchDialogScreenshotStyle = '.yt-flow-dynamic-spec__patches-table { visibility: hidden; }';
+const patchDialogScreenshotStyle = '.yt-flow-dynamic-spec__patches-table { opacity: 0; }';
 
 for (const theme of ['light', 'dark'] as const) {
     test(`PipelineDynamicSpec: Cancel confirmation ${theme}`, async ({

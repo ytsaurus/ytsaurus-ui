@@ -23,21 +23,18 @@ export default function DynamicSpecPatchDiff({base, patch, settings}: Props) {
     })?.isIntersecting;
     const theme = useThemeValue();
 
-    React.useEffect(() => {
-        if (!element || !visible) return;
+    const [original, modified] = React.useMemo(() => {
+        if (!visible) return [];
 
         const {before, after} = dynamicSpecPatchFragment(base, patch);
-        const format = {
-            ...settings,
-            asHTML: false,
-            format: 'yson',
-            indent: 2,
-            compact: false,
-            break: true,
-            nonBreakingIndent: false,
-        };
-        const original = formatDynamicSpecFragment(before, format);
-        const modified = formatDynamicSpecFragment(after, format);
+        return [
+            formatDynamicSpecFragment(before, settings),
+            formatDynamicSpecFragment(after, settings),
+        ];
+    }, [base, patch, settings, visible]);
+
+    React.useEffect(() => {
+        if (!element || original === undefined || modified === undefined) return;
         const editor = monaco.editor.createDiffEditor(element, {
             theme: MONACO_THEMES[theme],
             readOnly: true,
@@ -62,6 +59,7 @@ export default function DynamicSpecPatchDiff({base, patch, settings}: Props) {
             wordWrap: 'on',
             scrollbar: {alwaysConsumeMouseWheel: false},
         });
+        editor.getOriginalEditor().updateOptions({tabIndex: -1});
         restoreMonacoHoverDelegate();
         const originalModel = monaco.editor.createModel(original);
         const modifiedModel = monaco.editor.createModel(modified);
@@ -76,7 +74,7 @@ export default function DynamicSpecPatchDiff({base, patch, settings}: Props) {
             originalModel.dispose();
             modifiedModel.dispose();
         };
-    }, [base, element, patch, settings, theme, visible]);
+    }, [element, original, modified, theme]);
 
     return (
         <div
