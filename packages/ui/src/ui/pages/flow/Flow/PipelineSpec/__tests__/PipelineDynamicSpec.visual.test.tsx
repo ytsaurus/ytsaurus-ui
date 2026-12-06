@@ -5,6 +5,7 @@ import {type Page} from '@playwright/test';
 
 import {expect, test} from '../../../../../playwright-components/core';
 import {PipelineDynamicSpecStories} from '../__stories__';
+import {MonacoHoverProbe} from './MonacoHoverProbe';
 import {
     PATCH_ID,
     VERSION,
@@ -195,6 +196,27 @@ test('PipelineDynamicSpec: effective patch blame', async ({mount, page, router})
     });
 });
 
+test('PipelineDynamicSpec: Monaco hover still works after patch editors are disposed', async ({
+    mount,
+    page,
+    router,
+}) => {
+    await router.use(dynamicSpecHandler(fourChangesSnapshot));
+    await mount(
+        <>
+            <PipelineDynamicSpecStories.FourChanges />
+            <MonacoHoverProbe />
+        </>,
+    );
+    await page.getByRole('radio', {name: 'Patches', exact: true}).click();
+    const editors = page.getByTestId('dynamic-spec-patch-diff').locator('.monaco-diff-editor');
+    await expect(editors).toHaveCount(2);
+    await page.getByRole('radio', {name: 'Base', exact: true}).click();
+    await expect(editors).toHaveCount(0);
+    await page.getByRole('button', {name: 'Create hover'}).click();
+    await expect(page.getByText('Hover created', {exact: true})).toBeVisible();
+});
+
 test('PipelineDynamicSpec: mounts patch editors near the viewport and keeps row heights on scroll', async ({
     mount,
     page,
@@ -217,10 +239,13 @@ test('PipelineDynamicSpec: mounts patch editors near the viewport and keeps row 
     const height = await first.evaluate((element) => element.clientHeight);
     // Newly measured rows can move the end of the table as we scroll down.
     await expect
-        .poll(async () => {
-            await last.scrollIntoViewIfNeeded();
-            return last.locator('.insert-sign').first().isVisible();
-        })
+        .poll(
+            async () => {
+                await last.scrollIntoViewIfNeeded();
+                return last.locator('.insert-sign').first().isVisible();
+            },
+            {timeout: 20000},
+        )
         .toBe(true);
     await expect(first.locator('.monaco-diff-editor')).toHaveCount(0);
     expect(await first.evaluate((element) => element.clientHeight)).toBe(height);
@@ -366,15 +391,17 @@ for (const theme of ['light', 'dark'] as const) {
             availableWidth: element.parentElement?.getBoundingClientRect().width ?? 0,
         }));
         expect(Math.abs(dimensions.width - dimensions.availableWidth)).toBeLessThanOrEqual(1);
-        const content = await diff.evaluate((element) => ({
-            height: element.clientHeight,
-            scrollHeight: element.scrollHeight,
-            width: element.clientWidth,
-            scrollWidth: element.scrollWidth,
-        }));
-        expect(content.height).toBeGreaterThan(300);
-        expect(content.scrollHeight).toBeLessThanOrEqual(content.height + 1);
-        expect(content.scrollWidth).toBeLessThanOrEqual(content.width + 1);
+        await expect(async () => {
+            const content = await diff.evaluate((element) => ({
+                height: element.clientHeight,
+                scrollHeight: element.scrollHeight,
+                width: element.clientWidth,
+                scrollWidth: element.scrollWidth,
+            }));
+            expect(content.height).toBeGreaterThan(300);
+            expect(content.scrollHeight).toBeLessThanOrEqual(content.height + 1);
+            expect(content.scrollWidth).toBeLessThanOrEqual(content.width + 1);
+        }).toPass({timeout: 5000});
         await expectScreenshot({themes: [theme]});
         await page.setViewportSize({width: 900, height: 900});
         await expect

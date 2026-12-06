@@ -11,6 +11,8 @@ import {
     formatDynamicSpecFragment,
 } from '../../../../../utils/flow/dynamic-spec';
 
+import {restoreMonacoHoverDelegate} from './restoreMonacoHoverDelegate';
+
 type Props = {base: unknown; patch: FlowDynamicSpecPatch; settings: UnipikaSettings};
 
 export default function DynamicSpecPatchDiff({base, patch, settings}: Props) {
@@ -54,6 +56,7 @@ export default function DynamicSpecPatchDiff({base, patch, settings}: Props) {
             wordWrap: 'on',
             scrollbar: {alwaysConsumeMouseWheel: false},
         });
+        restoreMonacoHoverDelegate();
         const originalModel = monaco.editor.createModel(original);
         const modifiedModel = monaco.editor.createModel(modified);
         const updateHeight = () => {
