@@ -228,16 +228,19 @@ test('PipelineDynamicSpec: a refresh keeps an unchanged diff editor mounted', as
     const diff = page.getByTestId('dynamic-spec-patch-diff').first();
     await expect(diff.locator('.line-insert').first()).toBeVisible();
     const editor = await diff.locator('.monaco-diff-editor').elementHandle();
-    await page.evaluate(({base_spec: spec, version, patches}) => {
-        patches[0].comment = 'Updated comment';
-        (
-            window as typeof window & {store: {dispatch: (action: unknown) => unknown}}
-        ).store.dispatch({
-            type: 'flow.dynamicSpec/onSuccess',
-            payload: {data: {spec, version, patches}, supported_features: ['dynamic_spec_patches']},
-        });
-    }, snapshot);
-    await expect(page.getByText('Updated comment', {exact: true})).toBeVisible();
+    const nextVersion = {$type: 'int64', $value: '1923307469208162015'};
+    await page.evaluate(
+        (data) => {
+            (
+                window as typeof window & {store: {dispatch: (action: unknown) => unknown}}
+            ).store.dispatch({
+                type: 'flow.dynamicSpec/onSuccess',
+                payload: {data, supported_features: ['dynamic_spec_patches']},
+            });
+        },
+        {spec: snapshot.base_spec, patches: snapshot.patches, version: nextVersion},
+    );
+    await expect(page.getByText(nextVersion.$value, {exact: true})).toBeVisible();
     expect(await editor?.evaluate((node) => node.isConnected)).toBe(true);
 });
 
