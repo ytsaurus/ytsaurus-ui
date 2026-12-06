@@ -234,7 +234,7 @@ test('PipelineDynamicSpec: mounts patch editors near the viewport and keeps row 
     const first = rows.first();
     const last = rows.last();
     await expect(rows).toHaveCount(patches.length);
-    await expect(first.locator('.insert-sign').first()).toBeVisible();
+    await expect(first.locator('.line-insert').first()).toBeVisible();
     await expect(last.locator('.monaco-diff-editor')).toHaveCount(0);
     const height = await first.evaluate((element) => element.clientHeight);
     // Newly measured rows can move the end of the table as we scroll down.
@@ -242,7 +242,7 @@ test('PipelineDynamicSpec: mounts patch editors near the viewport and keeps row 
         .poll(
             async () => {
                 await last.scrollIntoViewIfNeeded();
-                return last.locator('.insert-sign').first().isVisible();
+                return last.locator('.line-insert').first().isVisible();
             },
             {timeout: 20000},
         )
@@ -250,7 +250,7 @@ test('PipelineDynamicSpec: mounts patch editors near the viewport and keeps row 
     await expect(first.locator('.monaco-diff-editor')).toHaveCount(0);
     expect(await first.evaluate((element) => element.clientHeight)).toBe(height);
     await first.scrollIntoViewIfNeeded();
-    await expect(first.locator('.insert-sign').first()).toBeVisible();
+    await expect(first.locator('.line-insert').first()).toBeVisible();
     await expect(last.locator('.monaco-diff-editor')).toHaveCount(0);
 });
 
@@ -309,7 +309,8 @@ for (const theme of ['light', 'dark'] as const) {
             await expect(first).not.toContainText('max_rows_per_batch');
             const diff = second.getByTestId('dynamic-spec-patch-diff');
             await expect(diff.locator('.line-delete').filter({hasText: '30s'})).toBeVisible();
-            await expect(diff.locator('.insert-sign').first()).toBeVisible();
+            await expect(diff.locator('.line-insert').first()).toBeVisible();
+            await expect(diff.locator('.insert-sign, .delete-sign')).toHaveCount(0);
             await expect(diff).toContainText('45s');
             await expect(diff).toContainText('enable_united_stream_metrics');
             await expect(diff).toContainText('min_partition_count');
@@ -373,7 +374,7 @@ for (const theme of ['light', 'dark'] as const) {
         await page.getByRole('radio', {name: 'Patches', exact: true}).click();
         const table = page.getByRole('table');
         const diff = page.locator('.yt-flow-dynamic-spec__diff').first();
-        await expect(diff.locator('.insert-sign').first()).toBeVisible();
+        await expect(diff.locator('.line-insert').first()).toBeVisible();
         await expect(diff).toContainText('option_23');
         const initialDiffWidth = await diff.evaluate(
             (element) => element.getBoundingClientRect().width,
@@ -1106,7 +1107,7 @@ for (const theme of ['light', 'dark'] as const) {
         });
         await expect(patchRows).toHaveCount(4);
         const regularRow = page.getByRole('row').filter({hasText: VERSION});
-        await expect(regularRow.locator('.insert-sign').first()).toBeVisible();
+        await expect(regularRow.locator('.line-insert').first()).toBeVisible();
         const rowBackground = await regularRow
             .getByRole('cell')
             .first()
