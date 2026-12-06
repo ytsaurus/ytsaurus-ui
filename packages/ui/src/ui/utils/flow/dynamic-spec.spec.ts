@@ -109,6 +109,32 @@ describe('dynamic spec patch fragments', () => {
 }`);
     });
 
+    it('renders literal dollar-prefixed keys and attributed YSON nodes', () => {
+        const {before, after} = dynamicSpecPatchFragment(
+            {options: {$$type: {$attributes: {unit: 'ms'}, $value: 1}}},
+            {
+                patch_id: 1,
+                timestamp: '',
+                changes: [{path: '/options/$type', value: {$$threshold: 2}}],
+            },
+        );
+        const settings = {asHTML: false, format: 'yson'};
+        expect(formatDynamicSpecFragment(before, settings)).toMatch(
+            /"\$type" = <\s*"unit"\s*=\s*"ms"\s*>\s*1;/,
+        );
+        expect(formatDynamicSpecFragment(after, settings)).toContain('"$threshold" = 2;');
+    });
+
+    it('keeps newlines and leading spaces inside YSON strings visible in a line diff', () => {
+        const settings = {escapeWhitespace: false};
+        expect(formatDynamicSpecFragment({text: 'a\nb'}, settings)).toBe(
+            '{\n  "text" = "a\\nb";\n}',
+        );
+        expect(formatDynamicSpecFragment({text: 'a\n b'}, settings)).toBe(
+            '{\n  "text" = "a\\n b";\n}',
+        );
+    });
+
     it('compares only the selected fields, keeps typed values and distinguishes removal from an entity', () => {
         const oldLimit = {$type: 'uint64', $value: '18446744073709551615'};
         const base = {nested: {'a/b': oldLimit, optional: 9, ignored: true}, replace: {old: 2}};

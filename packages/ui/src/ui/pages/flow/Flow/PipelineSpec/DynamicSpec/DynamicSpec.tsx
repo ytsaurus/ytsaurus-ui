@@ -71,6 +71,36 @@ export type DynamicSpecProps = {
     onReset: (version: Int64) => Promise<void>;
 };
 
+const PatchDiffContext = React.createContext<{base: unknown; settings: UnipikaSettings}>({
+    base: undefined,
+    settings: {},
+});
+
+function PatchDiffCell({
+    row: {original: patch},
+}: tanstack.CellContext<FlowDynamicSpecPatch, unknown>) {
+    const {base, settings} = React.useContext(PatchDiffContext);
+    return (
+        <div className={block('diff')}>
+            {patch.zero_diff === true && (
+                <YTText as="div" className={block('zero-diff-warning')} color="warning">
+                    <Icon
+                        className={block('zero-diff-icon')}
+                        data={TriangleExclamationFillIcon}
+                        size={16}
+                    />
+                    <span>
+                        <b>{i18n('title_zero-diff')}</b>. {i18n('alert_zero-diff')}
+                    </span>
+                </YTText>
+            )}
+            <React.Suspense fallback={<Loader />}>
+                <DynamicSpecPatchDiff base={base} patch={patch} settings={settings} />
+            </React.Suspense>
+        </div>
+    );
+}
+
 export function DynamicSpec({
     data,
     view,
@@ -123,25 +153,7 @@ export function DynamicSpec({
             id: 'diff',
             header: () => i18n('field_diff'),
             size: 420,
-            cell: ({row: {original: patch}}) => (
-                <div className={block('diff')}>
-                    {patch.zero_diff === true && (
-                        <YTText as="div" className={block('zero-diff-warning')} color="warning">
-                            <Icon
-                                className={block('zero-diff-icon')}
-                                data={TriangleExclamationFillIcon}
-                                size={16}
-                            />
-                            <span>
-                                <b>{i18n('title_zero-diff')}</b>. {i18n('alert_zero-diff')}
-                            </span>
-                        </YTText>
-                    )}
-                    <React.Suspense fallback={<Loader />}>
-                        <DynamicSpecPatchDiff base={data?.spec} patch={patch} settings={settings} />
-                    </React.Suspense>
-                </div>
-            ),
+            cell: PatchDiffCell,
         },
         {
             id: 'comment',
@@ -272,13 +284,15 @@ export function DynamicSpec({
                             >
                                 {i18n('action_reset-patches')}
                             </Button>
-                            <DataTableGravity
-                                table={table}
-                                className={block('patches-table')}
-                                headerCellClassName={(header) =>
-                                    header.column.id === 'diff' ? block('diff-column') : ''
-                                }
-                            />
+                            <PatchDiffContext.Provider value={{base: data.spec, settings}}>
+                                <DataTableGravity
+                                    table={table}
+                                    className={block('patches-table')}
+                                    headerCellClassName={(header) =>
+                                        header.column.id === 'diff' ? block('diff-column') : ''
+                                    }
+                                />
+                            </PatchDiffContext.Provider>
                         </>
                     ) : (
                         <Text as="p">{i18n('context_no-patches')}</Text>
