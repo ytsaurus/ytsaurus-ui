@@ -801,6 +801,12 @@ for (const theme of ['light', 'dark'] as const) {
         test.slow();
         await router.use(dynamicSpecHandler());
         await mount(<PipelineDynamicSpecStories.Patches />);
+        // The application also supplies the selected theme to Monaco through Redux.
+        await page.evaluate((selectedTheme) => {
+            (
+                window as typeof window & {store: {dispatch: (action: unknown) => unknown}}
+            ).store.dispatch({type: 'GLOBAL_SET_THEME', data: selectedTheme});
+        }, theme);
         await page.getByRole('radio', {name: 'Patches', exact: true}).click();
         await page.getByRole('button', {name: `Update ${PATCH_ID}`, exact: true}).click();
         const dialog = page.getByRole('dialog');
