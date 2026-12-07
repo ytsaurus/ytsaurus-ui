@@ -1,7 +1,16 @@
 import React from 'react';
 import cn from 'bem-cn-lite';
 import moment from 'moment';
-import {Button, Flex, Icon, Link, SegmentedRadioGroup, Text, Tooltip} from '@gravity-ui/uikit';
+import {
+    Button,
+    Disclosure,
+    Flex,
+    Icon,
+    Link,
+    SegmentedRadioGroup,
+    Text,
+    Tooltip,
+} from '@gravity-ui/uikit';
 import {type RenderRowExtraTools} from '@gravity-ui/react-unipika';
 import {YTText} from '@ytsaurus/components';
 
@@ -94,9 +103,15 @@ function PatchDiffCell({
                     </span>
                 </YTText>
             )}
-            <React.Suspense fallback={<Loader />}>
-                <DynamicSpecPatchDiff base={base} patch={patch} settings={settings} />
-            </React.Suspense>
+            <Yson
+                value={patch.changes}
+                settings={{...settings, format: 'json', compact: false, break: true}}
+            />
+            <Disclosure summary={i18n('field_diff')} keepMounted={false}>
+                <React.Suspense fallback={<Loader />}>
+                    <DynamicSpecPatchDiff base={base} patch={patch} settings={settings} />
+                </React.Suspense>
+            </Disclosure>
         </div>
     );
 }
@@ -151,7 +166,7 @@ export function DynamicSpec({
         },
         {
             id: 'diff',
-            header: () => i18n('field_diff'),
+            header: () => i18n('field_patch'),
             size: 420,
             cell: PatchDiffCell,
         },
