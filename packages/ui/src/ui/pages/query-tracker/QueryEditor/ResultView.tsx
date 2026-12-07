@@ -16,7 +16,7 @@ const b = cn('yt-qt-result-view');
 type Props = {
     query: QueryItem;
     resultViewMode: ResultMode;
-    setResultViewMode: (v: ResultMode) => void;
+    setResultViewMode: React.Dispatch<React.SetStateAction<ResultMode>>;
 };
 
 export const ResultView = memo<Props>(function ResultView({
@@ -28,13 +28,16 @@ export const ResultView = memo<Props>(function ResultView({
         <QueryResults
             query={query}
             className={b()}
-            minimized={resultViewMode === 'minimized'}
+            resultViewMode={resultViewMode}
+            setResultViewMode={setResultViewMode}
             toolbar={
+                <Flex gap={2} className={b('results-toolbar-buttons')}>
+                    <ShareButton />
+                    <EditQueryACOModal query_id={query.id} />
+                </Flex>
+            }
+            layoutControls={
                 <>
-                    <Flex gap={2} className={b('results-toolbar-buttons')}>
-                        <ShareButton />
-                        <EditQueryACOModal query_id={query.id} />
-                    </Flex>
                     {resultViewMode === 'split' ? (
                         <Button view="flat" onClick={() => setResultViewMode('full')}>
                             <Icon data={SquareIcon} size={16} />

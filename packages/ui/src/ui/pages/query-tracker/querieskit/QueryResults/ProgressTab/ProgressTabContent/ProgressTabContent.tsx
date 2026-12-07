@@ -68,6 +68,7 @@ export function ProgressTabContent({
 
     return (
         <QueryProgress
+            className={block()}
             active={isActive}
             view={planView === 'timeline' ? 'timeline' : 'graph'}
             onViewChange={onViewChange}
@@ -96,7 +97,6 @@ export function ProgressTabContent({
                 },
             }}
             timelineProps={{
-                className: block('timeline'),
                 items,
                 formatDuration: (milliseconds) => {
                     if (milliseconds === 0) {

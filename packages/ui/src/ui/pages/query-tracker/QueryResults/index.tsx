@@ -2,6 +2,7 @@ import React, {type ReactNode, memo, useCallback, useState} from 'react';
 import block from 'bem-cn-lite';
 import {type QueryItem, isSingleProgress} from '../../../types/query-tracker/api';
 import {Tab, TabList, TabPanel, TabProvider} from '@gravity-ui/uikit';
+import type {ResultMode} from '../QueryEditor/QueryEditor';
 import {QueryMetaInfo} from './QueryMetaRow';
 import QueryMetaTable from '../QueryMetaTable';
 import {QueryResultActions} from './QueryResultActions';
@@ -11,6 +12,7 @@ import NotRenderUntilFirstVisible from '../NotRenderUntilFirstVisible/NotRenderU
 import {PlanActions, type PlanView} from '../Plan/PlanActions';
 import {QueryResultContainer} from './QueryResultContainer';
 import {QueryChartTab} from './QueryChartTab';
+import {QueryResultsPanel} from '../querieskit/QueryResults/QueryResultsPanel';
 import {ChartsTabLazy} from '../querieskit/QueryResults/ChartsTab/lazy';
 import {extractOperationIdToCluster} from './helpers/extractOperationIdToCluster';
 import {
@@ -31,7 +33,6 @@ import {QueryProgress} from './QueryResultActions/QueryProgress';
 import {useDispatch, useSelector} from '../../../store/redux-hooks';
 import {
     selectActiveQueryResultTab,
-    selectActiveResultParams,
     selectQueryResultTabs,
 } from '../../../store/selectors/query-tracker/queryTabs';
 import Plan from '../Plan/Plan';
@@ -39,36 +40,28 @@ import {preparePlanNode} from '../Plan/services/preparePlanNode';
 import {type ProcessedNode} from '../Plan/utils';
 const b = block('query-results');
 
-const QueriesKitTabContent = {
-    error: ErrorTab,
-    statistic: StatisticsTab,
-    meta: MetaTab,
-    progress: ProgressTab,
-} satisfies Partial<
-    Record<
-        QueryResultTab,
-        typeof QueryMetaTable | typeof YQLStatisticsTable | typeof ProgressTab | typeof ErrorTab
-    >
->;
-
 type Props = {
     query: QueryItem;
     className: string;
     toolbar: ReactNode;
-    minimized: boolean;
+    layoutControls: ReactNode;
+    resultViewMode: ResultMode;
+    setResultViewMode: React.Dispatch<React.SetStateAction<ResultMode>>;
 };
 
 export const QueryResults = memo<Props>(function QueryResults({
     query,
     className,
     toolbar,
-    minimized = false,
+    layoutControls,
+    resultViewMode,
+    setResultViewMode,
 }) {
     const dispatch = useDispatch();
     const useNewView = useSelector(selectSettingsQueryTrackerNewQueriesView);
     const tabs = useSelector(selectQueryResultTabs);
     const activeTabId = useSelector(selectActiveQueryResultTab);
-    const activeResultParams = useSelector(selectActiveResultParams);
+    const minimized = resultViewMode === 'minimized';
 
     const [planView, setPlanView] = useState<PlanView>('graph');
 
@@ -85,18 +78,27 @@ export const QueryResults = memo<Props>(function QueryResults({
 
     if (!query) return null;
 
-    const resultIndex = activeResultParams?.resultIndex;
+    const resultIndex = activeTabId?.startsWith('result/')
+        ? parseResultTabIndex(activeTabId)
+        : undefined;
 
-    const onTabChange = (id: string) => {
-        dispatch(setUserChangeTab(true));
-        dispatch(setActiveTab(id as QueryResultTab));
+    const onTabChange = (tabId: string) => {
+        const tab = tabs.find(({id}) => id === tabId);
+        if (tab) {
+            dispatch(setUserChangeTab(true));
+            dispatch(setActiveTab(tab.id));
+        }
     };
 
-    const getTabContent = (tabId: QueryResultTab) => {
+    const getTabContent = (tabId: QueryResultTab, active: boolean) => {
         if (tabId?.includes('result')) {
             return (
                 <NotRenderUntilFirstVisible className={b('result-wrap')}>
-                    <QueryResultContainer query={query} activeResultParams={activeResultParams} />
+                    <QueryResultContainer
+                        query={query}
+                        resultIndex={parseResultTabIndex(tabId) ?? 0}
+                        active={active}
+                    />
                 </NotRenderUntilFirstVisible>
             );
         }
@@ -108,7 +110,7 @@ export const QueryResults = memo<Props>(function QueryResults({
                             key={`${query.id}/${tabId}`}
                             query={query}
                             resultIndex={parseResultTabIndex(tabId) || 0}
-                            active={!minimized && activeTabId === tabId}
+                            active={active}
                         />
                     ) : (
                         <QueryChartTab
@@ -124,20 +126,16 @@ export const QueryResults = memo<Props>(function QueryResults({
                 <ErrorTree
                     key={useNewView ? query.id : undefined}
                     rootError={query.error}
-                    TreeContent={useNewView ? QueriesKitTabContent[tabId] : undefined}
+                    TreeContent={useNewView ? ErrorTab : undefined}
                 />
             );
         }
         if (tabId === 'meta') {
-            const MetaContent = useNewView
-                ? (QueriesKitTabContent[tabId] ?? QueryMetaTable)
-                : QueryMetaTable;
+            const MetaContent = useNewView ? MetaTab : QueryMetaTable;
             return <MetaContent query={query} />;
         }
         if (tabId === 'statistic') {
-            const StatisticsContent = useNewView
-                ? (QueriesKitTabContent[tabId] ?? YQLStatisticsTable)
-                : YQLStatisticsTable;
+            const StatisticsContent = useNewView ? StatisticsTab : YQLStatisticsTable;
             return (
                 <NotRenderUntilFirstVisible>
                     <StatisticsContent />
@@ -145,12 +143,12 @@ export const QueryResults = memo<Props>(function QueryResults({
             );
         }
         if (tabId === 'progress') {
-            const ProgressContent = useNewView ? (QueriesKitTabContent[tabId] ?? Plan) : Plan;
+            const ProgressContent = useNewView ? ProgressTab : Plan;
             return (
                 <ProgressContent
                     onViewChange={setPlanView}
                     planView={planView}
-                    isActive={!useNewView || (activeTabId === 'progress' && !minimized)}
+                    isActive={active}
                     prepareNode={handlePrepareNode}
                     operationIdToCluster={operationIdToCluster}
                 />
@@ -159,11 +157,43 @@ export const QueryResults = memo<Props>(function QueryResults({
         return null;
     };
 
+    let tabActions: ReactNode;
+    if (resultIndex !== undefined) {
+        tabActions = <QueryResultActions query={query} resultIndex={resultIndex} />;
+    } else if (!useNewView && activeTabId === 'progress') {
+        tabActions = <PlanActions value={planView} onUpdate={setPlanView} />;
+    }
+
+    if (useNewView) {
+        return (
+            <QueryResultsPanel
+                key={query.id}
+                query={query}
+                className={className}
+                tabs={tabs}
+                activeTabId={activeTabId}
+                onTabChange={onTabChange}
+                renderTabContent={getTabContent}
+                headerActions={
+                    <>
+                        {!minimized && tabActions}
+                        {toolbar}
+                    </>
+                }
+                resultViewMode={resultViewMode}
+                setResultViewMode={setResultViewMode}
+            />
+        );
+    }
+
     return (
         <div className={b(null, className)}>
             <div className={b('meta')}>
                 <QueryMetaInfo className={b('meta-info')} query={query} />
-                <div className={b('toolbar')}>{toolbar}</div>
+                <div className={b('toolbar')}>
+                    {toolbar}
+                    {layoutControls}
+                </div>
             </div>
             <QueryProgress query={query} />
             <NotRenderUntilFirstVisible className={b('result', {minimized})} hide={minimized}>
@@ -176,19 +206,12 @@ export const QueryResults = memo<Props>(function QueryResults({
                                 </Tab>
                             ))}
                         </TabList>
-                        {activeTabId?.includes('result') && Number.isInteger(resultIndex) && (
-                            <div className={b('tab_actions')}>
-                                <QueryResultActions query={query} resultIndex={resultIndex ?? 0} />
-                            </div>
-                        )}
-                        {activeTabId === 'progress' && !useNewView && (
-                            <PlanActions value={planView} onUpdate={setPlanView} />
-                        )}
+                        {tabActions}
                     </div>
                     <div className={b('content')}>
                         {tabs.map((tab) => (
                             <TabPanel key={tab.id} value={tab.id} className={b('tab-panel')}>
-                                {getTabContent(tab.id)}
+                                {getTabContent(tab.id, tab.id === activeTabId)}
                             </TabPanel>
                         ))}
                     </div>
