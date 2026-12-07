@@ -16,7 +16,6 @@ type Props = {
     activeTabId: QueryResultTab | undefined;
     onTabChange: (tabId: string) => void;
     renderTabContent: (tabId: QueryResultTab, active: boolean) => ReactNode;
-    headerActions: ReactNode;
     statusContent: ReactNode;
     resultViewMode: ResultMode;
     setResultViewMode: React.Dispatch<React.SetStateAction<ResultMode>>;
@@ -29,7 +28,6 @@ export const QueryResultsPanel = ({
     activeTabId,
     onTabChange,
     renderTabContent,
-    headerActions,
     statusContent,
     resultViewMode,
     setResultViewMode,
@@ -49,7 +47,6 @@ export const QueryResultsPanel = ({
                 startedAt: format['DateTime'](query.start_time, {format: 'short'}),
                 author: query.user,
             }}
-            headerActions={headerActions}
             statusContent={statusContent}
             expanded={resultViewMode === 'full'}
             collapsed={resultViewMode === 'minimized'}

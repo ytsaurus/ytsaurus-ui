@@ -157,13 +157,6 @@ export const QueryResults = memo<Props>(function QueryResults({
         return null;
     };
 
-    let tabActions: ReactNode;
-    if (resultIndex !== undefined) {
-        tabActions = <QueryResultActions query={query} resultIndex={resultIndex} />;
-    } else if (!useNewView && activeTabId === 'progress') {
-        tabActions = <PlanActions value={planView} onUpdate={setPlanView} />;
-    }
-
     const progressItems = getQueryProgressItems(query);
     const progress = progressItems.length ? <QueryProgress items={progressItems} /> : null;
 
@@ -178,16 +171,17 @@ export const QueryResults = memo<Props>(function QueryResults({
                 onTabChange={onTabChange}
                 renderTabContent={getTabContent}
                 statusContent={progress}
-                headerActions={
-                    <>
-                        {!minimized && tabActions}
-                        {toolbar}
-                    </>
-                }
                 resultViewMode={resultViewMode}
                 setResultViewMode={setResultViewMode}
             />
         );
+    }
+
+    let tabActions: ReactNode;
+    if (resultIndex !== undefined) {
+        tabActions = <QueryResultActions query={query} resultIndex={resultIndex} />;
+    } else if (activeTabId === 'progress') {
+        tabActions = <PlanActions value={planView} onUpdate={setPlanView} />;
     }
 
     return (

@@ -6,7 +6,8 @@ import block from 'bem-cn-lite';
 import {type RootState} from '../../../store/reducers';
 import {selectQueryResult} from '../../../store/selectors/query-tracker/queryResult';
 import {YTErrorBlock} from '../../../containers/Block/Block';
-import {ResultsTable} from './ResultsTable';
+import {ResultsTable} from './ResultsTable/ResultsTable';
+
 import {type QueryItem} from '../../../types/query-tracker/api';
 import {
     type QueryResultReadyState,
@@ -23,6 +24,9 @@ import {selectQueryEngine} from '../../../store/selectors/query-tracker/query';
 import {type QueryEngine} from '../../../../shared/constants/engines';
 import {useShowPreviewHandler} from './hooks/useShowPreviewHandler';
 
+import {ResultTab} from '../querieskit/QueryResults/ResultTab/ResultTab';
+import {selectSettingsQueryTrackerNewQueriesView} from '../../../store/selectors/settings/settings-queries';
+
 const b = block('query-result-table');
 
 function QueryReadyResultView({
@@ -38,6 +42,19 @@ function QueryReadyResultView({
     engine: QueryEngine;
     onShowPreview: ShowPreviewCallback;
 }) {
+    const useNewView = useSelector(selectSettingsQueryTrackerNewQueriesView);
+    if (useNewView) {
+        return (
+            <ResultTab
+                queryId={queryId}
+                resultIndex={resultIndex}
+                result={result}
+                engine={engine}
+                onShowPreview={onShowPreview}
+            />
+        );
+    }
+
     const mode = result?.settings?.viewMode;
     const total = result.meta.data_statistics.row_count;
     const truncated = result.meta.is_truncated;

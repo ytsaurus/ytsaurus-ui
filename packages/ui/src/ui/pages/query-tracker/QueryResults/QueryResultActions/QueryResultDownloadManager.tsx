@@ -1,3 +1,4 @@
+import type {ButtonView} from '@gravity-ui/uikit';
 import {type QueryResultColumn} from '../../../../types/query-tracker/queryResult';
 import qs from 'qs';
 import React, {useMemo, useState} from 'react';
@@ -85,6 +86,8 @@ type Props = {
     allColumns: QueryResultColumn[];
     visibleColumns?: string[];
     className?: string;
+    buttonView?: ButtonView;
+    buttonIcon?: React.ReactNode;
 };
 
 export const QueryResultDownloadManager = React.memo(function QueryResultDownloadManager({
@@ -93,6 +96,8 @@ export const QueryResultDownloadManager = React.memo(function QueryResultDownloa
     allColumns,
     visibleColumns,
     className,
+    buttonView,
+    buttonIcon,
 }: Props) {
     const cluster = useSelector(selectCluster);
     const result = useSelector((state: RootState) =>
@@ -126,6 +131,8 @@ export const QueryResultDownloadManager = React.memo(function QueryResultDownloa
             queryId={queryId}
             resultIndex={resultIndex}
             className={className}
+            buttonView={buttonView}
+            buttonIcon={buttonIcon}
             cluster={cluster}
             rowCount={result?.resultReady ? result?.meta.data_statistics.row_count : 0}
             allColumns={allItems}
