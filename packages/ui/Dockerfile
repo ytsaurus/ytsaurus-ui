@@ -93,6 +93,8 @@ COPY --from=production /opt/app ./
 COPY --from=production /etc/nginx /etc/nginx
 COPY --from=production /etc/supervisor /etc/supervisor
 
+RUN rm -rf /usr/lib/node_modules/npm && rm -f /usr/bin/npm /usr/bin/npx
+
 EXPOSE 80
 
 ENTRYPOINT ["/usr/bin/supervisord", "-c", "/etc/supervisor/supervisord.conf"]
