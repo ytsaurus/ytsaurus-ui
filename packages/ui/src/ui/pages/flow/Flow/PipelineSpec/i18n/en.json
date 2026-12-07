@@ -8,6 +8,7 @@
   "value_base": "Base",
   "value_effective": "Effective",
   "field_diff": "Diff",
+  "field_patch": "Patch",
   "field_patch-id": "Patch ID",
   "field_time": "Time",
   "field_version": "Version",
