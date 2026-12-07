@@ -6,17 +6,18 @@ import {QueryResultsView} from '../QueryResultsView';
 
 type Props = {
     query: QueryItem;
-    activeResultParams?: {queryId: string; resultIndex: number};
+    resultIndex: number;
+    active: boolean;
 };
 
-export const QueryResultContainer: FC<Props> = ({query, activeResultParams}) => {
+export const QueryResultContainer: FC<Props> = ({query, resultIndex, active}) => {
     const dispatch = useDispatch();
 
     useEffect(() => {
-        if (activeResultParams) {
-            dispatch(loadQueryResult(activeResultParams.queryId, activeResultParams.resultIndex));
+        if (active) {
+            dispatch(loadQueryResult(query.id, resultIndex));
         }
-    }, [activeResultParams, dispatch]);
+    }, [active, dispatch, query.id, resultIndex]);
 
-    return <QueryResultsView query={query} index={activeResultParams?.resultIndex || 0} />;
+    return <QueryResultsView query={query} index={resultIndex} />;
 };
