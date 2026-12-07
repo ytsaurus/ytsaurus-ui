@@ -20,6 +20,7 @@ import {
 } from '../../../store/reducers/query-tracker/queryTabsSlice';
 
 import {selectSettingsQueryTrackerNewQueriesView} from '../../../store/selectors/settings/settings-queries';
+import {ErrorTab} from '../querieskit/QueryResults/ErrorTab/ErrorTab';
 import {StatisticsTab} from '../querieskit/QueryResults/StatisticsTab/StatisticsTab';
 import {MetaTab} from '../querieskit/QueryResults/MetaTab/MetaTab';
 import {ProgressTab} from '../querieskit/QueryResults/ProgressTab/ProgressTab';
@@ -39,11 +40,15 @@ import {type ProcessedNode} from '../Plan/utils';
 const b = block('query-results');
 
 const QueriesKitTabContent = {
+    error: ErrorTab,
     statistic: StatisticsTab,
     meta: MetaTab,
     progress: ProgressTab,
 } satisfies Partial<
-    Record<QueryResultTab, typeof QueryMetaTable | typeof YQLStatisticsTable | typeof ProgressTab>
+    Record<
+        QueryResultTab,
+        typeof QueryMetaTable | typeof YQLStatisticsTable | typeof ProgressTab | typeof ErrorTab
+    >
 >;
 
 type Props = {
@@ -115,7 +120,13 @@ export const QueryResults = memo<Props>(function QueryResults({
             );
         }
         if (tabId === 'error') {
-            return <ErrorTree rootError={query.error} />;
+            return (
+                <ErrorTree
+                    key={useNewView ? query.id : undefined}
+                    rootError={query.error}
+                    TreeContent={useNewView ? QueriesKitTabContent[tabId] : undefined}
+                />
+            );
         }
         if (tabId === 'meta') {
             const MetaContent = useNewView

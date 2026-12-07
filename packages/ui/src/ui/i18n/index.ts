@@ -15,6 +15,7 @@ configure({lang: 'en'});
 ytSetLang('en');
 
 export function ytSetLang(lang: AppLang) {
+    queriesKitSetLang(lang);
     interfaceHelpersSetLang(lang);
     queriesKitSetLang(lang);
     i18n.setLang(lang);
