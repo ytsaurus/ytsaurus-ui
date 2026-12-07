@@ -85,7 +85,7 @@
     "@gravity-ui/app-layout": "^1.8.0",
     "@gravity-ui/expresskit": "^2.11.1",
     "@gravity-ui/i18n": "^1.8.0",
-    "@gravity-ui/nodekit": "^2.10.0",
+    "@gravity-ui/nodekit": "^2.18.0",
     "@ytsaurus/interface-helpers": "^1.4.0",
     "@ytsaurus/javascript-wrapper": "^0.18.0",
     "axios": "^1.8.4",
@@ -106,6 +106,8 @@
     "zod": "^4.4.3"
   },
   "devDependencies": {
+    "@babel/preset-react": "^7.27.1",
+    "@babel/preset-typescript": "^7.27.1",
     "@dnd-kit/core": "^6.3.1",
     "@dnd-kit/sortable": "^10.0.0",
     "@gravity-ui/app-builder": "^0.56.1",
@@ -191,7 +193,7 @@
     "monaco-vim": "^0.4.2",
     "msw": "^2.10.3",
     "msw-storybook-addon": "^2.0.5",
-    "postcss": "^8.4.29",
+    "postcss": "^8.5.18",
     "postcss-scss": "^4.0.7",
     "prettier": "^3.9.6",
     "prop-types": "^15.6.0",
