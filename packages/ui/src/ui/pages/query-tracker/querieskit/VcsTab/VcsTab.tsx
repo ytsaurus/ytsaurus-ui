@@ -1,8 +1,6 @@
 import React, {useEffect} from 'react';
 import {QueriesVcs} from '@gravity-ui/querieskit/modules/QueriesVcs';
 import type {VcsLocation} from '@gravity-ui/querieskit';
-import {Flex, Icon, Tooltip} from '@gravity-ui/uikit';
-import CircleQuestionIcon from '@gravity-ui/icons/svgs/circle-question.svg';
 
 import {useDispatch, useSelector} from '../../../../store/redux-hooks';
 import {
@@ -84,56 +82,50 @@ export function VcsTab() {
     }));
 
     return (
-        <Flex direction="column" height="100%" gap={2}>
-            <Flex justifyContent="flex-end">
-                <Tooltip content={headerI18n('context_vcs-token-hint')}>
-                    <Icon data={CircleQuestionIcon} size={16} />
-                </Tooltip>
-            </Flex>
-            <QueriesVcs
-                location={location}
-                onUpdate={handleUpdate}
-                providers={{items: providerItems}}
-                repositories={{
-                    items: Object.entries(repositories).map(([id, value]) => ({
-                        id,
-                        title: value.name,
-                    })),
-                }}
-                branches={{
-                    items: branches.map((value) =>
-                        typeof value === 'string'
-                            ? {id: value, title: value}
-                            : {id: value.value, title: value.text},
-                    ),
-                }}
-                items={list.map((item) => toVcsItem(item, path, currentRepository))}
-                search={{
-                    value: listFilter,
-                    onUpdate: (value) => dispatch(setListFilter(value)),
-                }}
-                listState={{
-                    loading: listLoading,
-                    loaded: listLoaded,
-                    error:
-                        listError && !listLoading
-                            ? listI18n('alert_repository-content-error')
-                            : undefined,
-                }}
-                detail={{
-                    openedFile: preview.name ? {item: previewItem, location} : undefined,
-                    content: preview.content,
-                    language: 'plaintext',
-                    onOpen: ({item}) => dispatch(openFilePreview(item.title)),
-                    onClose: closePreview,
-                }}
-                onPathSubmit={(next) => dispatch(getContentByPath(toRepositoryPath(next.path)))}
-                onInsertFile={({item}) => dispatch(insertFileToQuery(item.title))}
-                onAttachFile={({item}) => {
-                    closePreview();
-                    dispatch(addFileToQuery(item.title));
-                }}
-            />
-        </Flex>
+        <QueriesVcs
+            location={location}
+            onUpdate={handleUpdate}
+            providers={{items: providerItems}}
+            header={{providerHint: headerI18n('context_vcs-token-hint')}}
+            repositories={{
+                items: Object.entries(repositories).map(([id, value]) => ({
+                    id,
+                    title: value.name,
+                })),
+            }}
+            branches={{
+                items: branches.map((value) =>
+                    typeof value === 'string'
+                        ? {id: value, title: value}
+                        : {id: value.value, title: value.text},
+                ),
+            }}
+            items={list.map((item) => toVcsItem(item, path, currentRepository))}
+            search={{
+                value: listFilter,
+                onUpdate: (value) => dispatch(setListFilter(value)),
+            }}
+            listState={{
+                loading: listLoading,
+                loaded: listLoaded,
+                error:
+                    listError && !listLoading
+                        ? listI18n('alert_repository-content-error')
+                        : undefined,
+            }}
+            detail={{
+                openedFile: preview.name ? {item: previewItem, location} : undefined,
+                content: preview.content,
+                language: 'plaintext',
+                onOpen: ({item}) => dispatch(openFilePreview(item.title)),
+                onClose: closePreview,
+            }}
+            onPathSubmit={(next) => dispatch(getContentByPath(toRepositoryPath(next.path)))}
+            onInsertFile={({item}) => dispatch(insertFileToQuery(item.title))}
+            onAttachFile={({item}) => {
+                closePreview();
+                dispatch(addFileToQuery(item.title));
+            }}
+        />
     );
 }
