@@ -9,9 +9,14 @@ import uiFactory from '../../../../UIFactory';
 
 type Props = {
     rootError?: QueryError;
+    TreeContent?: React.ComponentType<{
+        error: QueryError;
+        onErrorClick: (position: ErrorPosition) => void;
+        expanded?: boolean;
+    }>;
 };
 
-export const ErrorTree: FC<Props> = ({rootError}) => {
+export const ErrorTree: FC<Props> = ({rootError, TreeContent = ErrorTreeNode}) => {
     const {getEditor} = useMonaco();
 
     const handleErrorClick = useCallback(
@@ -46,7 +51,7 @@ export const ErrorTree: FC<Props> = ({rootError}) => {
                 </div>
                 {AskAiButton ? <AskAiButton type="query-error-tree" /> : null}
             </Flex>
-            <ErrorTreeNode error={rootError} onErrorClick={handleErrorClick} expanded />
+            <TreeContent error={rootError} onErrorClick={handleErrorClick} expanded />
         </div>
     );
 };
