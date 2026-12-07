@@ -6,7 +6,7 @@ import map_ from 'lodash/map';
 import reduce_ from 'lodash/reduce';
 import values_ from 'lodash/values';
 
-import {Checkbox, SegmentedRadioGroup, TextInput} from '@gravity-ui/uikit';
+import {type ButtonView, Checkbox, SegmentedRadioGroup, TextInput} from '@gravity-ui/uikit';
 
 import ColumnSelector from '../ColumnSelector/ColumnSelector';
 import Pagination from '../Pagination/Pagination';
@@ -35,6 +35,8 @@ const messageBlock = cn('elements-message');
 
 type Props = WithVisibleProps & {
     className?: string;
+    buttonView?: ButtonView;
+    buttonIcon?: React.ReactNode;
     loading: boolean;
     cluster: string;
     pageSize: number;
@@ -140,13 +142,15 @@ export abstract class DownloadManager<ExtraProps extends object = object> extend
             <div className={block(null, className)}>
                 <Button
                     size="m"
+                    view={this.props.buttonView}
                     title={i18n('action_download')}
                     disabled={loading}
                     onClick={this.showDialog}
                     qa={'show-download-static-table'}
                 >
-                    <Icon awesome="download" size={13} />
-                    &nbsp; {i18n('action_download')}
+                    {this.props.buttonIcon || <Icon awesome="download" size={13} />}
+                    {!this.props.buttonIcon && '\u00a0 '}
+                    {i18n('action_download')}
                 </Button>
 
                 {visible && (
