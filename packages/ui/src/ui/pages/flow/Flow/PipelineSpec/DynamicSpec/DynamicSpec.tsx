@@ -2,6 +2,7 @@ import React from 'react';
 import cn from 'bem-cn-lite';
 import moment from 'moment';
 import {
+    ArrowToggle,
     Button,
     Disclosure,
     Flex,
@@ -85,12 +86,42 @@ const PatchDiffContext = React.createContext<{base: unknown; settings: UnipikaSe
     settings: {},
 });
 
+function PatchSection({
+    showLabel,
+    hideLabel,
+    defaultExpanded = false,
+    children,
+}: React.PropsWithChildren<{showLabel: string; hideLabel: string; defaultExpanded?: boolean}>) {
+    return (
+        <Disclosure defaultExpanded={defaultExpanded} keepMounted={false}>
+            <Disclosure.Summary>
+                {({expanded, onClick, id, ariaControls}) => (
+                    <Button
+                        id={id}
+                        aria-controls={ariaControls}
+                        aria-expanded={expanded}
+                        onClick={onClick}
+                        size="s"
+                        view="outlined"
+                    >
+                        <Button.Icon>
+                            <ArrowToggle size={12} direction={expanded ? 'top' : 'bottom'} />
+                        </Button.Icon>
+                        {expanded ? hideLabel : showLabel}
+                    </Button>
+                )}
+            </Disclosure.Summary>
+            <div className={block('section-content')}>{children}</div>
+        </Disclosure>
+    );
+}
+
 function PatchDiffCell({
     row: {original: patch},
 }: tanstack.CellContext<FlowDynamicSpecPatch, unknown>) {
     const {base, settings} = React.useContext(PatchDiffContext);
     return (
-        <div className={block('diff')}>
+        <Flex direction="column" gap={2} className={block('diff')}>
             {patch.zero_diff === true && (
                 <YTText as="div" className={block('zero-diff-warning')} color="warning">
                     <Icon
@@ -103,18 +134,27 @@ function PatchDiffCell({
                     </span>
                 </YTText>
             )}
-            <Yson
-                value={patch.changes}
-                settings={{...settings, format: 'json', compact: false, break: true}}
-            />
+            <PatchSection
+                showLabel={i18n('action_show-preview')}
+                hideLabel={i18n('action_hide-preview')}
+                defaultExpanded
+            >
+                <Yson
+                    value={patch.changes}
+                    settings={{...settings, format: 'json', compact: false, break: true}}
+                />
+            </PatchSection>
             {patch.zero_diff !== true && (
-                <Disclosure summary={i18n('field_diff')} keepMounted={false}>
+                <PatchSection
+                    showLabel={i18n('action_show-diff')}
+                    hideLabel={i18n('action_hide-diff')}
+                >
                     <React.Suspense fallback={<Loader />}>
                         <DynamicSpecPatchDiff base={base} patch={patch} settings={settings} />
                     </React.Suspense>
-                </Disclosure>
+                </PatchSection>
             )}
-        </div>
+        </Flex>
     );
 }
 

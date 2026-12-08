@@ -71,6 +71,10 @@
         overflow-wrap: anywhere;
     }
 
+    &__section-content {
+        padding-top: 8px;
+    }
+
     &__diff-editor {
         height: 72px;
 
@@ -89,7 +93,6 @@
         display: flex;
         align-items: flex-start;
         gap: 8px;
-        margin-bottom: 12px;
     }
 
     &__zero-diff-icon {
