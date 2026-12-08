@@ -338,9 +338,12 @@ for (const theme of ['light', 'dark'] as const) {
             const second = page.getByRole('row').filter({hasText: VERSION});
             const toggle = second.getByRole('button', {name: /^(Show|Hide) diff$/});
             await expect(page.getByTestId('dynamic-spec-patch-diff')).toHaveCount(0);
-            await expect(second).toContainText('/lost_job_timeout');
-            await expect(second).toContainText('45s');
-            await expect(second).not.toContainText('30s');
+            const previewContent = second.getByRole('region', {name: 'Hide preview'});
+            await expect(previewContent).toContainText(/"lost_job_timeout"\s*:\s*"45s"/);
+            await expect(previewContent).toContainText(
+                /"computations"\s*:\s*\{\s*"enrich"\s*:\s*\{\s*"partitioning"/,
+            );
+            await expect(previewContent).not.toContainText('30s');
             await expect(first).toContainText('1001');
             await expect(first).not.toContainText('max_rows_per_batch');
             await toggle.click();
@@ -366,12 +369,12 @@ for (const theme of ['light', 'dark'] as const) {
             const preview = second.getByRole('button', {name: /^(Show|Hide) preview$/});
             await expect(preview).toHaveAttribute('aria-expanded', 'true');
             await preview.press('Enter');
-            await expect(second).not.toContainText('/lost_job_timeout');
+            await expect(previewContent).toBeHidden();
             await expect(diff.locator('.line-delete').filter({hasText: '30s'})).toBeVisible();
-            await expect(first).toContainText('/computations/noop/batch_duration');
+            await expect(first).toContainText('batch_duration');
             await expectScreenshot({themes: [theme]});
             await second.getByRole('button', {name: 'Show preview', exact: true}).click();
-            await expect(second).toContainText('/lost_job_timeout');
+            await expect(previewContent).toContainText('lost_job_timeout');
             await expect(toggle).toHaveAccessibleName('Hide diff');
             await toggle.press('Enter');
             await expect(diff).toHaveCount(0);
@@ -1170,12 +1173,12 @@ for (const theme of ['light', 'dark'] as const) {
         );
         const patch = page.getByRole('row').filter({has: warning});
         await expect(patch).toContainText(PATCH_ID);
-        await expect(patch).toContainText('/computations/noop/batch_duration');
+        await expect(patch).toContainText('batch_duration');
         await patch.getByRole('button', {name: 'Hide preview'}).click();
-        await expect(patch).not.toContainText('/computations/noop/batch_duration');
+        await expect(patch).not.toContainText('batch_duration');
         await expect(warning).toBeVisible();
         await patch.getByRole('button', {name: 'Show preview'}).click();
-        await expect(patch).toContainText('/computations/noop/batch_duration');
+        await expect(patch).toContainText('batch_duration');
         const diffToggle = page.getByRole('button', {name: /^(Show|Hide) diff$/});
         await expect(patch.locator(diffToggle)).toHaveCount(0);
         await expect(diffToggle).toHaveCount(3);
@@ -1184,7 +1187,7 @@ for (const theme of ['light', 'dark'] as const) {
         });
         await expect(patchRows).toHaveCount(4);
         const regularRow = page.getByRole('row').filter({hasText: VERSION});
-        await expect(regularRow).toContainText('/computations/noop/max_rows_per_batch');
+        await expect(regularRow).toContainText('max_rows_per_batch');
         await expect(page.getByTestId('dynamic-spec-patch-diff')).toHaveCount(0);
         const rowBackground = await regularRow
             .getByRole('cell')
