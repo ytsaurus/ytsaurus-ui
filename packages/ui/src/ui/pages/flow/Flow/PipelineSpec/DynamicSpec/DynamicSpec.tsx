@@ -107,11 +107,13 @@ function PatchDiffCell({
                 value={patch.changes}
                 settings={{...settings, format: 'json', compact: false, break: true}}
             />
-            <Disclosure summary={i18n('field_diff')} keepMounted={false}>
-                <React.Suspense fallback={<Loader />}>
-                    <DynamicSpecPatchDiff base={base} patch={patch} settings={settings} />
-                </React.Suspense>
-            </Disclosure>
+            {patch.zero_diff !== true && (
+                <Disclosure summary={i18n('field_diff')} keepMounted={false}>
+                    <React.Suspense fallback={<Loader />}>
+                        <DynamicSpecPatchDiff base={base} patch={patch} settings={settings} />
+                    </React.Suspense>
+                </Disclosure>
+            )}
         </div>
     );
 }
