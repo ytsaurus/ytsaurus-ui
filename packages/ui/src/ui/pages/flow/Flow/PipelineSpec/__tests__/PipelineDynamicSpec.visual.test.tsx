@@ -210,7 +210,7 @@ test('PipelineDynamicSpec: Monaco hover still works after patch editors are disp
     );
     await page.getByRole('radio', {name: 'Patches', exact: true}).click();
     const editors = page.getByTestId('dynamic-spec-patch-diff').locator('.monaco-diff-editor');
-    const toggles = page.getByRole('button', {name: 'Diff', exact: true});
+    const toggles = page.getByRole('button', {name: /^(Show|Hide) diff$/});
     await toggles.first().click();
     await toggles.last().click();
     await expect(editors).toHaveCount(2);
@@ -230,7 +230,10 @@ test('PipelineDynamicSpec: a refresh keeps an unchanged diff editor mounted', as
     await router.use(dynamicSpecHandler(snapshot));
     await mount(<PipelineDynamicSpecStories.Patches />);
     await page.getByRole('radio', {name: 'Patches', exact: true}).click();
-    await page.getByRole('button', {name: 'Diff', exact: true}).first().click();
+    await page
+        .getByRole('button', {name: /^(Show|Hide) diff$/})
+        .first()
+        .click();
     const diff = page.getByTestId('dynamic-spec-patch-diff').first();
     await expect(diff.locator('.line-insert').first()).toBeVisible();
     const editor = await diff.locator('.monaco-diff-editor').elementHandle();
@@ -263,7 +266,7 @@ test('PipelineDynamicSpec: mounts patch editors near the viewport and keeps row 
     await router.use(dynamicSpecHandler({...snapshot, patches}));
     await mount(<PipelineDynamicSpecStories.Patches />);
     await page.getByRole('radio', {name: 'Patches', exact: true}).click();
-    const toggles = page.getByRole('button', {name: 'Diff', exact: true});
+    const toggles = page.getByRole('button', {name: /^(Show|Hide) diff$/});
     await expect(toggles).toHaveCount(patches.length);
     const editors = page.getByTestId('dynamic-spec-patch-diff');
     await expect(editors).toHaveCount(0);
@@ -333,7 +336,7 @@ for (const theme of ['light', 'dark'] as const) {
             expect(reads).toEqual(['effective', 'base', 'patches', 'base']);
             const first = page.getByRole('row').filter({hasText: PATCH_ID});
             const second = page.getByRole('row').filter({hasText: VERSION});
-            const toggle = second.getByRole('button', {name: 'Diff', exact: true});
+            const toggle = second.getByRole('button', {name: /^(Show|Hide) diff$/});
             await expect(page.getByTestId('dynamic-spec-patch-diff')).toHaveCount(0);
             await expect(second).toContainText('/lost_job_timeout');
             await expect(second).toContainText('45s');
@@ -360,7 +363,16 @@ for (const theme of ['light', 'dark'] as const) {
             await expect(diff).toContainText('max_partition_count');
             await expect(diff).not.toContainText('batch_duration');
             await expect(second.getByRole('link', {name: 'YTFRONT-6091'})).toBeVisible();
+            const preview = second.getByRole('button', {name: /^(Show|Hide) preview$/});
+            await expect(preview).toHaveAttribute('aria-expanded', 'true');
+            await preview.press('Enter');
+            await expect(second).not.toContainText('/lost_job_timeout');
+            await expect(diff.locator('.line-delete').filter({hasText: '30s'})).toBeVisible();
+            await expect(first).toContainText('/computations/noop/batch_duration');
             await expectScreenshot({themes: [theme]});
+            await second.getByRole('button', {name: 'Show preview', exact: true}).click();
+            await expect(second).toContainText('/lost_job_timeout');
+            await expect(toggle).toHaveAccessibleName('Hide diff');
             await toggle.press('Enter');
             await expect(diff).toHaveCount(0);
             await expect(second).toContainText('45s');
@@ -419,7 +431,10 @@ for (const theme of ['light', 'dark'] as const) {
         );
         await page.getByRole('radio', {name: 'Patches', exact: true}).click();
         const table = page.getByRole('table');
-        await page.getByRole('button', {name: 'Diff', exact: true}).first().click();
+        await page
+            .getByRole('button', {name: /^(Show|Hide) diff$/})
+            .first()
+            .click();
         const diff = page.getByTestId('dynamic-spec-patch-diff');
         await expect(diff.locator('.line-insert').first()).toBeVisible();
         await expect(diff).toContainText('option_23');
@@ -1156,7 +1171,12 @@ for (const theme of ['light', 'dark'] as const) {
         const patch = page.getByRole('row').filter({has: warning});
         await expect(patch).toContainText(PATCH_ID);
         await expect(patch).toContainText('/computations/noop/batch_duration');
-        const diffToggle = page.getByRole('button', {name: 'Diff', exact: true});
+        await patch.getByRole('button', {name: 'Hide preview'}).click();
+        await expect(patch).not.toContainText('/computations/noop/batch_duration');
+        await expect(warning).toBeVisible();
+        await patch.getByRole('button', {name: 'Show preview'}).click();
+        await expect(patch).toContainText('/computations/noop/batch_duration');
+        const diffToggle = page.getByRole('button', {name: /^(Show|Hide) diff$/});
         await expect(patch.locator(diffToggle)).toHaveCount(0);
         await expect(diffToggle).toHaveCount(3);
         const patchRows = page.getByRole('row').filter({
