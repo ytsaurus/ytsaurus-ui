@@ -35,6 +35,7 @@ export const PAGES_WITH_ICONS = [
     {id: Page.VERSIONS, icon: versionsIcon},
     {id: Page.QUERIES, icon: pageQueries},
     {id: Page.CHYT, icon: pageChyt},
+    {id: Page.DQ, icon: pageChyt},
 ];
 
 export const PAGE_ICONS_BY_ID = PAGES_WITH_ICONS.reduce(

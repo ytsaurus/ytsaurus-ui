@@ -60,6 +60,9 @@ const selectRecentPagesInfoRaw = createSelector(
         const allowChyt = Boolean(uiConfig.chyt_controller_base_url);
 
         const allPages = pageInfoRaw.all.filter((page) => {
+            if (page.id === Page.DQ) {
+                return Boolean(uiConfig.dq_controller_base_url);
+            }
             if (page.id === Page.CHYT) {
                 return allowChyt;
             }

@@ -24,7 +24,7 @@ import {AppNavigationPageLayoutLazy} from '../containers/AppNavigation/AppNaviga
 import {AccountsMonitoringPrometheusLazy} from '../pages/accounts/tabs/monitor/AccountsMonitorPrometheus/lazy';
 import {QueueMetricsPrometheus} from '../pages/navigation/tabs/Queue/views/QueueMetrics/QueueMetricsPrometheus/QueueMetricsPrometheus';
 import {ConsumerMetricsPrometheus} from '../pages/navigation/tabs/Consumer/views/ConsumerMetrics/ConsumerMetricsPrometheus/ConsumerMetricsPrometheus';
-import {ChytMonitoringPrometheus} from '../pages/chyt/ChytPageClique/ChytMonitoringPrometheus';
+import {ChytMonitoringPrometheus} from '../pages/chyt/ChytMonitoringPrometheus/ChytMonitoringPrometheus';
 import {SchedulingMonitoringLazy} from '../pages/scheduling/Content/tabs/Monitoring/lazy';
 import {SystemMonitoringPrometheusLazy} from '../pages/system/SystemMonitoringPrometheus/lazy';
 import {BundleMonitoringPrometheusLazy} from '../pages/tablet_cell_bundles/bundle/BundleMonitoringPrometheus/lazy';
@@ -157,6 +157,9 @@ export const defaultUIFactory: UIFactory = {
         if (getConfigData().allowPrometheusDashboards) {
             return JobMonitoringPrometheus;
         }
+        return undefined;
+    },
+    getMonitoringComponentForDq() {
         return undefined;
     },
     getMonitoringComponentForChyt() {

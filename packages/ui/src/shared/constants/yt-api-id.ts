@@ -33,6 +33,8 @@ export const enum YTApiId {
     updateNodeAttributes = 'updateNodeAttributes',
 
     // Page-specific requests
+    dqQueryClusterName = 'dqQueryClusterName',
+
     accountsData = 'accountsData',
     accountsListData = 'accountsListData',
     accountsTotals = 'accountsTotals',

@@ -6,6 +6,8 @@ import i18n from './i18n';
 
 export type WithResult<T> = {result: T};
 
+export type CliqueFamily = 'chyt' | 'dq';
+
 export type StrawberryListAttributes = keyof Required<StrawberryListResponseItem>['$attributes'];
 
 export type StrawberryDescribeOptionsType = Array<OptionsGroup>;
@@ -28,13 +30,14 @@ export type StrawberryApi =
           action: 'create';
           params: {
               alias: string;
-              speclet_options: {
+              speclet_options: Record<string, unknown> & {
                   active: boolean;
                   pool?: string;
-                  instance_count: number;
+                  instance_count?: number;
                   instance_cpu?: number;
                   instance_total_memory?: number;
               };
+              secrets?: Record<string, string>;
           };
           response: void;
       }
@@ -42,8 +45,8 @@ export type StrawberryApi =
           action: 'edit_options';
           params: {
               alias: string;
-              options_to_set: Partial<StrawberryListResponseItem['$attributes']>;
-              options_to_remove: Array<StrawberryListAttributes>;
+              options_to_set: Record<string, unknown>;
+              options_to_remove: Array<string>;
           };
           response: void;
       }
@@ -68,6 +71,8 @@ export type StrawberryStatusResponse = {
     ctl_attributes: {
         instance_count?: number;
         total_cpu?: number;
+        cpu_limit?: number;
+        memory_limit?: number;
         total_memory?: number;
     };
     yt_operation: {
@@ -105,6 +110,8 @@ export type StrawberryListResponseItem = {
         state?: StrawberryCliqueStateType;
         strawberry_state_modification_time?: string;
         total_cpu?: number;
+        cpu_limit?: number;
+        memory_limit?: number;
         total_memory?: number;
         yt_operation_id?: string;
         yt_operation_finish_time?: string;
@@ -123,7 +130,7 @@ export type StrawberryApiType = <
     cluster: string,
     params: ApiItem['params'],
     props: {
-        type?: 'chyt' | 'spyt';
+        type?: CliqueFamily | 'spyt';
         cancelToken?: CancelToken;
         skipErrorToast?: boolean;
         successTitle?: string;
@@ -131,7 +138,7 @@ export type StrawberryApiType = <
     },
 ) => Promise<ApiItem['response']>;
 
-const strawberryApi: StrawberryApiType = (
+export const strawberryApi: StrawberryApiType = (
     action,
     cluster,
     params,
@@ -161,6 +168,10 @@ const strawberryApi: StrawberryApiType = (
 
 export const chytApiAction: StrawberryApiType = (action, cluster, params, props) => {
     return strawberryApi(action, cluster, params, {...props, type: QueryEngine.CHYT});
+};
+
+export const dqApiAction: StrawberryApiType = (action, cluster, params, props) => {
+    return strawberryApi(action, cluster, params, {...props, type: 'dq'});
 };
 
 export const spytApiAction: StrawberryApiType = (action, cluster, params, props) => {
