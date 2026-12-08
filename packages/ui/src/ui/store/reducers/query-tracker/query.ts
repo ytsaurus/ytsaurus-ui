@@ -24,7 +24,7 @@ import {
     UPDATE_QUERY_ITEM,
 } from './query-tracker-contants';
 import {cleanupQueryForDraft} from '../../../types/query-tracker/query';
-import {type ChytInfo} from '../chyt/list';
+import {type ChytInfo} from '../cliques/list';
 
 export interface QueryState {
     sessionRevision: number;

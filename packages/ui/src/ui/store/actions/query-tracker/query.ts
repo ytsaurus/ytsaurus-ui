@@ -70,7 +70,7 @@ import {
     UPDATE_DRAFT,
 } from '../../reducers/query-tracker/query-tracker-contants';
 import {loadVisualization} from './queryChart';
-import {type ChytInfo} from '../../reducers/chyt/list';
+import {type ChytInfo} from '../../reducers/cliques/list';
 import {
     selectLastUserChoiceQueryChytClique,
     selectLastUserChoiceQueryDiscoveryPath,

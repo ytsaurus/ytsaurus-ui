@@ -8,7 +8,7 @@ import {useChytFetchQuery} from '../../../../store/api/chyt';
 import {selectCluster} from '../../../../store/selectors/global';
 import {selectIsAdmin} from '../../../../store/selectors/global/is-developer';
 
-import {defaultColumns} from '../../../../constants/chyt';
+import {defaultColumns} from '../../../../constants/cliques';
 
 export function useCliquesList() {
     const cluster = useSelector(selectCluster);

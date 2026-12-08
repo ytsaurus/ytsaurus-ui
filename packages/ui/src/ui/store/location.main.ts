@@ -93,11 +93,11 @@ import {
 } from './reducers/chaos_cell_bundles/url-mapping';
 import {draftQueryParameters, getDraftQueryParameters} from './reducers/query-tracker/url_mapping';
 
-import {chytListParams, getGhytListPreparedState} from './reducers/chyt/url-mapping';
+import {chytListParams, getGhytListPreparedState} from './reducers/cliques/url-mapping';
 
 import {type PathParameters} from '../store/location';
 
-import {ChytCliquePageTab} from '../constants/chyt-page';
+import {ChytCliquePageTab} from '../constants/clique-page';
 
 import {
     flowComputationMonitorParams,

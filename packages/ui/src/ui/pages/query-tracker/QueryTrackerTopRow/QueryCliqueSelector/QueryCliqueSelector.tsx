@@ -2,7 +2,7 @@ import React, {type FC, useMemo} from 'react';
 import {QueryCliqueItem} from './QueryCliqueItem';
 import {QuerySelector} from '../QuerySelector';
 import {Flex, Select} from '@gravity-ui/uikit';
-import {type ChytInfo} from '../../../../store/reducers/chyt/list';
+import {type ChytInfo} from '../../../../store/reducers/cliques/list';
 
 type Props = {
     loading: boolean;
