@@ -1,35 +1,44 @@
+import {selectCliqueFamily} from '../../selectors/cliques/family';
+import {cliqueDispatch} from './family';
+
 import {type ThunkAction} from 'redux-thunk';
 
-import {CHYT_LIST_FILTERS} from '../../../constants/clique-page';
+import {CLIQUE_LIST_FILTERS} from '../../../constants/clique-page';
 import {type RootState} from '../../reducers';
-import {type ChytInfo} from '../../reducers/cliques/list';
+import {type CliqueInfo} from '../../reducers/cliques/list';
 import {
-    type ChytListFilters,
-    type ChytListFiltersAction,
+    type CliqueListFilters,
+    type CliqueListFiltersAction,
 } from '../../reducers/cliques/list-filters';
-import {selectChytListTableSortState} from '../../selectors/cliques';
+import {selectCliqueListTableSortState} from '../../selectors/cliques';
 import {type OrderType, updateSortStateArray} from '../../../utils/sort-helpers';
 
-type ChytFiltersThunkAction<T = unknown> = ThunkAction<
+type CliqueFiltersThunkAction<T = unknown> = ThunkAction<
     T,
     RootState,
     unknown,
-    ChytListFiltersAction
+    CliqueListFiltersAction
 >;
 
-export function chytUpdateListFilters(data: Partial<ChytListFilters>): ChytListFiltersAction {
-    return {type: CHYT_LIST_FILTERS, data};
+export function cliqueUpdateListFilters(
+    data: Partial<CliqueListFilters>,
+): CliqueFiltersThunkAction {
+    return (dispatch, getState) =>
+        cliqueDispatch<CliqueListFiltersAction>(
+            dispatch,
+            selectCliqueFamily(getState()),
+        )({type: CLIQUE_LIST_FILTERS, data});
 }
 
-export function chytToggleSortState(
-    column: keyof ChytInfo,
+export function cliqueToggleSortState(
+    column: keyof CliqueInfo,
     order: OrderType,
     options: {multisort?: boolean},
-): ChytFiltersThunkAction {
+): CliqueFiltersThunkAction {
     return (dispatch, getState) => {
-        const prevSortState = selectChytListTableSortState(getState());
+        const prevSortState = selectCliqueListTableSortState(getState());
         const sortState = updateSortStateArray(prevSortState, {column, order}, options);
 
-        dispatch({type: CHYT_LIST_FILTERS, data: {sortState}});
+        dispatch(cliqueUpdateListFilters({sortState}));
     };
 }

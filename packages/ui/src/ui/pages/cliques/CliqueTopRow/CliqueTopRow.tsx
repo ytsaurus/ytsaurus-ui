@@ -1,3 +1,6 @@
+import {useCliquePageDefinition} from '../clique-context';
+import {makeCliqueUrl} from '../../../utils/app-url/makeCliqueUrl';
+import {getCliqueApi} from '../../../store/actions/cliques/family';
 import React, {type Key} from 'react';
 import {useDispatch, useSelector} from '../../../store/redux-hooks';
 import {useHistory} from 'react-router';
@@ -5,68 +8,60 @@ import cn from 'bem-cn-lite';
 
 import ypath from '../../../common/thor/ypath';
 
-import {Breadcrumbs, Flex, Text} from '@gravity-ui/uikit';
+import {Breadcrumbs, Flex} from '@gravity-ui/uikit';
 
 import {ClipboardButton} from '@ytsaurus/components';
-import Button from '../../../components/Button/Button';
-import {YTDFDialog, makeErrorFields} from '../../../containers/Dialog';
-import {useErrorYsonSettings} from '../../../hooks/useErrorYsonSettings';
 import Favourites, {type FavouritesItem} from '../../../components/Favourites/Favourites';
 import {EditableBreadcrumbs} from '../../../components/EditableBreadcrumbs';
 import Suggest from '../../../components/Suggest/Suggest';
-import {Page} from '../../../constants';
+
 import {RowWithName} from '../../../containers/AppNavigation/TopRowContent/SectionName';
-import {WaitForDefaultPoolTree} from '../../../hooks/global-pool-trees';
 import {
-    selectFavouriteChyt,
+    selectFavouriteCliques,
     selectIsActiveCliqueInFavourites,
 } from '../../../store/selectors/favourites';
-import {selectChytCurrentAlias} from '../../../store/selectors/cliques';
+import {selectCliqueCurrentAlias} from '../../../store/selectors/cliques';
 import {useClusterFromLocation} from '../../../hooks/use-cluster';
 import {selectIsAdmin} from '../../../store/selectors/global/is-developer';
-import {chytApiAction} from '../../../utils/strawberryControllerApi';
-import {chytCliqueCreate} from '../../../store/actions/cliques/list';
-import {chytToggleFavourite} from '../../../store/actions/favourites';
-import {type YTError} from '../../../../@types/types';
-import {type NumberInputWithErrorProps} from '../../../components/NumberInput/NumberInput';
-import {ChytCliquePageTab} from '../../../constants/clique-page';
-import {useCreationOptions} from '../CreateCliqueButton/useCreationOptions';
-import {descriptionToDialogField} from '../../../containers/Dialog/df-dialog-utils';
+
+import {cliqueToggleFavourite} from '../../../store/actions/favourites';
 
 import './CliqueTopRow.scss';
-import i18n from '../CreateCliqueButton/i18n';
 
-const block = cn('chyt-page-top-row');
+const block = cn('clique-page-top-row');
 
-export default function ChytPageTopRow() {
+function TopRowContent() {
+    const {title, CreateButton} = useCliquePageDefinition();
+    const {family} = useCliquePageDefinition();
     return (
-        <RowWithName page={Page.CHYT} name={i18n('title_chyt-cliques')}>
-            <ChytFavourites />
+        <RowWithName page={family} name={title}>
+            <CliqueFavourites />
             <Flex justifyContent={'space-between'} alignItems={'center'} grow={1}>
-                <ChytBreadcrumbs />
-                <CreateChytButton />
+                <CliqueBreadcrumbs />
+                <CreateButton />
             </Flex>
         </RowWithName>
     );
 }
 
-function ChytFavourites() {
+function CliqueFavourites() {
+    const {family} = useCliquePageDefinition();
     const history = useHistory();
     const cluster = useClusterFromLocation();
     const isActiveInFavourites = useSelector(selectIsActiveCliqueInFavourites);
-    const favourites = useSelector(selectFavouriteChyt);
+    const favourites = useSelector(selectFavouriteCliques);
     const dispatch = useDispatch();
-    const currentClique = useSelector(selectChytCurrentAlias);
+    const currentClique = useSelector(selectCliqueCurrentAlias);
 
     const handleFavouriteItemClick = React.useCallback(
         (item: FavouritesItem) => {
-            history.push(`/${cluster}/${Page.CHYT}/${item.path}`);
+            history.push(makeCliqueUrl({cluster, family, alias: item.path}));
         },
-        [history, cluster],
+        [history, cluster, family],
     );
 
     const handleFavouriteToggle = React.useCallback(() => {
-        dispatch(chytToggleFavourite(currentClique));
+        dispatch(cliqueToggleFavourite(currentClique));
     }, [dispatch, currentClique]);
 
     return (
@@ -81,23 +76,26 @@ function ChytFavourites() {
     );
 }
 
-function ChytBreadcrumbs() {
+function CliqueBreadcrumbs() {
+    const {family} = useCliquePageDefinition();
     const history = useHistory();
     const cluster = useClusterFromLocation();
-    const alias = useSelector(selectChytCurrentAlias);
+    const alias = useSelector(selectCliqueCurrentAlias);
 
     const handleBreadcrumbClick = React.useCallback(
         (key: Key) => {
-            history.push(`/${cluster}/${Page.CHYT}/${key}`);
+            history.push(
+                makeCliqueUrl({cluster, family, alias: key === '/' ? undefined : String(key)}),
+            );
         },
-        [history, cluster],
+        [history, cluster, family],
     );
 
     const items = React.useMemo(() => {
         const result = [
             <Breadcrumbs.Item
                 key="/"
-                href={`/${cluster}/${Page.CHYT}`}
+                href={makeCliqueUrl({cluster, family})}
                 onClick={(e) => e.preventDefault()}
             >
                 {'<Root>'}
@@ -108,7 +106,7 @@ function ChytBreadcrumbs() {
             result.push(
                 <Breadcrumbs.Item
                     key={alias}
-                    href={`/${cluster}/${Page.CHYT}/${alias}`}
+                    href={makeCliqueUrl({cluster, family, alias})}
                     onClick={(e) => e.preventDefault()}
                 >
                     {alias}
@@ -117,22 +115,22 @@ function ChytBreadcrumbs() {
         }
 
         return result;
-    }, [alias, cluster]);
+    }, [alias, cluster, family]);
 
     return (
         <EditableBreadcrumbs
             className={block('breadcrumbs')}
             onChange={(text) => {
                 if (!text) {
-                    history.push(`/${cluster}/${Page.CHYT}`);
+                    history.push(makeCliqueUrl({cluster, family}));
                 } else if (text !== alias) {
-                    history.push(`/${cluster}/${Page.CHYT}/${text}`);
+                    history.push(makeCliqueUrl({cluster, family, alias: text}));
                 }
             }}
             onAction={handleBreadcrumbClick}
             text={alias}
             disableEdit={Boolean(!alias)}
-            renderEditor={(props) => <ChytAliasSuggest cluster={cluster} {...props} />}
+            renderEditor={(props) => <CliqueAliasSuggest cluster={cluster} {...props} />}
             endContent={<>{alias && <ClipboardButton text={alias} />}</>}
         >
             {items}
@@ -140,7 +138,7 @@ function ChytBreadcrumbs() {
     );
 }
 
-function ChytAliasSuggest({
+function CliqueAliasSuggest({
     value,
     onChange,
     className,
@@ -158,12 +156,25 @@ function ChytAliasSuggest({
     const [items, setItems] = React.useState<Array<string>>([]);
 
     const isAdmin = useSelector(selectIsAdmin);
+    const {family} = useCliquePageDefinition();
 
     React.useEffect(() => {
-        chytApiAction('list', cluster, {}, {isAdmin}).then((data) => {
-            setItems(data.result.map((item) => ypath.getValue(item)));
-        });
-    }, [isAdmin]);
+        let active = true;
+        getCliqueApi(family)('list', cluster, {}, {isAdmin})
+            .then((data) => {
+                if (active) {
+                    setItems(data.result.map((item) => ypath.getValue(item)));
+                }
+            })
+            .catch(() => {
+                if (active) {
+                    setItems([]);
+                }
+            });
+        return () => {
+            active = false;
+        };
+    }, [isAdmin, family, cluster]);
 
     return (
         <Suggest
@@ -193,178 +204,8 @@ function ChytAliasSuggest({
     );
 }
 
-type FormValues = {
-    alias: string;
-    instance_count: number;
-    instance_cpu?: NumberInputWithErrorProps['value'];
-    instance_total_memory?: NumberInputWithErrorProps['value'];
-    tree: string[];
-    pool: string;
-    runAfterCreation: boolean;
-};
-
-function CreateChytButton() {
-    const dispatch = useDispatch();
-    const history = useHistory();
+export function CliqueTopRow() {
+    const {family} = useCliquePageDefinition();
     const cluster = useClusterFromLocation();
-    const [visible, setVisible] = React.useState(false);
-    const isAdmin = useSelector(selectIsAdmin);
-    const unipikaSettings = useErrorYsonSettings();
-    const {load, loading, options} = useCreationOptions(cluster, isAdmin);
-    const resources = options?.resources;
-    const resourceFieldSettings = {allowEdit: true, unipikaSettings};
-
-    const [error, setError] = React.useState<YTError | undefined>();
-
-    return (
-        <div className={block('create-clique')}>
-            <Button
-                view="action"
-                brand
-                loading={loading}
-                onClick={async () => {
-                    if (visible && options) {
-                        setVisible(false);
-                    } else if (await load()) {
-                        setError(undefined);
-                        setVisible(true);
-                    }
-                }}
-            >
-                {i18n('action_create-clique')}
-            </Button>
-            {visible && options && (
-                <WaitForDefaultPoolTree>
-                    {({defaultPoolTree}) => (
-                        <YTDFDialog<FormValues>
-                            visible
-                            className={block('create-dialog')}
-                            headerProps={{title: i18n('action_create-clique')}}
-                            onClose={() => setVisible(false)}
-                            onAdd={(form) => {
-                                const {values} = form.getState();
-                                return dispatch(
-                                    chytCliqueCreate({
-                                        cluster,
-                                        alias: values.alias,
-                                        pool: values.pool,
-                                        runAfterCreation: values.runAfterCreation,
-                                        instance_count: values.instance_count,
-                                        instance_cpu: values.instance_cpu?.value,
-                                        instance_total_memory: values.instance_total_memory?.value,
-                                    }),
-                                )
-                                    .then(() => {
-                                        setError(undefined);
-                                        history.push(
-                                            `/${cluster}/chyt/${values.alias}/${ChytCliquePageTab.SPECLET}`,
-                                        );
-                                    })
-                                    .catch((e) => {
-                                        setError(e);
-                                        return Promise.reject(e);
-                                    });
-                            }}
-                            fields={[
-                                {
-                                    name: 'alias',
-                                    type: 'text',
-                                    caption: i18n('field_alias-name'),
-                                    required: true,
-                                },
-                                {
-                                    name: 'instance_count',
-                                    type: 'range-input-picker',
-                                    caption: i18n('field_instance-count'),
-                                    extras: {
-                                        minValue: resources ? resources.instanceCount.min_value : 1,
-                                        maxValue: resources
-                                            ? resources.instanceCount.max_value
-                                            : 100,
-                                    },
-                                    required: true,
-                                },
-                                ...(resources
-                                    ? [
-                                          {
-                                              ...descriptionToDialogField<FormValues>(
-                                                  resources.instanceCpu,
-                                                  {...resourceFieldSettings, defaultPoolTree},
-                                              ),
-                                              caption: i18n('field_instance-cpu'),
-                                              tooltip: i18n('context_default-resources'),
-                                          },
-                                          {
-                                              ...descriptionToDialogField<FormValues>(
-                                                  resources.instanceMemory,
-                                                  {...resourceFieldSettings, defaultPoolTree},
-                                              ),
-                                              caption: i18n('field_instance-memory'),
-                                              tooltip: i18n('context_default-resources'),
-                                          },
-                                      ]
-                                    : []),
-                                {
-                                    name: 'tree',
-                                    type: 'pool-tree',
-                                    caption: i18n('field_pool-tree'),
-                                    extras: {
-                                        multiple: true,
-                                    },
-                                },
-                                {
-                                    name: 'pool',
-                                    type: 'pool',
-                                    caption: i18n('field_pool'),
-                                    extras: ({tree}: FormValues) => {
-                                        return {
-                                            poolTrees: tree,
-                                            placeholder: i18n('field_pool-placeholder'),
-                                            allowEmpty: true,
-                                        };
-                                    },
-                                },
-                                {
-                                    name: 'poolNotice',
-                                    type: 'block',
-                                    visibilityCondition: {
-                                        when: 'pool',
-                                        isActive(pool) {
-                                            return !pool;
-                                        },
-                                    },
-                                    extras: {
-                                        children: (
-                                            <Text color="info-heavy" variant="body-2">
-                                                {i18n('context_select-pool-for-start')}
-                                            </Text>
-                                        ),
-                                    },
-                                },
-                                {
-                                    name: 'runAfterCreation',
-                                    type: 'tumbler',
-                                    caption: i18n('action_start-after-creation'),
-                                    visibilityCondition: {
-                                        when: 'pool',
-                                        isActive(v) {
-                                            return Boolean(v);
-                                        },
-                                    },
-                                },
-                                ...makeErrorFields([error]),
-                            ]}
-                            initialValues={{
-                                instance_count: resources
-                                    ? resources.instanceCount.default_value
-                                    : 1,
-                                tree: [defaultPoolTree],
-                                runAfterCreation: true,
-                            }}
-                        />
-                    )}
-                </WaitForDefaultPoolTree>
-            )}
-        </div>
-    );
+    return <TopRowContent key={`${family}:${cluster}`} />;
 }

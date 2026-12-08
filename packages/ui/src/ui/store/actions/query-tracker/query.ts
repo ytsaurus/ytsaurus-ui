@@ -70,7 +70,7 @@ import {
     UPDATE_DRAFT,
 } from '../../reducers/query-tracker/query-tracker-contants';
 import {loadVisualization} from './queryChart';
-import {type ChytInfo} from '../../reducers/cliques/list';
+import {type CliqueInfo} from '../../reducers/cliques/list';
 import {
     selectLastUserChoiceQueryChytClique,
     selectLastUserChoiceQueryDiscoveryPath,
@@ -312,7 +312,7 @@ export const loadCliqueByCluster =
         apiAction('list', cluster, {attributes: ['yt_operation_id', 'state', 'health']}, {})
             .then((data) => {
                 const items = data?.result?.map(({$value, $attributes = {}}) => {
-                    const clique: ChytInfo = {
+                    const clique: CliqueInfo = {
                         alias: $value,
                         yt_operation_id: $attributes.yt_operation_id,
                         state: $attributes.state,

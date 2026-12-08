@@ -1,8 +1,8 @@
 import {type ActionD, type YTError} from '../../../types';
 import {mergeStateOnClusterChange} from '../utils';
-import {CHYT_SPECLET} from '../../../constants/clique-page';
+import {CLIQUE_SPECLET} from '../../../constants/clique-page';
 
-export type ChytCliqueSpecletState = {
+export type CliqueSpecletState = {
     loaded: boolean;
     loading: boolean;
     error: YTError | undefined;
@@ -11,7 +11,7 @@ export type ChytCliqueSpecletState = {
     data: unknown;
 };
 
-const initialState: ChytCliqueSpecletState = {
+const initialState: CliqueSpecletState = {
     loaded: false,
     loading: false,
     error: undefined,
@@ -19,27 +19,27 @@ const initialState: ChytCliqueSpecletState = {
     data: undefined,
 };
 
-function reducer(state = initialState, action: ChytCliqueSpecletAction) {
+function reducer(state = initialState, action: CliqueSpecletAction) {
     switch (action.type) {
-        case CHYT_SPECLET.REQUEST:
+        case CLIQUE_SPECLET.REQUEST:
             return {
                 ...(state.dataAlias !== action.data.dataAlias ? initialState : state),
                 ...action.data,
                 error: undefined,
                 loading: true,
             };
-        case CHYT_SPECLET.SUCCESS:
+        case CLIQUE_SPECLET.SUCCESS:
             return {...state, ...action.data, loading: false, loaded: true, error: undefined};
-        case CHYT_SPECLET.FAILURE:
+        case CLIQUE_SPECLET.FAILURE:
             return {...state, ...action.data, loading: false};
         default:
             return state;
     }
 }
 
-export type ChytCliqueSpecletAction =
-    | ActionD<typeof CHYT_SPECLET.REQUEST, Pick<ChytCliqueSpecletState, 'dataAlias'>>
-    | ActionD<typeof CHYT_SPECLET.SUCCESS, Pick<ChytCliqueSpecletState, 'data' | 'dataAlias'>>
-    | ActionD<typeof CHYT_SPECLET.FAILURE, Pick<ChytCliqueSpecletState, 'error'>>;
+export type CliqueSpecletAction =
+    | ActionD<typeof CLIQUE_SPECLET.REQUEST, Pick<CliqueSpecletState, 'dataAlias'>>
+    | ActionD<typeof CLIQUE_SPECLET.SUCCESS, Pick<CliqueSpecletState, 'data' | 'dataAlias'>>
+    | ActionD<typeof CLIQUE_SPECLET.FAILURE, Pick<CliqueSpecletState, 'error'>>;
 
 export default mergeStateOnClusterChange(initialState, {}, reducer);

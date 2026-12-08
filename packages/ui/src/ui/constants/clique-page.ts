@@ -1,17 +1,17 @@
 import createActionTypes from './utils';
 
-export const CHYT_LIST = createActionTypes('CHYT_LIST');
+export const CLIQUE_LIST = createActionTypes('CLIQUE_LIST');
 
-export const CHYT_CLIQUE = createActionTypes('CHYT_CLIQUE');
+export const CLIQUE_DETAILS = createActionTypes('CLIQUE_DETAILS');
 
-export const CHYT_LIST_FILTERS = 'CHYT_LIST_FILTERS';
+export const CLIQUE_LIST_FILTERS = 'CLIQUE_LIST_FILTERS';
 
-export const ChytCliquePageTab = {
+export const CliquePageTab = {
     MONITORING: 'monitoring',
     SPECLET: 'speclet',
     ACL: 'acl',
     QUERY_LOGS: 'query_logs',
 };
 
-export const CHYT_OPTIONS = createActionTypes('CHYT_OPTIONS');
-export const CHYT_SPECLET = createActionTypes('CHYT_SPECLET');
+export const CLIQUE_OPTIONS = createActionTypes('CLIQUE_OPTIONS');
+export const CLIQUE_SPECLET = createActionTypes('CLIQUE_SPECLET');

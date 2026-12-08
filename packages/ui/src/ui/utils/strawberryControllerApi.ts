@@ -6,6 +6,8 @@ import i18n from './i18n';
 
 export type WithResult<T> = {result: T};
 
+export type CliqueFamily = 'chyt';
+
 export type StrawberryListAttributes = keyof Required<StrawberryListResponseItem>['$attributes'];
 
 export type StrawberryDescribeOptionsType = Array<OptionsGroup>;
@@ -42,8 +44,8 @@ export type StrawberryApi =
           action: 'edit_options';
           params: {
               alias: string;
-              options_to_set: Partial<StrawberryListResponseItem['$attributes']>;
-              options_to_remove: Array<StrawberryListAttributes>;
+              options_to_set: Record<string, unknown>;
+              options_to_remove: Array<string>;
           };
           response: void;
       }
@@ -123,7 +125,7 @@ export type StrawberryApiType = <
     cluster: string,
     params: ApiItem['params'],
     props: {
-        type?: 'chyt' | 'spyt';
+        type?: CliqueFamily | 'spyt';
         cancelToken?: CancelToken;
         skipErrorToast?: boolean;
         successTitle?: string;

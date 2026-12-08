@@ -1,20 +1,28 @@
 import React from 'react';
 import {Route, Switch} from 'react-router';
 
-import {Page} from '../../../../shared/constants/settings';
+import {useClusterFromLocation} from '../../../hooks/use-cluster';
+import {useCliquePageDefinition} from '../clique-context';
 
 import ErrorBoundary from '../../../containers/ErrorBoundary/ErrorBoundary';
 
-import {ChytPageList} from '../CliqueList/CliqueList';
-import {ChytPageClique} from '../CliqueDetails/CliqueDetails';
+import {CliqueList} from '../CliqueList/CliqueList';
+import {CliqueDetails} from '../CliqueDetails/CliqueDetails';
 
-export default function ChytPage() {
+export default function CliquePage() {
+    const {family} = useCliquePageDefinition();
+    const cluster = useClusterFromLocation();
     return (
         <div className="elements-main-section">
-            <ErrorBoundary>
+            <ErrorBoundary key={`${cluster}:${family}`}>
                 <Switch>
-                    <Route path={`/:cluster/${Page.CHYT}/:alias`} component={ChytPageClique} />
-                    <Route path={`/:cluster/${Page.CHYT}`} component={ChytPageList} />
+                    <Route
+                        path={`/:cluster/${family}/:alias`}
+                        render={(props) => (
+                            <CliqueDetails key={props.match.params.alias} {...props} />
+                        )}
+                    />
+                    <Route path={`/:cluster/${family}`} component={CliqueList} />
                 </Switch>
             </ErrorBoundary>
         </div>

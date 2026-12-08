@@ -1,3 +1,6 @@
+import {useCliqueOnSqlAction, useCliquePageDefinition} from '../clique-context';
+import {makeCliqueUrl} from '../../../utils/app-url/makeCliqueUrl';
+import {selectCliqueFamily} from '../../../store/selectors/cliques/family';
 import React from 'react';
 import {useDispatch, useSelector} from '../../../store/redux-hooks';
 import {type RouteComponentProps, useHistory} from 'react-router';
@@ -18,45 +21,46 @@ import {SubjectCard} from '../../../components/SubjectLink/SubjectLink';
 
 import {useQueryWidgetSidePanel} from '../../query-tracker/QueryWidget/side-panel';
 
-import {chytCliqueLoad, chytResetCurrentClique} from '../../../store/actions/cliques/clique';
+import {cliqueLoad, cliqueResetCurrentClique} from '../../../store/actions/cliques/clique';
 import i18n from './i18n';
 import {
-    selectChytCliqueData,
-    selectChytCliqueError,
-    selectChytCliqueInitialLoading,
-    selectChytCliqueStartError,
+    selectCliqueData,
+    selectCliqueError,
+    selectCliqueInitialLoading,
+    selectCliqueStartError,
 } from '../../../store/selectors/cliques/clique';
 import {useClusterFromLocation} from '../../../hooks/use-cluster';
-import {Page} from '../../../../shared/constants/settings';
 
-import {CHYT_TABLE_TITLES} from '../helpers/clique-list-columns';
+import {CLIQUE_TABLE_TITLES} from '../helpers/clique-list-columns';
 import {CliqueState} from '../components/CliqueState/CliqueState';
-import {ChytCliqueActions, useCliqueOnSqlAction} from '../CliqueActions/CliqueActions';
-import {ChytPageCliqueTabs} from './CliqueTabs/CliqueTabs';
-import {ChytSpecletEditButton} from './CliqueSpeclet/CliqueSpeclet';
+import {CliqueActions} from '../CliqueActions/CliqueActions';
+import {CliqueTabs} from './CliqueTabs/CliqueTabs';
+import {CliqueSpecletEditButton} from './CliqueSpeclet/CliqueSpeclet';
 
 import './CliqueDetails.scss';
 
-const block = cn('chyt-page-clique');
+const block = cn('clique-page-clique');
 
-export function ChytPageClique(props: RouteComponentProps<{alias: string}>) {
+export function CliqueDetails(props: RouteComponentProps<{alias: string}>) {
+    const {cliqueTitle} = useCliquePageDefinition();
+    const family = useSelector(selectCliqueFamily);
     const dispatch = useDispatch();
     const history = useHistory();
     const cluster = useClusterFromLocation();
 
-    const {alias} = props.match.params;
+    const alias = decodeURIComponent(props.match.params.alias);
     const update = React.useCallback(() => {
-        dispatch(chytCliqueLoad(alias, cluster));
+        dispatch(cliqueLoad(alias, cluster));
     }, [alias, cluster, dispatch]);
 
     React.useEffect(() => {
         return () => {
-            dispatch(chytResetCurrentClique());
+            dispatch(cliqueResetCurrentClique(family));
         };
-    }, [alias, dispatch]);
+    }, [alias, family, dispatch]);
 
-    const {pool} = useSelector(selectChytCliqueData) ?? {};
-    const initialLoading = useSelector(selectChytCliqueInitialLoading);
+    const {pool} = useSelector(selectCliqueData) ?? {};
+    const initialLoading = useSelector(selectCliqueInitialLoading);
 
     useUpdater(update);
 
@@ -67,7 +71,7 @@ export function ChytPageClique(props: RouteComponentProps<{alias: string}>) {
         <div className={block()}>
             <div className={block('header')}>
                 <Text variant="header-1">
-                    {i18n('title_chyt-clique')}{' '}
+                    {cliqueTitle}{' '}
                     <Text variant="header-1" color="secondary">
                         {alias}
                     </Text>
@@ -75,13 +79,13 @@ export function ChytPageClique(props: RouteComponentProps<{alias: string}>) {
                 {initialLoading && <Loader className={block('loader')} size="s" />}
                 <span className={block('spacer')} />
 
-                <ChytCliqueActions
+                <CliqueActions
                     alias={alias}
                     pool={pool}
                     showAllButtons
                     onAction={(action) => {
                         if (action === 'remove') {
-                            history.push(`/${cluster}/${Page.CHYT}`);
+                            history.push(makeCliqueUrl({cluster, family}));
                         } else {
                             update();
                         }
@@ -89,21 +93,21 @@ export function ChytPageClique(props: RouteComponentProps<{alias: string}>) {
                     onSqlClick={onSqlClick}
                 />
                 <span className={block('edit')}>
-                    <ChytSpecletEditButton compact />
+                    <CliqueSpecletEditButton compact />
                 </span>
             </div>
-            <ChytCliqueErrors />
-            <ChytCliqueMetaTable />
-            <ChytPageCliqueTabs className={block('tabs')} />
+            <CliqueErrors />
+            <CliqueMetaTable />
+            <CliqueTabs className={block('tabs')} />
             {widgetContent}
         </div>
     );
 }
 
-function ChytCliqueErrors() {
-    const error = useSelector(selectChytCliqueError);
-    const startError = useSelector(selectChytCliqueStartError);
-    const {health_reason} = useSelector(selectChytCliqueData) ?? {};
+function CliqueErrors() {
+    const error = useSelector(selectCliqueError);
+    const startError = useSelector(selectCliqueStartError);
+    const {health_reason} = useSelector(selectCliqueData) ?? {};
 
     return (
         <React.Fragment>
@@ -128,9 +132,9 @@ function ChytCliqueErrors() {
     );
 }
 
-function ChytCliqueMetaTable() {
+function CliqueMetaTable() {
     const cluster = useClusterFromLocation();
-    const data = useSelector(selectChytCliqueData);
+    const data = useSelector(selectCliqueData);
 
     const items: Array<Array<MetaTableItem>> = React.useMemo(() => {
         const {
@@ -165,17 +169,17 @@ function ChytCliqueMetaTable() {
             [
                 {
                     key: 'health',
-                    label: CHYT_TABLE_TITLES.health,
+                    label: CLIQUE_TABLE_TITLES.health,
                     value: <CliqueState state={health} />,
                 },
                 {
                     key: 'state',
-                    label: CHYT_TABLE_TITLES.state,
+                    label: CLIQUE_TABLE_TITLES.state,
                     value: <CliqueState state={state} />,
                 },
                 {
                     key: 'pool',
-                    label: CHYT_TABLE_TITLES.pool,
+                    label: CLIQUE_TABLE_TITLES.pool,
                     value: pool ? (
                         <OperationPool cluster={cluster} pool={{pool, tree: 'physical'}} />
                     ) : (
@@ -184,24 +188,24 @@ function ChytCliqueMetaTable() {
                 },
                 {
                     key: 'instance_count',
-                    label: CHYT_TABLE_TITLES.instance_count,
+                    label: CLIQUE_TABLE_TITLES.instance_count,
                     value: format.Number(ctl_attributes?.instance_count),
                 },
                 {
                     key: 'total_cpu',
-                    label: CHYT_TABLE_TITLES.total_cpu,
+                    label: CLIQUE_TABLE_TITLES.total_cpu,
                     value: format.Number(ctl_attributes?.total_cpu),
                 },
                 {
                     key: 'total_memory',
-                    label: CHYT_TABLE_TITLES.total_memory,
+                    label: CLIQUE_TABLE_TITLES.total_memory,
                     value: format.Bytes(ctl_attributes?.total_memory),
                 },
             ],
             [
                 {
                     key: 'stage',
-                    label: CHYT_TABLE_TITLES.stage,
+                    label: CLIQUE_TABLE_TITLES.stage,
                     value: stage ? <Label capitalize text={stage} /> : format.NO_VALUE,
                 },
                 {
@@ -211,24 +215,24 @@ function ChytCliqueMetaTable() {
                 },
                 {
                     key: 'creator',
-                    label: CHYT_TABLE_TITLES.creator,
+                    label: CLIQUE_TABLE_TITLES.creator,
                     value: creator ? <SubjectCard name={creator} /> : format.NO_VALUE,
                 },
                 {
                     key: 'spectlet_modification_time',
-                    label: CHYT_TABLE_TITLES.speclet_modification_time,
+                    label: CLIQUE_TABLE_TITLES.speclet_modification_time,
                     value: format.DateTime(speclet_modification_time),
                 },
                 {
                     key: 'strawberry_state_modification_time',
-                    label: CHYT_TABLE_TITLES.strawberry_state_modification_time,
+                    label: CLIQUE_TABLE_TITLES.strawberry_state_modification_time,
                     value: format.DateTime(strawberry_state_modification_time),
                 },
             ],
             [
                 {
                     key: 'yt_operation_id',
-                    label: CHYT_TABLE_TITLES.yt_operation_id,
+                    label: CLIQUE_TABLE_TITLES.yt_operation_id,
                     value: (
                         <div className={block('operation-id')}>
                             <OperationId id={id} cluster={cluster} />
@@ -244,12 +248,12 @@ function ChytCliqueMetaTable() {
                 },
                 {
                     key: 'yt_operation_start_time',
-                    label: CHYT_TABLE_TITLES.yt_operation_start_time,
+                    label: CLIQUE_TABLE_TITLES.yt_operation_start_time,
                     value: format.DateTime(start_time),
                 },
                 {
                     key: 'yt_operation_finish_time',
-                    label: CHYT_TABLE_TITLES.yt_operation_finish_time,
+                    label: CLIQUE_TABLE_TITLES.yt_operation_finish_time,
                     value: format.DateTime(finish_time),
                 },
                 {

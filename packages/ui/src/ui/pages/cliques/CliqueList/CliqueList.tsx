@@ -6,16 +6,16 @@ import {useUpdater} from '../../../hooks/use-updater';
 
 import WithStickyToolbar from '../../../components/WithStickyToolbar/WithStickyToolbar';
 
-import {chytLoadList} from '../../../store/actions/cliques/list';
+import {cliqueLoadList} from '../../../store/actions/cliques/list';
 
-import ChytPageListToolbar from './CliqueListToolbar/CliqueListToolbar';
-import ChytPageListTable from './CliqueListTable/CliqueListTable';
+import CliqueListToolbar from './CliqueListToolbar/CliqueListToolbar';
+import CliqueListTable from './CliqueListTable/CliqueListTable';
 
-export function ChytPageList() {
+export function CliqueList() {
     const dispatch = useDispatch();
     const cluster = useClusterFromLocation();
     const update = React.useCallback(() => {
-        dispatch(chytLoadList(cluster));
+        dispatch(cliqueLoadList(cluster));
     }, [cluster, dispatch]);
 
     useUpdater(update);
@@ -23,8 +23,8 @@ export function ChytPageList() {
     return (
         <WithStickyToolbar
             hideToolbarShadow
-            toolbar={<ChytPageListToolbar />}
-            content={<ChytPageListTable />}
+            toolbar={<CliqueListToolbar />}
+            content={<CliqueListTable />}
         />
     );
 }

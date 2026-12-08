@@ -1,3 +1,6 @@
+import {makeCliqueUrl} from '../../../../utils/app-url/makeCliqueUrl';
+import {selectCliqueFamily} from '../../../../store/selectors/cliques/family';
+import {useCliqueOnSqlAction} from '../../clique-context';
 import React from 'react';
 import {useDispatch, useSelector} from '../../../../store/redux-hooks';
 import cn from 'bem-cn-lite';
@@ -16,34 +19,35 @@ import {OperationId} from '../../../../components/OperationId/OperationId';
 import {SubjectCard} from '../../../../components/SubjectLink/SubjectLink';
 import Label from '../../../../components/Label';
 
-import {chytToggleSortState} from '../../../../store/actions/cliques/list-fitlers';
+import {cliqueToggleSortState} from '../../../../store/actions/cliques/list-fitlers';
 import {useClusterFromLocation} from '../../../../hooks/use-cluster';
 import {
-    selectChytListTableItems,
-    selectChytListTableSortStateByName,
-    selectChytListVisibleColumns,
+    selectCliqueListTableItems,
+    selectCliqueListTableSortStateByName,
+    selectCliqueListVisibleColumns,
 } from '../../../../store/selectors/cliques';
-import {type ChytInfo} from '../../../../store/reducers/cliques/list';
-import {Page} from '../../../../../shared/constants/settings';
-import {CHYT_TABLE_TITLES} from '../../helpers/clique-list-columns';
+import {type CliqueInfo} from '../../../../store/reducers/cliques/list';
+
+import {CLIQUE_TABLE_TITLES} from '../../helpers/clique-list-columns';
 import {OperationPool} from '../../../../components/OperationPool/OperationPool';
 import {useQueryWidgetSidePanel} from '../../../query-tracker/QueryWidget/side-panel';
 
 import {CliqueState} from '../../components/CliqueState/CliqueState';
 
-import {ChytCliqueActions, useCliqueOnSqlAction} from '../../CliqueActions/CliqueActions';
+import {CliqueActions} from '../../CliqueActions/CliqueActions';
 import './CliqueListTable.scss';
 
-const block = cn('chyt-page-list-table');
+const block = cn('clique-page-list-table');
 
-function useChytListColumns(cluster: string, onSqlClick: (alias: string) => void) {
-    const checkedColumns = useSelector(selectChytListVisibleColumns);
+function useCliqueListColumns(cluster: string, onSqlClick: (alias: string) => void) {
+    const family = useSelector(selectCliqueFamily);
+    const checkedColumns = useSelector(selectCliqueListVisibleColumns);
 
-    const columns: Array<Column<ChytInfo>> = React.useMemo(() => {
+    const columns: Array<Column<CliqueInfo>> = React.useMemo(() => {
         const columnsByName = {
             pool: {
                 name: 'pool',
-                header: <ChytListHeader column="pool" />,
+                header: <CliqueListHeader column="pool" />,
                 render({row}) {
                     return !row.pool ? (
                         format.NO_VALUE
@@ -56,10 +60,10 @@ function useChytListColumns(cluster: string, onSqlClick: (alias: string) => void
                     );
                 },
                 width: 320,
-            } as Column<ChytInfo>,
+            } as Column<CliqueInfo>,
             instance_count: {
                 name: 'instance_count',
-                header: <ChytListHeader column="instance_count" />,
+                header: <CliqueListHeader column="instance_count" />,
                 render({row}) {
                     return (
                         <span className={block('one-row-cell')}>
@@ -71,10 +75,10 @@ function useChytListColumns(cluster: string, onSqlClick: (alias: string) => void
                 },
                 align: 'right',
                 width: 120,
-            } as Column<ChytInfo>,
+            } as Column<CliqueInfo>,
             total_cpu: {
                 name: 'cores',
-                header: <ChytListHeader column="total_cpu" />,
+                header: <CliqueListHeader column="total_cpu" />,
                 render({row}) {
                     return (
                         <span className={block('one-row-cell')}>
@@ -86,10 +90,10 @@ function useChytListColumns(cluster: string, onSqlClick: (alias: string) => void
                 },
                 align: 'right',
                 width: 100,
-            } as Column<ChytInfo>,
+            } as Column<CliqueInfo>,
             total_memory: {
                 name: 'memory',
-                header: <ChytListHeader column="total_memory" />,
+                header: <CliqueListHeader column="total_memory" />,
                 render({row}) {
                     return (
                         <span className={block('one-row-cell')}>
@@ -101,10 +105,10 @@ function useChytListColumns(cluster: string, onSqlClick: (alias: string) => void
                 },
                 align: 'right',
                 width: 120,
-            } as Column<ChytInfo>,
+            } as Column<CliqueInfo>,
             health: {
                 name: 'health',
-                header: <ChytListHeader column="health" />,
+                header: <CliqueListHeader column="health" />,
                 render({row}) {
                     return (
                         <Tooltip
@@ -125,60 +129,60 @@ function useChytListColumns(cluster: string, onSqlClick: (alias: string) => void
                     );
                 },
                 width: 120,
-            } as Column<ChytInfo>,
+            } as Column<CliqueInfo>,
             creation_time: {
                 name: 'creation_time',
-                header: <ChytListHeader column="creation_time" withUndefined />,
+                header: <CliqueListHeader column="creation_time" withUndefined />,
                 render({row}) {
                     return <DateTimeCell value={row.creation_time} />;
                 },
                 width: 120,
-            } as Column<ChytInfo>,
+            } as Column<CliqueInfo>,
             speclet_modification_time: {
                 name: 'speclet_modification_time',
-                header: <ChytListHeader column="speclet_modification_time" />,
+                header: <CliqueListHeader column="speclet_modification_time" />,
                 render({row}) {
                     return <DateTimeCell value={row.speclet_modification_time} />;
                 },
                 width: 120,
-            } as Column<ChytInfo>,
+            } as Column<CliqueInfo>,
             stage: {
                 name: 'stage',
-                header: <ChytListHeader column="stage" />,
+                header: <CliqueListHeader column="stage" />,
                 render({row}) {
                     return (
                         <span className={block('one-row-cell')}>{<Label text={row.stage} />}</span>
                     );
                 },
                 width: 120,
-            } as Column<ChytInfo>,
+            } as Column<CliqueInfo>,
             strawberry_state_modification_time: {
                 name: 'strawberry_state_modification_time',
-                header: <ChytListHeader column="strawberry_state_modification_time" />,
+                header: <CliqueListHeader column="strawberry_state_modification_time" />,
                 render({row}) {
                     return <DateTimeCell value={row.strawberry_state_modification_time} />;
                 },
                 width: 120,
-            } as Column<ChytInfo>,
+            } as Column<CliqueInfo>,
             yt_operation_finish_time: {
                 name: 'yt_operation_finish_time',
-                header: <ChytListHeader column="yt_operation_finish_time" withUndefined />,
+                header: <CliqueListHeader column="yt_operation_finish_time" withUndefined />,
                 render({row}) {
                     return <DateTimeCell value={row.yt_operation_finish_time} />;
                 },
                 width: 120,
-            } as Column<ChytInfo>,
+            } as Column<CliqueInfo>,
             yt_operation_start_time: {
                 name: 'yt_operation_start_time',
-                header: <ChytListHeader column="yt_operation_start_time" withUndefined />,
+                header: <CliqueListHeader column="yt_operation_start_time" withUndefined />,
                 render({row}) {
                     return <DateTimeCell value={row.yt_operation_start_time} />;
                 },
                 width: 120,
-            } as Column<ChytInfo>,
+            } as Column<CliqueInfo>,
             creator: {
                 name: 'creator',
-                header: <ChytListHeader column="creator" />,
+                header: <CliqueListHeader column="creator" />,
                 render({row}) {
                     return (
                         <div className={block('one-row-cell', block('creator'))}>
@@ -191,10 +195,10 @@ function useChytListColumns(cluster: string, onSqlClick: (alias: string) => void
                     );
                 },
                 width: 120,
-            } as Column<ChytInfo>,
+            } as Column<CliqueInfo>,
             state: {
                 name: 'state',
-                header: <ChytListHeader column="state" />,
+                header: <CliqueListHeader column="state" />,
                 render({row}) {
                     return (
                         <span className={block('one-row-cell')}>
@@ -203,19 +207,19 @@ function useChytListColumns(cluster: string, onSqlClick: (alias: string) => void
                     );
                 },
                 width: 120,
-            } as Column<ChytInfo>,
+            } as Column<CliqueInfo>,
         };
 
         const res = checkedColumns.map((i) => columnsByName[i]);
         return [
             {
                 name: 'alias',
-                header: <ChytListHeader column="alias" />,
+                header: <CliqueListHeader column="alias" />,
                 render({row}) {
                     return (
                         <div>
                             <Link
-                                url={`/${cluster}/${Page.CHYT}/${row.alias}`}
+                                url={makeCliqueUrl({cluster, family, alias: row.alias})}
                                 theme="primary"
                                 routed
                             >
@@ -238,7 +242,7 @@ function useChytListColumns(cluster: string, onSqlClick: (alias: string) => void
                         </div>
                     );
                 },
-            } as Column<ChytInfo>,
+            } as Column<CliqueInfo>,
             ...res,
             {
                 name: 'actions',
@@ -246,7 +250,7 @@ function useChytListColumns(cluster: string, onSqlClick: (alias: string) => void
                 render({row}) {
                     return (
                         <span className={block('one-row-cell')}>
-                            <ChytCliqueActions
+                            <CliqueActions
                                 alias={row.alias}
                                 pool={row.pool}
                                 onSqlClick={onSqlClick}
@@ -257,31 +261,31 @@ function useChytListColumns(cluster: string, onSqlClick: (alias: string) => void
                 },
                 align: 'center',
                 width: 60,
-            } as Column<ChytInfo>,
+            } as Column<CliqueInfo>,
         ];
-    }, [cluster, checkedColumns, onSqlClick]);
+    }, [cluster, family, checkedColumns, onSqlClick]);
 
     return columns;
 }
 
-function ChytListHeader({
+function CliqueListHeader({
     column,
     withUndefined,
 }: {
-    column: keyof ChytInfo;
+    column: keyof CliqueInfo;
     withUndefined?: boolean;
 }) {
     const dispatch = useDispatch();
-    const sortState = useSelector(selectChytListTableSortStateByName);
+    const sortState = useSelector(selectCliqueListTableSortStateByName);
     return (
         <ColumnHeader<typeof column>
             allowUnordered
             withUndefined={withUndefined}
             column={column}
-            title={CHYT_TABLE_TITLES[column]}
+            title={CLIQUE_TABLE_TITLES[column]}
             {...sortState[column]}
             onSort={(col, nextOrder, options) => {
-                dispatch(chytToggleSortState(col, nextOrder, options));
+                dispatch(cliqueToggleSortState(col, nextOrder, options));
             }}
         />
     );
@@ -302,14 +306,14 @@ function DateTimeCell({value}: {value?: string}) {
     );
 }
 
-function ChytPageListTable() {
-    const items = useSelector(selectChytListTableItems);
+function CliqueListTable() {
+    const items = useSelector(selectCliqueListTableItems);
     const cluster = useClusterFromLocation();
 
     const {openWidget, widgetContent} = useQueryWidgetSidePanel();
     const onSqlClick = useCliqueOnSqlAction(openWidget);
 
-    const columns = useChytListColumns(cluster, onSqlClick);
+    const columns = useCliqueListColumns(cluster, onSqlClick);
 
     return (
         <React.Fragment>
@@ -325,4 +329,4 @@ function ChytPageListTable() {
     );
 }
 
-export default React.memo(ChytPageListTable);
+export default React.memo(CliqueListTable);

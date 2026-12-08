@@ -2,4 +2,4 @@ import {addI18Keysets} from '../../../../i18n';
 
 import dicts from './dicts';
 
-export default addI18Keysets('yt:chyt-page-clique', dicts);
+export default addI18Keysets('yt:clique-page-clique', dicts);
