@@ -1155,6 +1155,10 @@ for (const theme of ['light', 'dark'] as const) {
         );
         const patch = page.getByRole('row').filter({has: warning});
         await expect(patch).toContainText(PATCH_ID);
+        await expect(patch).toContainText('/computations/noop/batch_duration');
+        const diffToggle = page.getByRole('button', {name: 'Diff', exact: true});
+        await expect(patch.locator(diffToggle)).toHaveCount(0);
+        await expect(diffToggle).toHaveCount(3);
         const patchRows = page.getByRole('row').filter({
             has: page.getByRole('button', {name: /^Remove /}),
         });
