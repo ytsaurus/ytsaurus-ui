@@ -40,8 +40,10 @@ import './DynamicSpec.scss';
 
 const block = cn('yt-flow-dynamic-spec');
 
-function renderBuildLink(url: string | null | undefined, maxLength?: number) {
-    if (!url) return null;
+function renderRevisionLink(url: string | null | undefined, maxLength?: number) {
+    if (!url) {
+        return null;
+    }
 
     let parsed: URL;
     try {
@@ -49,7 +51,9 @@ function renderBuildLink(url: string | null | undefined, maxLength?: number) {
     } catch {
         return null;
     }
-    if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return null;
+    if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') {
+        return null;
+    }
 
     const label = parsed.pathname.split('/').pop() || parsed.hostname;
     return (
@@ -90,9 +94,13 @@ export function DynamicSpec({
     onReset,
 }: DynamicSpecProps) {
     const renderRowExtraTools: RenderRowExtraTools = ({path}) => {
-        if (!data?.blame || path?.[0] !== 'spec') return null;
+        if (!data?.blame || path?.[0] !== 'spec') {
+            return null;
+        }
         const source = dynamicSpecSource(data.blame, path.slice(1));
-        if (!source?.author && !source?.comment) return null;
+        if (!source?.author && !source?.comment) {
+            return null;
+        }
         const author = source.author ? `(${source.author})` : '';
         return (
             <div
@@ -164,9 +172,11 @@ export function DynamicSpec({
             header: () => i18n('field_revision'),
             size: 140,
             cell: ({row: {original: patch}}) => {
-                const commit = renderBuildLink(patch.commit_url, 8);
-                const revision = renderBuildLink(patch.revision_url);
-                if (!commit && !revision) return '—';
+                const commit = renderRevisionLink(patch.commit_url, 8);
+                const revision = renderRevisionLink(patch.revision_url);
+                if (!commit && !revision) {
+                    return '—';
+                }
 
                 return (
                     <Flex direction="column" alignItems="flex-start">
