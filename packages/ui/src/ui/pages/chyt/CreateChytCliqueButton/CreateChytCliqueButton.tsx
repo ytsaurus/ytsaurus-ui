@@ -6,7 +6,7 @@ import {
     type CliqueCreationValues,
     CreateCliqueButton,
     getDefaultCreationValues,
-} from '../../cliques/CreateCliqueButton/CreateCliqueButton';
+} from '../../../containers/cliques/CreateCliqueButton/CreateCliqueButton';
 
 export function CreateChytCliqueButton() {
     const dispatch = useDispatch();

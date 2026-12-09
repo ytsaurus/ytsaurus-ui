@@ -2,7 +2,8 @@ import {
     type OptionDescription,
     type OptionsGroup,
 } from '../../../containers/Dialog/df-dialog-utils';
-import {type CliqueControllerConfig} from '../../../config/clique-types';
+
+export type CreationResourceNames = {cpu: string; memory: string};
 
 type ResourceOption = Extract<OptionDescription, {type: 'int64' | 'uint64' | 'byte_count'}>;
 
@@ -10,10 +11,7 @@ export type CreationOptions = {
     resources?: ReturnType<typeof parseCreationOptions>;
 };
 
-export function parseCreationOptions(
-    groups: OptionsGroup[],
-    resources: CliqueControllerConfig['creationResources'],
-) {
+export function parseCreationOptions(groups: OptionsGroup[], resources: CreationResourceNames) {
     const options = groups.flatMap((group) => group.options);
 
     function resource(name: string, types: ResourceOption['type'][]): ResourceOption {

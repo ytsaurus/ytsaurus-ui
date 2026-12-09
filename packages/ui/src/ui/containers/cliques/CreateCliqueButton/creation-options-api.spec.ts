@@ -1,14 +1,18 @@
 import axios from 'axios';
 
-import {chytApiAction} from '../../../utils/strawberryControllerApi';
+import {chytApiAction, getCliqueApi} from '../../../utils/strawberryControllerApi';
 import {loadCreationOptions} from './creation-options-api';
 
 jest.mock('../../../utils/strawberryControllerApi', () => ({
     chytApiAction: jest.fn(),
+    getCliqueApi: jest.fn(),
 }));
 const api = jest.mocked(chytApiAction);
 
-beforeEach(() => jest.resetAllMocks());
+beforeEach(() => {
+    jest.resetAllMocks();
+    jest.mocked(getCliqueApi).mockReturnValue(api);
+});
 
 it('requests controller defaults without alias and preserves configured values', async () => {
     const cancelToken = axios.CancelToken.source().token;

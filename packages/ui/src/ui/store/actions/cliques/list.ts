@@ -1,5 +1,5 @@
 import {selectCliqueColumnsSetting, selectCliqueFamily} from '../../selectors/cliques/family';
-import {cliqueDispatch, getCliqueApi} from './family';
+import {cliqueDispatch} from './family';
 import {type ThunkAction} from 'redux-thunk';
 
 import {type RootState} from '../../reducers';
@@ -13,6 +13,7 @@ import {
     type CliqueFamily,
     type StrawberryApi,
     type StrawberryListAttributes,
+    getCliqueApi,
 } from '../../../utils/strawberryControllerApi';
 import {type SettingsThunkAction, setSettingByKey} from '../settings';
 

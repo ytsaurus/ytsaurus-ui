@@ -168,3 +168,11 @@ export const chytApiAction: StrawberryApiType = (action, cluster, params, props)
 export const spytApiAction: StrawberryApiType = (action, cluster, params, props) => {
     return strawberryApi(action, cluster, params, {...props, type: QueryEngine.SPYT});
 };
+
+const cliqueApis: Record<CliqueFamily, StrawberryApiType> = {
+    chyt: chytApiAction,
+};
+
+export function getCliqueApi(family: CliqueFamily) {
+    return cliqueApis[family];
+}

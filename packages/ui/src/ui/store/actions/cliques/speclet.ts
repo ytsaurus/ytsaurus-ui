@@ -1,5 +1,6 @@
+import {getCliqueApi} from '../../../utils/strawberryControllerApi';
 import {selectCliqueFamily} from '../../selectors/cliques/family';
-import {cliqueDispatch, getCliqueApi} from './family';
+import {cliqueDispatch} from './family';
 import {type ThunkAction} from 'redux-thunk';
 
 import CancelHelper, {isCancelled} from '../../../utils/cancel-helper';

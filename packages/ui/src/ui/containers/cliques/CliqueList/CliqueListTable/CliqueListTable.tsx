@@ -30,7 +30,7 @@ import {type CliqueInfo} from '../../../../store/reducers/cliques/list';
 
 import {CLIQUE_TABLE_TITLES} from '../../helpers/clique-list-columns';
 import {OperationPool} from '../../../../components/OperationPool/OperationPool';
-import {useQueryWidgetSidePanel} from '../../../query-tracker/QueryWidget/side-panel';
+import {useQueryWidgetSidePanel} from '../../../../pages/query-tracker/QueryWidget/side-panel';
 
 import {CliqueState} from '../../components/CliqueState/CliqueState';
 

@@ -1,8 +1,11 @@
 import React from 'react';
 import UIFactory from '../../../UIFactory';
-import CliquePage from '../../cliques/CliquePage/CliquePage';
-import {CliqueTopRow} from '../../cliques/CliqueTopRow/CliqueTopRow';
-import {CliquePageContext, type CliquePageDefinition} from '../../cliques/clique-context';
+import CliquePage from '../../../containers/cliques/CliquePage/CliquePage';
+import {CliqueTopRow} from '../../../containers/cliques/CliqueTopRow/CliqueTopRow';
+import {
+    CliquePageContext,
+    type CliquePageDefinition,
+} from '../../../containers/cliques/clique-context';
 import {CreateChytCliqueButton} from '../CreateChytCliqueButton/CreateChytCliqueButton';
 import {useChytSqlAction} from '../hooks/useChytSqlAction';
 import {formatByParams} from '../../../../shared/utils/format';

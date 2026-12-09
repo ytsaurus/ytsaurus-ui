@@ -1,6 +1,6 @@
 import {useCliquePageDefinition} from '../clique-context';
 import {makeCliqueUrl} from '../../../utils/app-url/makeCliqueUrl';
-import {getCliqueApi} from '../../../store/actions/cliques/family';
+import {getCliqueApi} from '../../../utils/strawberryControllerApi';
 import React, {type Key} from 'react';
 import {useDispatch, useSelector} from '../../../store/redux-hooks';
 import {useHistory} from 'react-router';

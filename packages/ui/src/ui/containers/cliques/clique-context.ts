@@ -15,6 +15,7 @@ export type CliquePageDefinition = {
               url?: string;
               title?: string;
           };
+    /** Omit for clique families without a query-log table. */
     getQueryLogsPath?: (alias: string) => string;
 };
 

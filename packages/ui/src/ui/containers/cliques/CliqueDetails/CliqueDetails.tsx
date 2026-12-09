@@ -19,7 +19,7 @@ import {MetaTable, type MetaTableItem} from '@ytsaurus/components';
 import {OperationId} from '../../../components/OperationId/OperationId';
 import {SubjectCard} from '../../../components/SubjectLink/SubjectLink';
 
-import {useQueryWidgetSidePanel} from '../../query-tracker/QueryWidget/side-panel';
+import {useQueryWidgetSidePanel} from '../../../pages/query-tracker/QueryWidget/side-panel';
 
 import {cliqueLoad, cliqueResetCurrentClique} from '../../../store/actions/cliques/clique';
 import i18n from './i18n';
