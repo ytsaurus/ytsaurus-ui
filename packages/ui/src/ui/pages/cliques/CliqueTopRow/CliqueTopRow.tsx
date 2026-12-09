@@ -30,7 +30,7 @@ import './CliqueTopRow.scss';
 
 const block = cn('clique-page-top-row');
 
-function TopRowContent() {
+export function CliqueTopRow() {
     const {title, CreateButton} = useCliquePageDefinition();
     const {family} = useCliquePageDefinition();
     return (
@@ -84,9 +84,7 @@ function CliqueBreadcrumbs() {
 
     const handleBreadcrumbClick = React.useCallback(
         (key: Key) => {
-            history.push(
-                makeCliqueUrl({cluster, family, alias: key === '/' ? undefined : String(key)}),
-            );
+            history.push(makeCliqueUrl({cluster, family, alias: String(key)}));
         },
         [history, cluster, family],
     );
@@ -159,22 +157,10 @@ function CliqueAliasSuggest({
     const {family} = useCliquePageDefinition();
 
     React.useEffect(() => {
-        let active = true;
-        getCliqueApi(family)('list', cluster, {}, {isAdmin})
-            .then((data) => {
-                if (active) {
-                    setItems(data.result.map((item) => ypath.getValue(item)));
-                }
-            })
-            .catch(() => {
-                if (active) {
-                    setItems([]);
-                }
-            });
-        return () => {
-            active = false;
-        };
-    }, [isAdmin, family, cluster]);
+        getCliqueApi(family)('list', cluster, {}, {isAdmin}).then((data) => {
+            setItems(data.result.map((item) => ypath.getValue(item)));
+        });
+    }, [isAdmin]);
 
     return (
         <Suggest
@@ -202,10 +188,4 @@ function CliqueAliasSuggest({
             onBlur={onBlur}
         />
     );
-}
-
-export function CliqueTopRow() {
-    const {family} = useCliquePageDefinition();
-    const cluster = useClusterFromLocation();
-    return <TopRowContent key={`${family}:${cluster}`} />;
 }

@@ -65,13 +65,6 @@ function CliqueSimpleConfirmation({
 }: ConfirmationProps & {action: 'remove' | 'stop'}) {
     const dispatch = useDispatch();
     const family = useSelector(selectCliqueFamily);
-    const mounted = React.useRef(true);
-    React.useEffect(() => {
-        mounted.current = true;
-        return () => {
-            mounted.current = false;
-        };
-    }, []);
     const cluster = useClusterFromLocation();
 
     const [error, setError] = React.useState<YTError | undefined>();
@@ -101,15 +94,11 @@ function CliqueSimpleConfirmation({
                         }
                     })
                     .then(() => {
-                        if (mounted.current) {
-                            onConfirm();
-                            setError(undefined);
-                        }
+                        onConfirm();
+                        setError(undefined);
                     })
                     .catch((cause: any) => {
-                        if (mounted.current) {
-                            setError(cause);
-                        }
+                        setError(cause);
                         throw cause;
                     });
             }}
@@ -141,13 +130,6 @@ function CliqueStartConfirmation({
 }: Omit<ConfirmationProps, 'action'>) {
     const dispatch = useDispatch();
     const family = useSelector(selectCliqueFamily);
-    const mounted = React.useRef(true);
-    React.useEffect(() => {
-        mounted.current = true;
-        return () => {
-            mounted.current = false;
-        };
-    }, []);
     const cluster = useClusterFromLocation();
     const [error, setError] = React.useState();
 
@@ -172,15 +154,11 @@ function CliqueStartConfirmation({
                 const {untracked} = form.getState().values;
                 return dispatch(cliqueListAction(cluster, 'start', {alias, untracked}, {family}))
                     .then(() => {
-                        if (mounted.current) {
-                            onConfirm();
-                            setError(undefined);
-                        }
+                        onConfirm();
+                        setError(undefined);
                     })
                     .catch((cause: any) => {
-                        if (mounted.current) {
-                            setError(cause);
-                        }
+                        setError(cause);
                         throw cause;
                     });
             }}

@@ -1,11 +1,11 @@
 import {selectCliqueColumnsSetting, selectCliqueFamily} from '../../selectors/cliques/family';
-import {cliqueDispatch, createCliqueLoader, getCliqueApi} from './family';
+import {cliqueDispatch, getCliqueApi} from './family';
 import {type ThunkAction} from 'redux-thunk';
 
 import {type RootState} from '../../reducers';
 import {type CliqueListAction} from '../../reducers/cliques/list';
 import {CLIQUE_LIST} from '../../../constants/clique-page';
-import {isCancelled} from '../../../utils/cancel-helper';
+import CancelHelper, {isCancelled} from '../../../utils/cancel-helper';
 import {selectIsAdmin} from '../../selectors/global/is-developer';
 import {selectCliqueListVisibleColumns} from '../../selectors/cliques';
 
@@ -18,7 +18,7 @@ import {type SettingsThunkAction, setSettingByKey} from '../settings';
 
 type CliqueListThunkAction<T> = ThunkAction<Promise<T>, RootState, unknown, CliqueListAction>;
 
-const beginLoad = createCliqueLoader();
+const cancelHelper = new CancelHelper();
 
 export function cliqueLoadList(cluster: string): CliqueListThunkAction<void> {
     return (dispatch, getState) => {
@@ -27,7 +27,6 @@ export function cliqueLoadList(cluster: string): CliqueListThunkAction<void> {
         const dispatchFamily = cliqueDispatch<CliqueListAction>(dispatch, family);
         const state = getState();
         const isAdmin = selectIsAdmin(state);
-        const request = beginLoad(getState);
         const columns = selectCliqueListVisibleColumns(state);
 
         dispatchFamily({type: CLIQUE_LIST.REQUEST});
@@ -38,6 +37,8 @@ export function cliqueLoadList(cluster: string): CliqueListThunkAction<void> {
             'yt_operation_id' as const,
             'creator' as const,
             'state' as const,
+            'health' as const,
+            'health_reason' as const,
             ...columns,
             ...extraColumns,
         ]);
@@ -46,12 +47,9 @@ export function cliqueLoadList(cluster: string): CliqueListThunkAction<void> {
             'list',
             cluster,
             {attributes: [...attributesSet]},
-            {isAdmin, cancelToken: request.cancelToken},
+            {isAdmin, cancelToken: cancelHelper.removeAllAndGenerateNextToken()},
         )
             .then((data) => {
-                if (!request.isCurrent()) {
-                    return;
-                }
                 const items = data?.result?.map(({$value, $attributes = {}}) => {
                     return {
                         alias: $value,
@@ -62,7 +60,7 @@ export function cliqueLoadList(cluster: string): CliqueListThunkAction<void> {
                 dispatchFamily({type: CLIQUE_LIST.SUCCESS, data: {data: {items}}});
             })
             .catch((error) => {
-                if (request.isCurrent() && !isCancelled(error)) {
+                if (!isCancelled(error)) {
                     dispatchFamily({type: CLIQUE_LIST.FAILURE, data: {error}});
                 }
             });

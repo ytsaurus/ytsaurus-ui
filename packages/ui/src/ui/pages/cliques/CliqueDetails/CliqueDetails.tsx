@@ -48,7 +48,7 @@ export function CliqueDetails(props: RouteComponentProps<{alias: string}>) {
     const history = useHistory();
     const cluster = useClusterFromLocation();
 
-    const alias = decodeURIComponent(props.match.params.alias);
+    const {alias} = props.match.params;
     const update = React.useCallback(() => {
         dispatch(cliqueLoad(alias, cluster));
     }, [alias, cluster, dispatch]);

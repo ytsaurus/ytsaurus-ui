@@ -1,9 +1,8 @@
 import {selectCliqueFamily} from '../../selectors/cliques/family';
-import {selectCliqueCurrentAlias} from '../../selectors/cliques';
-import {cliqueDispatch, createCliqueLoader, getCliqueApi} from './family';
+import {cliqueDispatch, getCliqueApi} from './family';
 import {type ThunkAction} from 'redux-thunk';
 
-import {isCancelled} from '../../../utils/cancel-helper';
+import CancelHelper, {isCancelled} from '../../../utils/cancel-helper';
 import {wrapApiPromiseByToaster} from '../../../utils/utils';
 import {type CliqueOptionsAction} from '../../reducers/cliques/options';
 import {type RootState} from '../../reducers';
@@ -16,7 +15,7 @@ import {cliqueLoadCliqueSpeclet} from './speclet';
 
 type OptionsThunkAction = ThunkAction<Promise<void>, RootState, unknown, CliqueOptionsAction>;
 
-const beginLoad = createCliqueLoader();
+const cancelHelper = new CancelHelper();
 
 export function cliqueLoadCliqueOptions(
     alias: string,
@@ -29,27 +28,27 @@ export function cliqueLoadCliqueOptions(
         const state = getState();
         const cluster = selectCluster(state);
         const isAdmin = selectIsAdmin(state);
-        const request = beginLoad(getState);
         dispatchFamily({type: CLIQUE_OPTIONS.REQUEST, data: {dataAlias: alias}});
 
-        const requestOptions = {isAdmin, cancelToken: request.cancelToken, skipErrorToast: true};
+        const requestOptions = {
+            isAdmin,
+            cancelToken: cancelHelper.removeAllAndGenerateNextToken(),
+            skipErrorToast: true,
+        };
 
         return wrapApiPromiseByToaster(api('describe_options', cluster, {alias}, requestOptions), {
-            toasterName: 'cliqueLoadCliqueOptions_' + alias,
+            toasterName: `${family}LoadCliqueOptions_` + alias,
             skipSuccessToast: true,
             skipErrorToast: !showTooltipError,
         })
             .then((data) => {
-                if (!request.isCurrent()) {
-                    return;
-                }
                 dispatchFamily({
                     type: CLIQUE_OPTIONS.SUCCESS,
                     data: {data: data.result, dataAlias: alias},
                 });
             })
             .catch((error) => {
-                if (request.isCurrent() && !isCancelled(error)) {
+                if (!isCancelled(error)) {
                     dispatchFamily({type: CLIQUE_OPTIONS.FAILURE, data: {error}});
                 }
             });
@@ -85,13 +84,6 @@ export function cliqueEditOptions(
             {alias, options_to_set, options_to_remove},
             {isAdmin},
         ).then(() => {
-            if (
-                selectCliqueFamily(getState()) !== family ||
-                selectCluster(getState()) !== cluster ||
-                selectCliqueCurrentAlias(getState()) !== alias
-            ) {
-                return;
-            }
             dispatch(cliqueLoadCliqueOptions(alias));
             dispatch(cliqueLoad(alias));
             dispatch(cliqueLoadCliqueSpeclet(alias));

@@ -51,7 +51,7 @@ function useSpecletData({
     const dispatch = useDispatch();
     const alias = useSelector(selectCliqueCurrentAlias);
 
-    React.useEffect(() => {
+    React.useMemo(() => {
         if (alias && !skipLoad) {
             dispatch(cliqueLoadCliqueOptions(alias, showTooltipError));
         }
@@ -202,7 +202,7 @@ function CliqueSpecletEditDialog({
         linkPoolWithPoolTree(groups);
 
         return groups;
-    }, [data, allowEdit, unipikaSettings, defaultPoolTree]);
+    }, [data, allowEdit, unipikaSettings]);
 
     return (
         <React.Fragment>
@@ -253,10 +253,7 @@ function CliqueSpecletEditDialog({
                         .then(() => {
                             setError(undefined);
                         })
-                        .catch((e: YTError) => {
-                            setError(e);
-                            throw e;
-                        });
+                        .catch((e: any) => setError(e));
                 }}
                 fields={fields}
                 initialValues={initialValues}

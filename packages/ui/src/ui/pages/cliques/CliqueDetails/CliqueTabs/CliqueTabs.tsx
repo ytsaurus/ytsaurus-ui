@@ -25,31 +25,22 @@ export function CliqueTabs({className}: {className?: string}) {
     const [logsExist, setLogsExist] = useState(false);
 
     const cliqueMonitoring = getMonitoring({cluster: ytCluster, alias: cliqueAlias});
-    const logsPath = cliqueAlias ? getQueryLogsPath?.(cliqueAlias) : undefined;
+    const logsPath = getQueryLogsPath?.(cliqueAlias);
 
     useEffect(() => {
-        let active = true;
-        setLogsExist(false);
         const checkLogsExist = async (path: string) => {
             try {
                 const {value} = await ytApiV4.exists({path});
-                if (active) {
-                    setLogsExist(value);
-                }
+                setLogsExist(value);
             } catch {
-                if (active) {
-                    setLogsExist(false);
-                }
+                setLogsExist(false);
             }
         };
 
-        if (logsPath) {
+        if (cliqueAlias && logsPath) {
             checkLogsExist(logsPath);
         }
-        return () => {
-            active = false;
-        };
-    }, [ytCluster, logsPath]);
+    }, [cliqueAlias]);
 
     const tabProps = React.useMemo(() => {
         const {component, url, title} = cliqueMonitoring ?? {};
@@ -81,7 +72,7 @@ export function CliqueTabs({className}: {className?: string}) {
                 [CliquePageTab.QUERY_LOGS]: i18n('tab-name_query-logs'),
             },
         );
-    }, [ytCluster, match.url, cliqueMonitoring, logsExist, logsPath]);
+    }, [ytCluster, cliqueAlias, match.url, cliqueMonitoring]);
 
     const allowMonitoring = Boolean(cliqueMonitoring?.component);
     return (

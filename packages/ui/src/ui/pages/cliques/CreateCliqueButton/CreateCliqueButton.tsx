@@ -45,7 +45,7 @@ export function getDefaultCreationValues(
     resources: CreationOptions['resources'],
 ) {
     return {
-        instance_count: resources?.instanceCount.default_value ?? 1,
+        instance_count: resources ? resources.instanceCount.default_value : 1,
         tree: [defaultPoolTree],
         runAfterCreation: true,
     };
@@ -64,13 +64,6 @@ export function CreateCliqueButton<T extends CliqueCreationValues>({
     const unipikaSettings = useErrorYsonSettings();
     const {load, loading, options} = useCreationOptions(cluster, isAdmin, family);
     const resources = options?.resources;
-    const mounted = React.useRef(true);
-    React.useEffect(() => {
-        mounted.current = true;
-        return () => {
-            mounted.current = false;
-        };
-    }, []);
     const resourceFieldSettings = {allowEdit: true, unipikaSettings};
 
     const [error, setError] = React.useState<YTError | undefined>();
@@ -100,11 +93,10 @@ export function CreateCliqueButton<T extends CliqueCreationValues>({
                             className={block('create-dialog')}
                             headerProps={{title: i18n('action_create-clique')}}
                             onClose={() => setVisible(false)}
-                            onAdd={async (form) => {
+                            onAdd={(form) => {
                                 const {values} = form.getState();
-                                try {
-                                    await onCreate(values);
-                                    if (mounted.current) {
+                                return onCreate(values)
+                                    .then(() => {
                                         setError(undefined);
                                         history.push(
                                             makeCliqueUrl({
@@ -114,13 +106,11 @@ export function CreateCliqueButton<T extends CliqueCreationValues>({
                                                 tab: CliquePageTab.SPECLET,
                                             }),
                                         );
-                                    }
-                                } catch (e) {
-                                    if (mounted.current) {
-                                        setError(e as YTError);
-                                    }
-                                    throw e;
-                                }
+                                    })
+                                    .catch((e) => {
+                                        setError(e);
+                                        return Promise.reject(e);
+                                    });
                             }}
                             fields={[
                                 {

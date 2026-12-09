@@ -11,10 +11,10 @@ export function makeCliqueUrl({
     alias?: string;
     tab?: string;
 }) {
-    const base = `/${encodeURI(cluster)}/${family}`;
-    if (!alias) {
+    const base = `/${cluster}/${family}`;
+    if (alias === undefined) {
         return base;
     }
-    const path = `${base}/${encodeURIComponent(alias)}`;
+    const path = `${base}/${alias}`;
     return tab ? `${path}/${tab}` : path;
 }

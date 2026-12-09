@@ -1,6 +1,6 @@
 import {type CliqueFamily} from '../../../utils/strawberryControllerApi';
 import {selectCliqueFamily} from '../../selectors/cliques/family';
-import {cliqueDispatch, createCliqueLoader, getCliqueApi} from './family';
+import {cliqueDispatch, getCliqueApi} from './family';
 import {type ThunkAction} from 'redux-thunk';
 
 import {CLIQUE_DETAILS} from '../../../constants/clique-page';
@@ -8,18 +8,17 @@ import {type RootState} from '../../reducers';
 import {type CliqueAction} from '../../reducers/cliques/clique';
 import {selectCluster} from '../../selectors/global';
 import {selectIsAdmin} from '../../selectors/global/is-developer';
-import {isCancelled} from '../../../utils/cancel-helper';
+import CancelHelper, {isCancelled} from '../../../utils/cancel-helper';
 
 type CliqueThunkAction<T = void> = ThunkAction<T, RootState, unknown, CliqueAction>;
 
-const beginLoad = createCliqueLoader();
+const cancelHelper = new CancelHelper();
 
 export function cliqueLoad(alias: string, routeCluster?: string): CliqueThunkAction {
     return (dispatch, getState) => {
         const family = selectCliqueFamily(getState());
         const api = getCliqueApi(family);
         const dispatchFamily = cliqueDispatch<CliqueAction>(dispatch, family);
-        const request = beginLoad(getState);
         dispatchFamily({type: CLIQUE_DETAILS.REQUEST, data: {currentClique: alias}});
         const state = getState();
         const cluster = routeCluster ?? selectCluster(state);
@@ -30,21 +29,18 @@ export function cliqueLoad(alias: string, routeCluster?: string): CliqueThunkAct
             {alias},
             {
                 isAdmin,
-                cancelToken: request.cancelToken,
+                cancelToken: cancelHelper.removeAllAndGenerateNextToken(),
                 skipErrorToast: true,
             },
         )
             .then((data) => {
-                if (!request.isCurrent()) {
-                    return;
-                }
                 dispatchFamily({
                     type: CLIQUE_DETAILS.SUCCESS,
                     data: {data: data.result},
                 });
             })
             .catch((error) => {
-                if (request.isCurrent() && !isCancelled(error)) {
+                if (!isCancelled(error)) {
                     dispatchFamily({type: CLIQUE_DETAILS.FAILURE, data: {error}});
                 }
             });
