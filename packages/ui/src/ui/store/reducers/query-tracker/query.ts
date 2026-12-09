@@ -24,7 +24,7 @@ import {
     UPDATE_QUERY_ITEM,
 } from './query-tracker-contants';
 import {cleanupQueryForDraft} from '../../../types/query-tracker/query';
-import {type ChytInfo} from '../chyt/list';
+import {type CliqueInfo} from '../cliques/list';
 
 export interface QueryState {
     sessionRevision: number;
@@ -40,7 +40,7 @@ export interface QueryState {
     dirtySinceLastSubmit: boolean;
     cliqueLoading: boolean;
     clusterLoading: boolean;
-    cliqueMap: Record<string, Record<string, ChytInfo[]>>;
+    cliqueMap: Record<string, Record<string, CliqueInfo[]>>;
     state: 'init' | 'loading' | 'ready' | 'error';
 }
 
@@ -277,7 +277,7 @@ export type SetQueryClusterClique = ActionD<
     {
         cluster: string;
         engine: QueryEngine.SPYT | QueryEngine.CHYT;
-        items: ChytInfo[];
+        items: CliqueInfo[];
     }
 >;
 

@@ -7,7 +7,7 @@ import {selectCluster} from '../../../../../../store/selectors/global';
 import {selectServicesTypeFilter} from '../../../../../../store/selectors/dashboard2/services';
 import {
     selectFavouriteBundles,
-    selectFavouriteChyt,
+    selectFavouriteCliques,
 } from '../../../../../../store/selectors/favourites';
 
 import {type ServicesWidgetProps} from '../types';
@@ -20,7 +20,7 @@ export function useServicesWidget(props: ServicesWidgetProps) {
     const type = useSelector((state: RootState) => selectServicesTypeFilter(state, props.id));
 
     const favouriteBundles = useSelector(selectFavouriteBundles);
-    const favouriteCliques = useSelector(selectFavouriteChyt);
+    const favouriteCliques = useSelector(selectFavouriteCliques);
 
     const {data, isLoading, isFetching, error} = useServicesQuery({
         type,
