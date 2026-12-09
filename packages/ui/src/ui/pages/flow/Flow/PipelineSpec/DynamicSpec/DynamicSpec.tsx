@@ -26,6 +26,12 @@ import {
     type tanstack,
     useTable,
 } from '../../../../../components/DataTableGravity';
+import {useSelector} from '../../../../../store/redux-hooks';
+import {
+    selectFlowDynamicSpecData,
+    selectFlowDynamicSpecPath,
+} from '../../../../../store/selectors/flow/specs';
+import {selectFlowSpecYsonSettings} from '../../../../../store/selectors/thor/unipika';
 import {Markdown} from '../../../../../components/Markdown/Markdown';
 import {Yson} from '../../../../../components/Yson/Yson';
 import {YsonWithScroll} from '../../../../../components/Yson/YsonWithScroll';
@@ -85,11 +91,6 @@ export type DynamicSpecProps = {
     onReset: (version: Int64) => Promise<void>;
 };
 
-const PatchDiffContext = React.createContext<{base: unknown; settings: UnipikaSettings}>({
-    base: undefined,
-    settings: {},
-});
-
 function PatchSection({
     showLabel,
     hideLabel,
@@ -123,7 +124,9 @@ function PatchSection({
 function PatchDiffCell({
     row: {original: patch},
 }: tanstack.CellContext<FlowDynamicSpecPatch, unknown>) {
-    const {base, settings} = React.useContext(PatchDiffContext);
+    const settings = useSelector(selectFlowSpecYsonSettings);
+    const pipelinePath = useSelector(selectFlowDynamicSpecPath);
+    const version = useSelector((state) => selectFlowDynamicSpecData(state)?.version);
     return (
         <Flex direction="column" gap={2} className={block('diff')}>
             {patch.zero_diff === true && (
@@ -148,13 +151,18 @@ function PatchDiffCell({
                     settings={{...settings, format: 'json', compact: false, break: true}}
                 />
             </PatchSection>
-            {patch.zero_diff !== true && (
+            {patch.zero_diff !== true && pipelinePath && version !== undefined && (
                 <PatchSection
                     showLabel={i18n('action_show-diff')}
                     hideLabel={i18n('action_hide-diff')}
                 >
                     <React.Suspense fallback={<Loader />}>
-                        <DynamicSpecPatchDiff base={base} patch={patch} settings={settings} />
+                        <DynamicSpecPatchDiff
+                            pipelinePath={pipelinePath}
+                            version={String(ypath.getValue(version))}
+                            patch={patch}
+                            settings={settings}
+                        />
                     </React.Suspense>
                 </PatchSection>
             )}
@@ -345,15 +353,13 @@ export function DynamicSpec({
                             >
                                 {i18n('action_reset-patches')}
                             </Button>
-                            <PatchDiffContext.Provider value={{base: data.spec, settings}}>
-                                <DataTableGravity
-                                    table={table}
-                                    className={block('patches-table')}
-                                    headerCellClassName={(header) =>
-                                        header.column.id === 'diff' ? block('diff-column') : ''
-                                    }
-                                />
-                            </PatchDiffContext.Provider>
+                            <DataTableGravity
+                                table={table}
+                                className={block('patches-table')}
+                                headerCellClassName={(header) =>
+                                    header.column.id === 'diff' ? block('diff-column') : ''
+                                }
+                            />
                         </>
                     ) : (
                         <Text as="p">{i18n('context_no-patches')}</Text>

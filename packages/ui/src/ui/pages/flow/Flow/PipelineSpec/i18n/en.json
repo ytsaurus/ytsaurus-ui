@@ -21,6 +21,7 @@
   "field_commit": "Commit",
   "field_revision": "Revision",
   "value_patches": "Patches",
+  "context_patch-version-changed": "The specification changed. Refresh the patch list to see the diff.",
   "context_patch-order": "Patches are applied from top to bottom: later rows can cover earlier changes.",
   "context_no-patches": "No active patches.",
   "title_zero-diff": "Zero-diff patch",

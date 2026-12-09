@@ -201,7 +201,18 @@ test('PipelineDynamicSpec: Monaco hover still works after patch editors are disp
     page,
     router,
 }) => {
-    await router.use(dynamicSpecHandler(fourChangesSnapshot));
+    let baseReads = 0;
+    await router.use(
+        http.put('*/api/v4/flow_execute', async ({request}) => {
+            if (
+                requestParameters(request).flow_command === 'get-pipeline-dynamic-spec' &&
+                (await request.clone().json()).view === 'base'
+            ) {
+                baseReads++;
+            }
+        }),
+        dynamicSpecHandler(fourChangesSnapshot),
+    );
     await mount(
         <>
             <PipelineDynamicSpecStories.FourChanges />
@@ -214,6 +225,7 @@ test('PipelineDynamicSpec: Monaco hover still works after patch editors are disp
     await toggles.first().click();
     await toggles.last().click();
     await expect(editors).toHaveCount(2);
+    expect(baseReads).toBe(1);
     await toggles.first().click();
     await expect(editors).toHaveCount(1);
     await page.getByRole('radio', {name: 'Base', exact: true}).click();
@@ -221,6 +233,36 @@ test('PipelineDynamicSpec: Monaco hover still works after patch editors are disp
     await page.getByRole('button', {name: 'Create hover'}).click();
     await expect(page.getByText('Hover created', {exact: true})).toBeVisible();
 });
+
+for (const scenario of ['version change', 'read error'] as const) {
+    test(`PipelineDynamicSpec: patch preview stays available after a base ${scenario}`, async ({
+        mount,
+        page,
+        router,
+    }) => {
+        await router.use(
+            http.put('*/api/v4/flow_execute', async ({request}) => {
+                if (requestParameters(request).flow_command !== 'get-pipeline-dynamic-spec') return;
+                if ((await request.clone().json()).view !== 'base') return;
+                return scenario === 'version change'
+                    ? Response.json({version: '1923307469208162015', spec: {}})
+                    : Response.json({code: 1, message: 'Base read failed'}, {status: 500});
+            }),
+            dynamicSpecHandler(snapshot),
+        );
+        await mount(<PipelineDynamicSpecStories.Patches />);
+        await page.getByRole('radio', {name: 'Patches', exact: true}).click();
+        const row = page.getByRole('row').filter({hasText: PATCH_ID});
+        const preview = row.getByRole('region', {name: 'Hide preview'});
+        await expect(preview).toContainText('1001');
+        await row.getByRole('button', {name: 'Show diff'}).click();
+        await expect(row.getByRole('region', {name: 'Hide diff'})).toContainText(
+            scenario === 'version change' ? 'The specification changed' : 'Base read failed',
+        );
+        await expect(row.getByTestId('dynamic-spec-patch-diff')).toHaveCount(0);
+        await expect(preview).toContainText('1001');
+    });
+}
 
 test('PipelineDynamicSpec: a refresh keeps an unchanged diff editor mounted', async ({
     mount,
@@ -237,7 +279,7 @@ test('PipelineDynamicSpec: a refresh keeps an unchanged diff editor mounted', as
     const diff = page.getByTestId('dynamic-spec-patch-diff').first();
     await expect(diff.locator('.line-insert').first()).toBeVisible();
     const editor = await diff.locator('.monaco-diff-editor').elementHandle();
-    const nextVersion = {$type: 'int64', $value: '1923307469208162015'};
+    const timestamp = '2026-11-02T18:00:00Z';
     await page.evaluate(
         (data) => {
             (
@@ -247,9 +289,15 @@ test('PipelineDynamicSpec: a refresh keeps an unchanged diff editor mounted', as
                 payload: {data, supported_features: ['dynamic_spec_patches']},
             });
         },
-        {spec: snapshot.base_spec, patches: snapshot.patches, version: nextVersion},
+        {
+            patches: [{...snapshot.patches[0], timestamp}, ...snapshot.patches.slice(1)],
+            version: snapshot.version,
+        },
     );
-    await expect(page.getByText(nextVersion.$value, {exact: true})).toBeVisible();
+    await expect(page.getByRole('row').filter({hasText: PATCH_ID}).locator('time')).toHaveAttribute(
+        'datetime',
+        timestamp,
+    );
     expect(await editor?.evaluate((node) => node.isConnected)).toBe(true);
 });
 
@@ -333,7 +381,7 @@ for (const theme of ['light', 'dark'] as const) {
                 'Time',
                 '',
             ]);
-            expect(reads).toEqual(['effective', 'base', 'patches', 'base']);
+            expect(reads).toEqual(['effective', 'base', 'patches']);
             const first = page.getByRole('row').filter({hasText: PATCH_ID});
             const second = page.getByRole('row').filter({hasText: VERSION});
             const toggle = second.getByRole('button', {name: /^(Show|Hide) diff$/});
@@ -350,6 +398,7 @@ for (const theme of ['light', 'dark'] as const) {
             await expect(first.getByTestId('dynamic-spec-patch-diff')).toHaveCount(0);
             const diff = second.getByTestId('dynamic-spec-patch-diff');
             await expect(diff.locator('.line-delete').filter({hasText: '30s'})).toBeVisible();
+            expect(reads).toEqual(['effective', 'base', 'patches', 'base']);
             await expect(diff.locator('.line-insert').first()).toBeVisible();
             await expect(diff.locator('.insert-sign, .delete-sign')).toHaveCount(0);
             await expect(diff.locator('.original [role="textbox"]')).toHaveAttribute(

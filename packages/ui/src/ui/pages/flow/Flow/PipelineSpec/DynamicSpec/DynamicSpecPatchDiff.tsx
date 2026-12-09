@@ -1,8 +1,12 @@
 import React from 'react';
-import {useThemeValue} from '@gravity-ui/uikit';
+import {Text, useThemeValue} from '@gravity-ui/uikit';
 import * as monaco from 'monaco-editor/editor/editor.api';
 
 import {type FlowDynamicSpecPatch} from '../../../../../../shared/yt-types';
+import ypath from '../../../../../common/thor/ypath';
+import Loader from '../../../../../components/Loader/Loader';
+import {YTErrorBlock} from '../../../../../containers/Block/Block';
+import {useFlowDynamicSpecBaseQuery} from '../../../../../store/api/yt/flow';
 import {useIntersectionEntry} from '../../../../../hooks/use-intersection';
 import {MONACO_THEMES} from '../../../../../components/MonacoEditor/MonacoEditorThemes';
 import {type UnipikaSettings} from '../../../../../components/Yson/StructuredYson/StructuredYsonTypes';
@@ -11,11 +15,30 @@ import {
     formatDynamicSpecFragment,
 } from '../../../../../utils/flow/dynamic-spec';
 
+import i18n from '../i18n';
 import {restoreMonacoHoverDelegate} from './restoreMonacoHoverDelegate';
 
 type Props = {base: unknown; patch: FlowDynamicSpecPatch; settings: UnipikaSettings};
 
-export default function DynamicSpecPatchDiff({base, patch, settings}: Props) {
+export default function DynamicSpecPatchDiff({
+    pipelinePath,
+    version,
+    patch,
+    settings,
+}: Omit<Props, 'base'> & {pipelinePath: string; version: string}) {
+    const {currentData, error} = useFlowDynamicSpecBaseQuery({
+        parameters: {pipeline_path: pipelinePath},
+        version,
+    });
+    if (error) return <YTErrorBlock error={error} />;
+    if (!currentData) return <Loader />;
+    if (String(ypath.getValue(currentData.version)) !== version) {
+        return <Text color="secondary">{i18n('context_patch-version-changed')}</Text>;
+    }
+    return <PatchDiffEditor base={currentData.spec} patch={patch} settings={settings} />;
+}
+
+function PatchDiffEditor({base, patch, settings}: Props) {
     const [element, setElement] = React.useState<HTMLDivElement | null>(null);
     const visible = useIntersectionEntry({
         element,

@@ -131,24 +131,12 @@ export function loadFlowDynamicSpec(
                           data: {view, ...(view === 'effective' ? {blame: true} : {})},
                           cancellation: cancelHelper.saveCancelToken,
                       });
-            let spec = 'spec' in data ? data.spec : undefined;
-            if ('patches' in data && data.patches.length) {
-                const base = await ytApiV4.flowExecute<'get-pipeline-dynamic-spec'>({
-                    parameters: {...parameters, flow_command: 'get-pipeline-dynamic-spec'},
-                    data: {view: 'base'},
-                    cancellation: cancelHelper.saveCancelToken,
-                });
-                if (String(ypath.getValue(base.version)) !== String(ypath.getValue(data.version))) {
-                    throw new Error('Dynamic specification changed while reading patches.');
-                }
-                spec = base.spec;
-            }
             dispatch(
                 dynamicSpecActions.onSuccess({
                     supported_features,
                     data: {
                         version: data.version,
-                        spec,
+                        spec: 'spec' in data ? data.spec : undefined,
                         ...('blame' in data && data.blame
                             ? {
                                   blame: Object.fromEntries(
