@@ -1,13 +1,13 @@
-import React, {type FC, type MouseEvent, useState} from 'react';
+import React, {type FC, type MouseEvent} from 'react';
 import {useSelector} from '../../../store/redux-hooks';
 import {Icon} from '@gravity-ui/uikit';
 import Button from '../../../components/Button/Button';
 import Modal from '../../../components/Modal/Modal';
-import {selectIsQueryTextDirty} from '../../../store/selectors/query-tracker/query';
 import FilePlusIcon from '@gravity-ui/icons/svgs/file-plus.svg';
 import {Page} from '../../../../shared/constants/settings';
 import {selectCluster} from '../../../store/selectors/global';
 import i18n from './i18n';
+import {useNewQueryPrompt} from './useNewQueryPrompt';
 
 export const NewQueryPromt = (props: {
     cancel: () => void;
@@ -31,28 +31,12 @@ type Props = {
 };
 
 export const NewQueryButton: FC<Props> = ({onClick, hideText}) => {
-    const dirtyQuery = useSelector(selectIsQueryTextDirty);
-    const [visible, setVisible] = useState(false);
     const cluster = useSelector(selectCluster);
+    const {requestNewQuery, promptProps} = useNewQueryPrompt(onClick);
 
     const handleClick = (e: MouseEvent<HTMLAnchorElement>) => {
         e.preventDefault();
-
-        if (dirtyQuery) {
-            setVisible(true);
-        } else {
-            onClick();
-        }
-    };
-
-    const handleConfirm = () => {
-        onClick();
-
-        setVisible(false);
-    };
-
-    const handleCancel = () => {
-        setVisible(false);
+        requestNewQuery();
     };
 
     return (
@@ -68,7 +52,7 @@ export const NewQueryButton: FC<Props> = ({onClick, hideText}) => {
                 <Icon data={FilePlusIcon} size={16} />
                 {!hideText && i18n('action_new')}
             </Button>
-            <NewQueryPromt confirm={handleConfirm} cancel={handleCancel} visible={visible} />
+            <NewQueryPromt {...promptProps} />
         </React.Fragment>
     );
 };
