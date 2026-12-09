@@ -22,6 +22,7 @@ import {useQueryACO} from '../QueryACO/useQueryACO';
 import cn from 'bem-cn-lite';
 
 import './QueryTracker.scss';
+import {QueryTabWorkspace} from './QueryTabWorkspace';
 import {QueryEditorSplit} from './QueryEditorSplit';
 import {selectFileEditor} from '../../../store/selectors/query-tracker/queryFilesForm';
 import {selectNavigationCluster} from '../../../store/selectors/query-tracker/queryNavigation';
@@ -29,7 +30,10 @@ import {setSettingByKey} from '../../../store/actions/settings';
 import {CellPreviewModal} from '../../../containers/CellPreviewModal/CellPreviewModal';
 import {SET_QUERY_PARAMS} from '../../../store/reducers/query-tracker/query-tracker-contants';
 import {RedirectConfirmModal} from '../../../components/RedirectConfirmModal';
-import {selectLastUserChoiceQueryEngine} from '../../../store/selectors/settings/settings-queries';
+import {
+    selectLastUserChoiceQueryEngine,
+    selectSettingsQueryTrackerNewQueriesView,
+} from '../../../store/selectors/settings/settings-queries';
 import i18n from './i18n';
 
 const b = cn('query-tracker-page');
@@ -112,6 +116,7 @@ export default function QueryTracker({match}: Props) {
     const {isQueriesListSidebarVisible, toggleQueriesListSideBarToggle} =
         useQueriesListSidebarToggle();
     const isQueryStateDirty = useSelector(selectIsQueryTextDirty);
+    const useNewView = useSelector(selectSettingsQueryTrackerNewQueriesView);
     const fileEditor = useSelector(selectFileEditor);
     usePreventUnload({shouldListen: isQueryStateDirty});
     const [sizes, setSize] = useState(initialSizes);
@@ -137,6 +142,14 @@ export default function QueryTracker({match}: Props) {
         loadQueryTrackerInfo();
     }, []);
 
+    const editor = (
+        <QueryEditorSplit
+            fileEditorFullWidth={fileEditor.isFullWidth}
+            fileEditorVisible={fileEditor.isOpen}
+            onStartQuery={goToCreatedQuery}
+        />
+    );
+
     return (
         <>
             <Switch>
@@ -151,12 +164,8 @@ export default function QueryTracker({match}: Props) {
                     minSize={minSize}
                     getInitialSizes={getSize}
                 >
-                    {isQueriesListSidebarVisible && <LazyQueriesList />}
-                    <QueryEditorSplit
-                        fileEditorFullWidth={fileEditor.isFullWidth}
-                        fileEditorVisible={fileEditor.isOpen}
-                        onStartQuery={goToCreatedQuery}
-                    />
+                    <>{isQueriesListSidebarVisible && <LazyQueriesList />}</>
+                    {useNewView ? <QueryTabWorkspace>{editor}</QueryTabWorkspace> : editor}
                 </FlexSplitPane>
             </QueriesPooling>
             <CellPreviewModal />

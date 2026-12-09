@@ -1,0 +1,12 @@
+.query-tab-workspace {
+    min-width: 0;
+
+    .qp-query-tabs__start-actions {
+        padding-right: var(--g-spacing-1);
+    }
+
+    &__panel {
+        position: relative;
+        min-height: 0;
+    }
+}
