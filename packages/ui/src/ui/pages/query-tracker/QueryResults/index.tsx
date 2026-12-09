@@ -29,7 +29,7 @@ import {ProgressTab} from '../querieskit/QueryResults/ProgressTab/ProgressTab';
 
 import './index.scss';
 import {ErrorTree} from './ErrorTree';
-import {QueryProgress} from './QueryResultActions/QueryProgress';
+import {QueryProgress, getQueryProgressItems} from './QueryResultActions/QueryProgress';
 import {useDispatch, useSelector} from '../../../store/redux-hooks';
 import {
     selectActiveQueryResultTab,
@@ -164,6 +164,9 @@ export const QueryResults = memo<Props>(function QueryResults({
         tabActions = <PlanActions value={planView} onUpdate={setPlanView} />;
     }
 
+    const progressItems = getQueryProgressItems(query);
+    const progress = progressItems.length ? <QueryProgress items={progressItems} /> : null;
+
     if (useNewView) {
         return (
             <QueryResultsPanel
@@ -174,6 +177,7 @@ export const QueryResults = memo<Props>(function QueryResults({
                 activeTabId={activeTabId}
                 onTabChange={onTabChange}
                 renderTabContent={getTabContent}
+                statusContent={progress}
                 headerActions={
                     <>
                         {!minimized && tabActions}
@@ -195,7 +199,7 @@ export const QueryResults = memo<Props>(function QueryResults({
                     {layoutControls}
                 </div>
             </div>
-            <QueryProgress query={query} />
+            {progress}
             <NotRenderUntilFirstVisible className={b('result', {minimized})} hide={minimized}>
                 <TabProvider value={activeTabId || ''} onUpdate={onTabChange}>
                     <div className={b('header')}>
