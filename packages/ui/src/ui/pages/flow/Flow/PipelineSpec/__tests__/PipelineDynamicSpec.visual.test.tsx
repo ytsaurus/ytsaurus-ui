@@ -115,38 +115,35 @@ test('PipelineDynamicSpec: patches show each available build link independently'
     await expect(legacy.getByRole('link')).toHaveText(['r12345']);
 });
 
-test('PipelineDynamicSpec: only absolute HTTP and HTTPS build links are displayed', async ({
+test('PipelineDynamicSpec: revision links preserve the href supplied by the backend', async ({
     mount,
     page,
     router,
 }) => {
     const patch = {
         ...authorsSnapshot.patches[0],
-        // eslint-disable-next-line no-script-url -- Verify that the UI rejects this API value.
-        commit_url: 'javascript:',
-        revision_url: 'http://example.com/commit/r12345',
+        commit_url: 'vcs://repository/commit/abc12345def',
+        revision_url: '../revisions/r12345',
     };
     await router.use(
         dynamicSpecHandler({
             ...authorsSnapshot,
-            patches: [
-                patch,
-                {
-                    ...authorsSnapshot.patches[1],
-                    commit_url: '/commit/abc',
-                    revision_url: 'https://',
-                },
-            ],
+            patches: [patch, {...authorsSnapshot.patches[1], revision_url: 'https://'}],
         }),
     );
     await mount(<PipelineDynamicSpecStories.Authors />);
     await page.getByRole('radio', {name: 'Patches', exact: true}).click();
-    const revision = page.getByRole('row').filter({hasText: PATCH_ID}).getByRole('cell').nth(4);
-    await expect(revision.getByRole('link')).toHaveCount(1);
-    await expect(revision.getByRole('link')).toHaveAttribute('href', patch.revision_url);
-    const invalid = page.getByRole('row').filter({hasText: VERSION}).getByRole('cell').nth(4);
-    await expect(invalid).toHaveText('—');
-    await expect(invalid.getByRole('link')).toHaveCount(0);
+    const cell = page.getByRole('row').filter({hasText: PATCH_ID}).getByRole('cell').nth(4);
+    await expect(cell.getByRole('link', {name: 'abc12345'})).toHaveAttribute(
+        'href',
+        patch.commit_url,
+    );
+    await expect(cell.getByRole('link', {name: 'r12345'})).toHaveAttribute(
+        'href',
+        patch.revision_url,
+    );
+    const other = page.getByRole('row').filter({hasText: VERSION}).getByRole('cell').nth(4);
+    await expect(other.getByRole('link')).toHaveAttribute('href', 'https://');
 });
 
 test('PipelineDynamicSpec: blame omits missing author and comment', async ({

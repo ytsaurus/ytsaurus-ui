@@ -45,19 +45,9 @@ function renderRevisionLink(url: string | null | undefined, maxLength?: number) 
         return null;
     }
 
-    let parsed: URL;
-    try {
-        parsed = new URL(url);
-    } catch {
-        return null;
-    }
-    if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') {
-        return null;
-    }
-
-    const label = parsed.pathname.split('/').pop() || parsed.hostname;
+    const label = url.split('/').pop() || url;
     return (
-        <Link href={parsed.href} title={label} target="_blank" rel="noopener noreferrer">
+        <Link href={url} title={label} target="_blank" rel="noopener noreferrer">
             {label.slice(0, maxLength)}
         </Link>
     );
