@@ -17,6 +17,7 @@ type Props = {
     onTabChange: (tabId: string) => void;
     renderTabContent: (tabId: QueryResultTab, active: boolean) => ReactNode;
     headerActions: ReactNode;
+    statusContent: ReactNode;
     resultViewMode: ResultMode;
     setResultViewMode: React.Dispatch<React.SetStateAction<ResultMode>>;
 };
@@ -29,6 +30,7 @@ export const QueryResultsPanel = ({
     onTabChange,
     renderTabContent,
     headerActions,
+    statusContent,
     resultViewMode,
     setResultViewMode,
 }: Props) => {
@@ -48,6 +50,7 @@ export const QueryResultsPanel = ({
                 author: query.user,
             }}
             headerActions={headerActions}
+            statusContent={statusContent}
             expanded={resultViewMode === 'full'}
             collapsed={resultViewMode === 'minimized'}
             onCollapsedChange={(collapsed) => setResultViewMode(collapsed ? 'minimized' : 'split')}
