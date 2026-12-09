@@ -31,17 +31,23 @@ export function cliqueLoadCliqueOptions(
         const isAdmin = selectIsAdmin(state);
         dispatchFamily({type: CLIQUE_OPTIONS.REQUEST, data: {dataAlias: alias}});
 
-        const requestOptions = {
-            isAdmin,
-            cancelToken: cancelHelper.removeAllAndGenerateNextToken(),
-            skipErrorToast: true,
-        };
-
-        return wrapApiPromiseByToaster(api('describe_options', cluster, {alias}, requestOptions), {
-            toasterName: `${family}LoadCliqueOptions_` + alias,
-            skipSuccessToast: true,
-            skipErrorToast: !showTooltipError,
-        })
+        return wrapApiPromiseByToaster(
+            api(
+                'describe_options',
+                cluster,
+                {alias},
+                {
+                    isAdmin,
+                    cancelToken: cancelHelper.removeAllAndGenerateNextToken(),
+                    skipErrorToast: true,
+                },
+            ),
+            {
+                toasterName: `${family}LoadCliqueOptions_` + alias,
+                skipSuccessToast: true,
+                skipErrorToast: !showTooltipError,
+            },
+        )
             .then((data) => {
                 dispatchFamily({
                     type: CLIQUE_OPTIONS.SUCCESS,

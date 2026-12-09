@@ -19,15 +19,13 @@ export function chytCliqueCreate(params: {
     runAfterCreation: boolean;
 }): CliqueListThunkAction<void> {
     return (dispatch, getState) => {
-        const family = 'chyt';
-        const api = chytApiAction;
         const state = getState();
         const cluster = params.cluster ?? selectCluster(state);
         const isAdmin = selectIsAdmin(state);
 
         const {alias, runAfterCreation, pool, instance_count, instance_cpu, instance_total_memory} =
             params;
-        return api(
+        return chytApiAction(
             'create',
             cluster,
             {
@@ -42,7 +40,7 @@ export function chytCliqueCreate(params: {
             },
             {isAdmin, successTitle: i18n('alert_clique-created', {alias})},
         ).finally(() => {
-            dispatch(refreshCliqueList(cluster, family));
+            dispatch(refreshCliqueList(cluster, 'chyt'));
         });
     };
 }

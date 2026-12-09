@@ -34,10 +34,7 @@ export function cliqueLoad(alias: string, routeCluster?: string): CliqueThunkAct
             },
         )
             .then((data) => {
-                dispatchFamily({
-                    type: CLIQUE_DETAILS.SUCCESS,
-                    data: {data: data.result},
-                });
+                dispatchFamily({type: CLIQUE_DETAILS.SUCCESS, data: {data: data.result}});
             })
             .catch((error) => {
                 if (!isCancelled(error)) {
