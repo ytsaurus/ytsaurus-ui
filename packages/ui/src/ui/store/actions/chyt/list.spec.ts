@@ -1,5 +1,5 @@
 import {chytApiAction} from '../../../utils/strawberryControllerApi';
-import {chytCliqueCreate} from '../cliques/list';
+import {chytCliqueCreate} from './create';
 
 jest.mock('../../../utils/strawberryControllerApi', () => ({chytApiAction: jest.fn()}));
 jest.mock('../../../utils/cancel-helper', () => ({
@@ -9,7 +9,7 @@ jest.mock('../../../utils/cancel-helper', () => ({
 }));
 jest.mock('../../../store/selectors/global', () => ({selectCluster: () => 'test-cluster'}));
 jest.mock('../../../store/selectors/global/is-developer', () => ({selectIsAdmin: () => false}));
-jest.mock('../../../store/selectors/cliques', () => ({selectChytListVisibleColumns: () => []}));
+jest.mock('../../../store/selectors/cliques', () => ({selectCliqueListVisibleColumns: () => []}));
 jest.mock('../settings', () => ({setSettingByKey: jest.fn()}));
 jest.mock('../cliques/i18n', () => ({__esModule: true, default: () => 'Clique created'}));
 

@@ -6,7 +6,7 @@ import {
     type StrawberryCliqueHealthType,
     type StrawberryCliqueStateType,
 } from '../../../../utils/strawberryControllerApi';
-import i18nChytValues from '../../i18n-clique-values';
+import i18nCliqueValues from '../../i18n-clique-values';
 
 const THEME_MAP: Partial<
     Record<
@@ -30,7 +30,7 @@ export function CliqueState({
         format.NO_VALUE
     ) : (
         <Label
-            text={i18nChytValues(`state-value_${state}`)}
+            text={i18nCliqueValues(`state-value_${state}`)}
             theme={THEME_MAP[state]}
             hideTitle
             capitalize

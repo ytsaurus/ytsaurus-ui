@@ -1,12 +1,18 @@
 import axios from 'axios';
 
-import {chytApiAction} from '../../../utils/strawberryControllerApi';
+import {chytApiAction, getCliqueApi} from '../../../utils/strawberryControllerApi';
 import {loadCreationOptions} from './creation-options-api';
 
-jest.mock('../../../utils/strawberryControllerApi', () => ({chytApiAction: jest.fn()}));
+jest.mock('../../../utils/strawberryControllerApi', () => ({
+    chytApiAction: jest.fn(),
+    getCliqueApi: jest.fn(),
+}));
 const api = jest.mocked(chytApiAction);
 
-beforeEach(() => jest.resetAllMocks());
+beforeEach(() => {
+    jest.resetAllMocks();
+    jest.mocked(getCliqueApi).mockReturnValue(api);
+});
 
 it('requests controller defaults without alias and preserves configured values', async () => {
     const cancelToken = axios.CancelToken.source().token;
@@ -34,7 +40,7 @@ it('requests controller defaults without alias and preserves configured values',
             },
         ],
     });
-    const options = await loadCreationOptions('test-cluster', true, cancelToken);
+    const options = await loadCreationOptions('test-cluster', true, cancelToken, 'chyt');
     expect(api).toHaveBeenCalledWith(
         'describe_default_options',
         'test-cluster',
@@ -57,7 +63,7 @@ it('requests controller defaults without alias and preserves configured values',
 it('does not request creation options when describe does not advertise the command', async () => {
     api.mockResolvedValueOnce({commands: [{name: 'describe_options'}], clusters: []});
     await expect(
-        loadCreationOptions('old-cluster', false, axios.CancelToken.source().token),
+        loadCreationOptions('old-cluster', false, axios.CancelToken.source().token, 'chyt'),
     ).resolves.toEqual({});
     expect(api).toHaveBeenCalledTimes(1);
     expect(api.mock.calls[0][0]).toBe('describe');
@@ -67,7 +73,7 @@ it('propagates request errors', async () => {
     const error = new Error('Controller request failed');
     api.mockRejectedValueOnce(error);
     await expect(
-        loadCreationOptions('test-cluster', false, axios.CancelToken.source().token),
+        loadCreationOptions('test-cluster', false, axios.CancelToken.source().token, 'chyt'),
     ).rejects.toBe(error);
 });
 
@@ -75,7 +81,7 @@ it('propagates request cancellation', async () => {
     const source = axios.CancelToken.source();
     source.cancel();
     api.mockRejectedValue(source.token.reason);
-    await expect(loadCreationOptions('test-cluster', false, source.token)).rejects.toBe(
+    await expect(loadCreationOptions('test-cluster', false, source.token, 'chyt')).rejects.toBe(
         source.token.reason,
     );
 });

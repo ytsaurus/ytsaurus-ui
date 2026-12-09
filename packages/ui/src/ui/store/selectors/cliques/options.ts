@@ -1,5 +1,8 @@
+import {selectCliqueState} from './family';
 import {type RootState} from '../../reducers';
 
-export const selectChytOptionsData = (state: RootState) => state.chyt.options.data;
-export const selectChytOptionsDataAlias = (state: RootState) => state.chyt.options.dataAlias;
-export const selectChytOptionsError = (state: RootState) => state.chyt.options.error;
+export const selectCliqueOptionsData = (state: RootState) => selectCliqueState(state).options.data;
+export const selectCliqueOptionsDataAlias = (state: RootState) =>
+    selectCliqueState(state).options.dataAlias;
+export const selectCliqueOptionsError = (state: RootState) =>
+    selectCliqueState(state).options.error;

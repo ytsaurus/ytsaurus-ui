@@ -1,8 +1,8 @@
 import i18n from './i18n';
 
-import {type ChytInfo} from '../../../store/reducers/cliques/list';
+import {type CliqueInfo} from '../../../store/reducers/cliques/list';
 
-export const CHYT_TABLE_TITLES = {
+export const CLIQUE_TABLE_TITLES = {
     get alias() {
         return i18n('field_alias');
     },
@@ -51,4 +51,4 @@ export const CHYT_TABLE_TITLES = {
     get yt_operation_start_time() {
         return i18n('field_yt_operation_start_time');
     },
-} satisfies Record<keyof ChytInfo, string>;
+} satisfies Record<keyof CliqueInfo, string>;

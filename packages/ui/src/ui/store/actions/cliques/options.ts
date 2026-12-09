@@ -1,36 +1,38 @@
+import {getCliqueApi} from '../../../utils/strawberryControllerApi';
+import {selectCliqueFamily} from '../../selectors/cliques/family';
+import {cliqueDispatch} from './family';
 import {type ThunkAction} from 'redux-thunk';
 
 import CancelHelper, {isCancelled} from '../../../utils/cancel-helper';
 import {wrapApiPromiseByToaster} from '../../../utils/utils';
-import {type ChytCliqueOptionsAction} from '../../reducers/cliques/options';
+import {type CliqueOptionsAction} from '../../reducers/cliques/options';
 import {type RootState} from '../../reducers';
 import {selectCluster} from '../../selectors/global';
 import {selectIsAdmin} from '../../selectors/global/is-developer';
-import {
-    type StrawberryListAttributes,
-    type StrawberryListResponseItem,
-    chytApiAction,
-} from '../../../utils/strawberryControllerApi';
-import {CHYT_OPTIONS} from '../../../constants/clique-page';
-import {chytCliqueLoad} from './clique';
-import {chytLoadCliqueSpeclet} from './speclet';
 
-type OptionsThunkAction = ThunkAction<Promise<void>, RootState, unknown, ChytCliqueOptionsAction>;
+import {CLIQUE_OPTIONS} from '../../../constants/clique-page';
+import {cliqueLoad} from './clique';
+import {cliqueLoadCliqueSpeclet} from './speclet';
+
+type OptionsThunkAction = ThunkAction<Promise<void>, RootState, unknown, CliqueOptionsAction>;
 
 const cancelHelper = new CancelHelper();
 
-export function chytLoadCliqueOptions(
+export function cliqueLoadCliqueOptions(
     alias: string,
     showTooltipError?: boolean,
 ): OptionsThunkAction {
     return (dispatch, getState) => {
+        const family = selectCliqueFamily(getState());
+        const api = getCliqueApi(family);
+        const dispatchFamily = cliqueDispatch<CliqueOptionsAction>(dispatch, family);
         const state = getState();
         const cluster = selectCluster(state);
         const isAdmin = selectIsAdmin(state);
-        dispatch({type: CHYT_OPTIONS.REQUEST, data: {dataAlias: alias}});
+        dispatchFamily({type: CLIQUE_OPTIONS.REQUEST, data: {dataAlias: alias}});
 
         return wrapApiPromiseByToaster(
-            chytApiAction(
+            api(
                 'describe_options',
                 cluster,
                 {alias},
@@ -41,52 +43,57 @@ export function chytLoadCliqueOptions(
                 },
             ),
             {
-                toasterName: 'chytLoadCliqueOptions_' + alias,
+                toasterName: `${family}LoadCliqueOptions_` + alias,
                 skipSuccessToast: true,
                 skipErrorToast: !showTooltipError,
             },
         )
             .then((data) => {
-                dispatch({type: CHYT_OPTIONS.SUCCESS, data: {data: data.result, dataAlias: alias}});
+                dispatchFamily({
+                    type: CLIQUE_OPTIONS.SUCCESS,
+                    data: {data: data.result, dataAlias: alias},
+                });
             })
             .catch((error) => {
                 if (!isCancelled(error)) {
-                    dispatch({type: CHYT_OPTIONS.FAILURE, data: {error}});
+                    dispatchFamily({type: CLIQUE_OPTIONS.FAILURE, data: {error}});
                 }
             });
     };
 }
 
-export function chytEditOptions(
+export function cliqueEditOptions(
     alias: string,
-    options: Required<StrawberryListResponseItem>['$attributes'],
+    options: Record<string, unknown>,
 ): OptionsThunkAction {
     return (dispatch, getState) => {
+        const family = selectCliqueFamily(getState());
+        const api = getCliqueApi(family);
         const state = getState();
         const cluster = selectCluster(state);
         const isAdmin = selectIsAdmin(state);
 
-        const options_to_remove: Array<StrawberryListAttributes> = [];
+        const options_to_remove: Array<string> = [];
         const options_to_set: typeof options = {};
 
         Object.keys(options).forEach((k) => {
-            const key = k as StrawberryListAttributes;
+            const key = k;
             if (options[key] === undefined) {
                 options_to_remove.push(key);
             } else {
-                options_to_set[key] = options[key] as any;
+                options_to_set[key] = options[key];
             }
         });
 
-        return chytApiAction(
+        return api(
             'edit_options',
             cluster,
             {alias, options_to_set, options_to_remove},
             {isAdmin},
         ).then(() => {
-            dispatch(chytLoadCliqueOptions(alias));
-            dispatch(chytCliqueLoad(alias));
-            dispatch(chytLoadCliqueSpeclet(alias));
+            dispatch(cliqueLoadCliqueOptions(alias));
+            dispatch(cliqueLoad(alias));
+            dispatch(cliqueLoadCliqueSpeclet(alias));
         });
     };
 }

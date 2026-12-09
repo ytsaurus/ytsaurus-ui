@@ -1,65 +1,64 @@
+import {useCliquePageDefinition} from '../../clique-context';
 import React, {useEffect, useState} from 'react';
 import {Redirect, Route, Switch, useRouteMatch} from 'react-router';
 import {useSelector} from '../../../../store/redux-hooks';
 
-import {formatByParams} from '../../../../../shared/utils/format';
-
-import {ChytCliquePageTab} from '../../../../constants/clique-page';
+import {CliquePageTab} from '../../../../constants/clique-page';
 import Tabs from '../../../../components/Tabs/Tabs';
 import {selectCluster} from '../../../../store/selectors/global';
-import {selectChytCurrentAlias} from '../../../../store/selectors/cliques';
+import {selectCliqueCurrentAlias} from '../../../../store/selectors/cliques';
 import {makeTabProps} from '../../../../utils';
-import UIFactory from '../../../../UIFactory';
+
 import {ytApiV4} from '../../../../rum/rum-wrap-api';
 
-import {ChytPageCliqueAcl} from '../CliqueAcl/CliqueAcl';
-import {ChytPageCliqueSpeclet} from '../CliqueSpeclet/CliqueSpeclet';
-import {ChytPageCliqueMonitoring} from '../CliqueMonitoring/CliqueMonitoring';
+import {CliqueAcl} from '../CliqueAcl/CliqueAcl';
+import {CliqueSpeclet} from '../CliqueSpeclet/CliqueSpeclet';
+import {CliqueMonitoring} from '../CliqueMonitoring/CliqueMonitoring';
 import i18n from '../i18n';
 
-export function ChytPageCliqueTabs({className}: {className?: string}) {
+export function CliqueTabs({className}: {className?: string}) {
+    const {getMonitoring, getQueryLogsPath} = useCliquePageDefinition();
     const match = useRouteMatch();
 
     const ytCluster = useSelector(selectCluster);
-    const chytAlias = useSelector(selectChytCurrentAlias);
+    const cliqueAlias = useSelector(selectCliqueCurrentAlias);
     const [logsExist, setLogsExist] = useState(false);
 
-    const chytMonitoring = UIFactory.getMonitoringComponentForChyt();
-
-    const logsPath = `//sys/strawberry/chyt/${chytAlias}/artifacts/system_log_tables/query_log/latest`;
+    const cliqueMonitoring = getMonitoring({cluster: ytCluster, alias: cliqueAlias});
+    const logsPath = getQueryLogsPath?.(cliqueAlias);
 
     useEffect(() => {
-        const checkLogsExist = async () => {
+        const checkLogsExist = async (path: string) => {
             try {
-                const {value} = await ytApiV4.exists({path: logsPath});
+                const {value} = await ytApiV4.exists({path});
                 setLogsExist(value);
             } catch {
                 setLogsExist(false);
             }
         };
 
-        if (chytAlias) {
-            checkLogsExist();
+        if (cliqueAlias && logsPath) {
+            checkLogsExist(logsPath);
         }
-    }, [chytAlias]);
+    }, [cliqueAlias]);
 
     const tabProps = React.useMemo(() => {
-        const {component, urlTemplate, title} = chytMonitoring ?? {};
-        const useTemplate = urlTemplate && !component;
+        const {component, url, title} = cliqueMonitoring ?? {};
+        const useTemplate = url && !component;
         return makeTabProps(
             match.url,
-            ChytCliquePageTab,
+            CliquePageTab,
             {
-                [ChytCliquePageTab.MONITORING]: useTemplate
+                [CliquePageTab.MONITORING]: useTemplate
                     ? {
                           show: true,
                           external: true,
-                          url: formatByParams(urlTemplate, {ytCluster, chytAlias}),
+                          url,
                           title,
                       }
                     : {show: Boolean(component)},
-                [ChytCliquePageTab.QUERY_LOGS]: {
-                    show: logsExist,
+                [CliquePageTab.QUERY_LOGS]: {
+                    show: Boolean(logsPath) && logsExist,
                     external: true,
                     url: `/${ytCluster}/navigation?path=${logsPath}`,
                     routed: false,
@@ -67,36 +66,30 @@ export function ChytPageCliqueTabs({className}: {className?: string}) {
             },
             undefined,
             {
-                [ChytCliquePageTab.ACL]: i18n('tab-name_acl'),
-                [ChytCliquePageTab.SPECLET]: i18n('tab-name_speclet'),
-                [ChytCliquePageTab.MONITORING]: i18n('tab-name_monitoring'),
-                [ChytCliquePageTab.QUERY_LOGS]: i18n('tab-name_query-logs'),
+                [CliquePageTab.ACL]: i18n('tab-name_acl'),
+                [CliquePageTab.SPECLET]: i18n('tab-name_speclet'),
+                [CliquePageTab.MONITORING]: i18n('tab-name_monitoring'),
+                [CliquePageTab.QUERY_LOGS]: i18n('tab-name_query-logs'),
             },
         );
-    }, [ytCluster, chytAlias, match.url, chytMonitoring]);
+    }, [ytCluster, cliqueAlias, match.url, cliqueMonitoring]);
 
-    const allowMonitoring = Boolean(chytMonitoring?.component);
+    const allowMonitoring = Boolean(cliqueMonitoring?.component);
     return (
         <React.Fragment>
             <Tabs className={className} {...tabProps} routed />
             <Switch>
                 {allowMonitoring && (
                     <Route
-                        path={`${match.url}/${ChytCliquePageTab.MONITORING}`}
-                        component={ChytPageCliqueMonitoring}
+                        path={`${match.url}/${CliquePageTab.MONITORING}`}
+                        component={CliqueMonitoring}
                     />
                 )}
-                <Route
-                    path={`${match.url}/${ChytCliquePageTab.SPECLET}`}
-                    component={ChytPageCliqueSpeclet}
-                />
-                <Route
-                    path={`${match.url}/${ChytCliquePageTab.ACL}`}
-                    component={ChytPageCliqueAcl}
-                />
+                <Route path={`${match.url}/${CliquePageTab.SPECLET}`} component={CliqueSpeclet} />
+                <Route path={`${match.url}/${CliquePageTab.ACL}`} component={CliqueAcl} />
                 <Redirect
                     to={`${match.url}/${
-                        allowMonitoring ? ChytCliquePageTab.MONITORING : ChytCliquePageTab.SPECLET
+                        allowMonitoring ? CliquePageTab.MONITORING : CliquePageTab.SPECLET
                     }`}
                 />
             </Switch>

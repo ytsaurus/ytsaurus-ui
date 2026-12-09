@@ -1,33 +1,40 @@
+import {selectCliqueColumnsSetting, selectCliqueFamily} from '../../selectors/cliques/family';
+import {cliqueDispatch} from './family';
 import {type ThunkAction} from 'redux-thunk';
 
 import {type RootState} from '../../reducers';
-import {type ChytListAction} from '../../reducers/cliques/list';
-import {CHYT_LIST} from '../../../constants/clique-page';
+import {type CliqueListAction} from '../../reducers/cliques/list';
+import {CLIQUE_LIST} from '../../../constants/clique-page';
 import CancelHelper, {isCancelled} from '../../../utils/cancel-helper';
-import {selectCluster} from '../../../store/selectors/global';
-import {selectIsAdmin} from '../../../store/selectors/global/is-developer';
-import {selectChytListVisibleColumns} from '../../selectors/cliques';
+import {selectIsAdmin} from '../../selectors/global/is-developer';
+import {selectCliqueListVisibleColumns} from '../../selectors/cliques';
 
-import {type StrawberryApi, chytApiAction} from '../../../utils/strawberryControllerApi';
+import {
+    type CliqueFamily,
+    type StrawberryApi,
+    type StrawberryListAttributes,
+    getCliqueApi,
+} from '../../../utils/strawberryControllerApi';
 import {type SettingsThunkAction, setSettingByKey} from '../settings';
 
-import i18n from './i18n';
-
-type ChytListThunkAction<T> = ThunkAction<Promise<T>, RootState, unknown, ChytListAction>;
+type CliqueListThunkAction<T> = ThunkAction<Promise<T>, RootState, unknown, CliqueListAction>;
 
 const cancelHelper = new CancelHelper();
 
-export function chytLoadList(cluster: string): ChytListThunkAction<void> {
+export function cliqueLoadList(cluster: string): CliqueListThunkAction<void> {
     return (dispatch, getState) => {
+        const family = selectCliqueFamily(getState());
+        const api = getCliqueApi(family);
+        const dispatchFamily = cliqueDispatch<CliqueListAction>(dispatch, family);
         const state = getState();
         const isAdmin = selectIsAdmin(state);
-        const columns = selectChytListVisibleColumns(state);
+        const columns = selectCliqueListVisibleColumns(state);
 
-        dispatch({type: CHYT_LIST.REQUEST});
+        dispatchFamily({type: CLIQUE_LIST.REQUEST});
 
         const extraColumns = -1 === columns.indexOf('pool') ? ['pool' as const] : [];
 
-        const attributesSet = new Set([
+        const attributesSet = new Set<StrawberryListAttributes>([
             'yt_operation_id' as const,
             'creator' as const,
             'state' as const,
@@ -37,7 +44,7 @@ export function chytLoadList(cluster: string): ChytListThunkAction<void> {
             ...extraColumns,
         ]);
 
-        return chytApiAction(
+        return api(
             'list',
             cluster,
             {attributes: [...attributesSet]},
@@ -51,89 +58,64 @@ export function chytLoadList(cluster: string): ChytListThunkAction<void> {
                     };
                 });
 
-                dispatch({type: CHYT_LIST.SUCCESS, data: {data: {items}}});
+                dispatchFamily({type: CLIQUE_LIST.SUCCESS, data: {data: {items}}});
             })
             .catch((error) => {
                 if (!isCancelled(error)) {
-                    dispatch({type: CHYT_LIST.FAILURE, data: {error}});
+                    dispatchFamily({type: CLIQUE_LIST.FAILURE, data: {error}});
                 }
             });
     };
 }
 
-function refreshChytList(cluster: string): ChytListThunkAction<void> {
+export function refreshCliqueList(
+    cluster: string,
+    family: CliqueFamily,
+): CliqueListThunkAction<void> {
     return async (dispatch, getState) => {
-        if (getState().global.paramsCluster === cluster) {
-            await dispatch(chytLoadList(cluster));
+        if (
+            getState().global.paramsCluster === cluster &&
+            selectCliqueFamily(getState()) === family
+        ) {
+            await dispatch(cliqueLoadList(cluster));
         }
     };
 }
 
-export function chytListAction<
+export function cliqueListAction<
     T extends StrawberryApi['action'],
     ApiItem extends StrawberryApi & {action: T} = StrawberryApi & {action: T},
 >(
     cluster: string,
     action: T,
     params: ApiItem['params'],
-    {skipLoadList}: {skipLoadList?: boolean} = {},
-): ChytListThunkAction<ApiItem['response']> {
+    {skipLoadList, family: requestedFamily}: {skipLoadList?: boolean; family?: CliqueFamily} = {},
+): CliqueListThunkAction<ApiItem['response']> {
     return (dispatch, getState) => {
+        const family = requestedFamily ?? selectCliqueFamily(getState());
+        const api = getCliqueApi(family);
         const state = getState();
         const isAdmin = selectIsAdmin(state);
 
-        return chytApiAction(action, cluster, params, {isAdmin}).then((d) => {
+        return api(action, cluster, params, {isAdmin}).then((d) => {
             if (!skipLoadList) {
-                dispatch(refreshChytList(cluster));
+                dispatch(refreshCliqueList(cluster, family));
             }
             return d;
         });
     };
 }
 
-export function chytCliqueCreate(params: {
-    cluster?: string;
-    alias: string;
-    instance_count: number;
-    instance_cpu?: number;
-    instance_total_memory?: number;
-    pool: string;
-    runAfterCreation: boolean;
-}): ChytListThunkAction<void> {
-    return (dispatch, getState) => {
-        const state = getState();
-        const cluster = params.cluster ?? selectCluster(state);
-        const isAdmin = selectIsAdmin(state);
-
-        const {alias, runAfterCreation, pool, instance_count, instance_cpu, instance_total_memory} =
-            params;
-        return chytApiAction(
-            'create',
-            cluster,
-            {
-                alias,
-                speclet_options: {
-                    active: runAfterCreation && Boolean(pool),
-                    instance_count,
-                    ...(instance_cpu !== undefined ? {instance_cpu} : undefined),
-                    ...(instance_total_memory !== undefined ? {instance_total_memory} : undefined),
-                    ...(pool ? {pool} : undefined),
-                },
-            },
-            {isAdmin, successTitle: i18n('alert_clique-created', {alias})},
-        ).finally(() => {
-            dispatch(refreshChytList(cluster));
-        });
-    };
-}
-
-export function chytSetVisibleColumns(
+export function cliqueSetVisibleColumns(
     cluster: string,
     columns: Array<string>,
 ): SettingsThunkAction {
-    return (dispatch) => {
-        return dispatch(setSettingByKey('global::chyt::list_columns', columns)).then(() => {
-            dispatch(refreshChytList(cluster));
-        });
+    return (dispatch, getState) => {
+        const family = selectCliqueFamily(getState());
+        return dispatch(setSettingByKey(selectCliqueColumnsSetting(getState()), columns)).then(
+            () => {
+                dispatch(refreshCliqueList(cluster, family));
+            },
+        );
     };
 }
