@@ -40,7 +40,7 @@ import {queryTracker} from './query-tracker';
 import aiChat from './ai/chatSlice';
 import {odinPageInfo, odinRootPageInfo} from '../../pages/odin/lazy';
 import {hasOdinPage} from '../../config';
-import {chyt} from './chyt';
+import {chyt} from './cliques';
 import {getMainLocations} from '../../store/location.main';
 import {flow} from '../../store/reducers/flow';
 import {rootApi} from '../../store/api';
