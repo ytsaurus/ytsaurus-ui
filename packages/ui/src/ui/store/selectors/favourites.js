@@ -17,7 +17,7 @@ import {selectActiveAccount} from '../../store/selectors/accounts/accounts';
 import {selectPool, selectTree} from '../../store/selectors/scheduling/scheduling';
 import {selectTabletsActiveBundle} from './tablet_cell_bundles';
 import {selectChaosActiveBundle} from './chaos_cell_bundles';
-import {selectChytCurrentAlias} from './chyt';
+import {selectChytCurrentAlias} from './cliques';
 
 //************* Selectors for Accounts *****************
 
