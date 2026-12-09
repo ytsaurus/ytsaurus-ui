@@ -1,4 +1,5 @@
 import React from 'react';
+import {selectCliqueFamily} from '../../../store/selectors/cliques/family';
 import {useClusterFromLocation} from '../../../hooks/use-cluster';
 import cn from 'bem-cn-lite';
 
@@ -9,24 +10,30 @@ import format from '../../../common/hammer/format';
 import {YTDFDialog, makeErrorFields} from '../../../containers/Dialog';
 import {Bold} from '@ytsaurus/components';
 import {type YTError} from '../../../types';
-import {useDispatch} from '../../../store/redux-hooks';
-import {chytListAction} from '../../../store/actions/cliques/list';
+import {useDispatch, useSelector} from '../../../store/redux-hooks';
+import {cliqueListAction} from '../../../store/actions/cliques/list';
 
 import './CliqueConfirmation.scss';
 
 import i18n from './i18n';
 
-const block = cn('chyt-confirmation');
+const block = cn('clique-confirmation');
 
-export type ChytConfirmationProps = {
+export type CliqueConfirmationProps = {
     action: 'remove' | 'start' | 'stop';
     alias: string;
     pool?: string;
     onClose: () => void;
-    onAction?: (action: ChytConfirmationProps['action']) => void;
+    onAction?: (action: CliqueConfirmationProps['action']) => void;
 };
 
-export function ChytConfirmation({action, alias, pool, onClose, onAction}: ChytConfirmationProps) {
+export function CliqueConfirmation({
+    action,
+    alias,
+    pool,
+    onClose,
+    onAction,
+}: CliqueConfirmationProps) {
     const onConfirm = () => {
         if (action) {
             onAction?.(action);
@@ -35,9 +42,9 @@ export function ChytConfirmation({action, alias, pool, onClose, onAction}: ChytC
     switch (action) {
         case 'stop':
         case 'remove':
-            return <ChytSimpleConfirmation {...{alias, action, onClose, onConfirm}} />;
+            return <CliqueSimpleConfirmation {...{alias, action, onClose, onConfirm}} />;
         case 'start':
-            return <ChytStartConfirmation {...{alias, onClose, onConfirm, pool}} />;
+            return <CliqueStartConfirmation {...{alias, onClose, onConfirm, pool}} />;
         default:
             return null;
     }
@@ -50,13 +57,14 @@ type ConfirmationProps = {
     onConfirm: () => void;
 };
 
-function ChytSimpleConfirmation({
+function CliqueSimpleConfirmation({
     alias,
     action,
     onClose,
     onConfirm,
 }: ConfirmationProps & {action: 'remove' | 'stop'}) {
     const dispatch = useDispatch();
+    const family = useSelector(selectCliqueFamily);
     const cluster = useClusterFromLocation();
 
     const [error, setError] = React.useState<YTError | undefined>();
@@ -77,10 +85,10 @@ function ChytSimpleConfirmation({
                 textApply: i18n(`action_${action}`),
             }}
             onAdd={() => {
-                return dispatch(chytListAction(cluster, 'stop', {alias}))
+                return dispatch(cliqueListAction(cluster, 'stop', {alias}, {family}))
                     .then(() => {
                         if (action === 'remove') {
-                            return dispatch(chytListAction(cluster, 'remove', {alias}));
+                            return dispatch(cliqueListAction(cluster, 'remove', {alias}, {family}));
                         } else {
                             return null;
                         }
@@ -114,13 +122,14 @@ type StartFormValues = {
     untracked: boolean;
 };
 
-function ChytStartConfirmation({
+function CliqueStartConfirmation({
     alias,
     onClose,
     pool,
     onConfirm,
 }: Omit<ConfirmationProps, 'action'>) {
     const dispatch = useDispatch();
+    const family = useSelector(selectCliqueFamily);
     const cluster = useClusterFromLocation();
     const [error, setError] = React.useState();
 
@@ -143,7 +152,7 @@ function ChytStartConfirmation({
             initialValues={{pool}}
             onAdd={(form) => {
                 const {untracked} = form.getState().values;
-                return dispatch(chytListAction(cluster, 'start', {alias, untracked}))
+                return dispatch(cliqueListAction(cluster, 'start', {alias, untracked}, {family}))
                     .then(() => {
                         onConfirm();
                         setError(undefined);

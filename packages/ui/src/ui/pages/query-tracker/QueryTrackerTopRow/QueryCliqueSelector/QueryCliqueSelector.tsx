@@ -2,11 +2,11 @@ import React, {type FC, useMemo} from 'react';
 import {QueryCliqueItem} from './QueryCliqueItem';
 import {QuerySelector} from '../QuerySelector';
 import {Flex, Select} from '@gravity-ui/uikit';
-import {type ChytInfo} from '../../../../store/reducers/cliques/list';
+import {type CliqueInfo} from '../../../../store/reducers/cliques/list';
 
 type Props = {
     loading: boolean;
-    cliqueList: ChytInfo[];
+    cliqueList: CliqueInfo[];
     value: string | undefined;
     placeholder?: string;
     onChange: (alias: string) => void;

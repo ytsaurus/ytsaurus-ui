@@ -7,6 +7,7 @@ export function CreationOptionsTestComponent({context}: {context: 'cluster' | 'a
     const {load, loading, options} = useCreationOptions(
         context === 'cluster' && !original ? 'other' : 'original',
         context === 'admin' ? original : true,
+        'chyt',
     );
 
     let status = 'Idle';

@@ -1,9 +1,9 @@
 import {type ActionD, type YTError} from '../../../types';
 import {mergeStateOnClusterChange} from '../utils';
-import {CHYT_OPTIONS} from '../../../constants/clique-page';
+import {CLIQUE_OPTIONS} from '../../../constants/clique-page';
 import {type StrawberryDescribeOptionsType} from '../../../utils/strawberryControllerApi';
 
-export type ChytCliqueOptionsState = {
+export type CliqueOptionsState = {
     loaded: boolean;
     loading: boolean;
     error: YTError | undefined;
@@ -12,7 +12,7 @@ export type ChytCliqueOptionsState = {
     data: StrawberryDescribeOptionsType | undefined;
 };
 
-const initialState: ChytCliqueOptionsState = {
+const initialState: CliqueOptionsState = {
     loaded: false,
     loading: false,
     error: undefined,
@@ -20,27 +20,27 @@ const initialState: ChytCliqueOptionsState = {
     data: undefined,
 };
 
-function reducer(state = initialState, action: ChytCliqueOptionsAction) {
+function reducer(state = initialState, action: CliqueOptionsAction) {
     switch (action.type) {
-        case CHYT_OPTIONS.REQUEST:
+        case CLIQUE_OPTIONS.REQUEST:
             return {
                 ...(state.dataAlias !== action.data.dataAlias ? initialState : state),
                 ...action.data,
                 error: undefined,
                 loading: true,
             };
-        case CHYT_OPTIONS.SUCCESS:
+        case CLIQUE_OPTIONS.SUCCESS:
             return {...state, ...action.data, loading: false, loaded: true, error: undefined};
-        case CHYT_OPTIONS.FAILURE:
+        case CLIQUE_OPTIONS.FAILURE:
             return {...state, ...action.data, loading: false};
         default:
             return state;
     }
 }
 
-export type ChytCliqueOptionsAction =
-    | ActionD<typeof CHYT_OPTIONS.REQUEST, Pick<ChytCliqueOptionsState, 'dataAlias'>>
-    | ActionD<typeof CHYT_OPTIONS.SUCCESS, Pick<ChytCliqueOptionsState, 'data' | 'dataAlias'>>
-    | ActionD<typeof CHYT_OPTIONS.FAILURE, Pick<ChytCliqueOptionsState, 'error'>>;
+export type CliqueOptionsAction =
+    | ActionD<typeof CLIQUE_OPTIONS.REQUEST, Pick<CliqueOptionsState, 'dataAlias'>>
+    | ActionD<typeof CLIQUE_OPTIONS.SUCCESS, Pick<CliqueOptionsState, 'data' | 'dataAlias'>>
+    | ActionD<typeof CLIQUE_OPTIONS.FAILURE, Pick<CliqueOptionsState, 'error'>>;
 
 export default mergeStateOnClusterChange(initialState, {}, reducer);

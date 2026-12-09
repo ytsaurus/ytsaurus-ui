@@ -7,7 +7,7 @@ import {
     selectAccountsNS,
     selectBundlesNS,
     selectChaosBundlesNS,
-    selectChytNS,
+    selectCliqueNS,
     selectClusterNS,
     selectGetSetting,
     selectSchedulingNS,
@@ -17,7 +17,7 @@ import {selectActiveAccount} from '../../store/selectors/accounts/accounts';
 import {selectPool, selectTree} from '../../store/selectors/scheduling/scheduling';
 import {selectTabletsActiveBundle} from './tablet_cell_bundles';
 import {selectChaosActiveBundle} from './chaos_cell_bundles';
-import {selectChytCurrentAlias} from './cliques';
+import {selectCliqueCurrentAlias} from './cliques';
 
 //************* Selectors for Accounts *****************
 
@@ -38,20 +38,20 @@ export const selectIsActiveAccountInFavourites = createSelector(
     prepareIsInFavourites,
 );
 
-export const selectFavouriteChyt = createSelector(
-    [selectGetSetting, selectChytNS],
+export const selectFavouriteCliques = createSelector(
+    [selectGetSetting, selectCliqueNS],
     prepareFavourites,
 );
 
-export const selectLastVisitedChyt = createSelector(
-    [selectGetSetting, selectChytNS],
+export const selectLastVisitedCliques = createSelector(
+    [selectGetSetting, selectCliqueNS],
     prepareLastVisited,
 );
 
-export const selectPopularChyt = createSelector([selectLastVisitedChyt], preparePopulars);
+export const selectPopularCliques = createSelector([selectLastVisitedCliques], preparePopulars);
 
 export const selectIsActiveCliqueInFavourites = createSelector(
-    [selectChytCurrentAlias, selectFavouriteChyt],
+    [selectCliqueCurrentAlias, selectFavouriteCliques],
     prepareIsInFavourites,
 );
 

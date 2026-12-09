@@ -16,21 +16,24 @@ import {
 
 import {useUpdater} from '../../../../hooks/use-updater';
 
-import {selectChytCurrentAlias} from '../../../../store/selectors/cliques';
+import {selectCliqueCurrentAlias} from '../../../../store/selectors/cliques';
 import {
-    selectChytOptionsData,
-    selectChytOptionsDataAlias,
-    selectChytOptionsError,
+    selectCliqueOptionsData,
+    selectCliqueOptionsDataAlias,
+    selectCliqueOptionsError,
 } from '../../../../store/selectors/cliques/options';
 import {selectEditJsonYsonSettings} from '../../../../store/selectors/thor/unipika';
-import {chytLoadCliqueSpeclet} from '../../../../store/actions/cliques/speclet';
-import {chytEditOptions, chytLoadCliqueOptions} from '../../../../store/actions/cliques/options';
-import {type ChytCliqueOptionsState} from '../../../../store/reducers/cliques/options';
+import {cliqueLoadCliqueSpeclet} from '../../../../store/actions/cliques/speclet';
 import {
-    selectChytSpecletData,
-    selectChytSpecletDataAlias,
-    selectChytSpecletError,
-    selectChytSpecletLoaded,
+    cliqueEditOptions,
+    cliqueLoadCliqueOptions,
+} from '../../../../store/actions/cliques/options';
+import {type CliqueOptionsState} from '../../../../store/reducers/cliques/options';
+import {
+    selectCliqueSpecletData,
+    selectCliqueSpecletDataAlias,
+    selectCliqueSpecletError,
+    selectCliqueSpecletLoaded,
 } from '../../../../store/selectors/cliques/speclet';
 import {type YTError} from '../../../../../@types/types';
 import {WaitForDefaultPoolTree} from '../../../../hooks/global-pool-trees';
@@ -39,36 +42,36 @@ import './CliqueSpeclet.scss';
 import {YsonDownloadButton} from '../../../../components/DownloadAttributesButton';
 import i18n from '../i18n';
 
-const block = cn('yt-chyt-clique-speclet');
+const block = cn('yt-clique-clique-speclet');
 
 function useSpecletData({
     showTooltipError,
     skipLoad,
 }: {showTooltipError?: boolean; skipLoad?: boolean} = {}) {
     const dispatch = useDispatch();
-    const alias = useSelector(selectChytCurrentAlias);
+    const alias = useSelector(selectCliqueCurrentAlias);
 
     React.useMemo(() => {
         if (alias && !skipLoad) {
-            dispatch(chytLoadCliqueOptions(alias, showTooltipError));
+            dispatch(cliqueLoadCliqueOptions(alias, showTooltipError));
         }
     }, [alias, skipLoad, showTooltipError, dispatch]);
 
-    const specletData = useSelector(selectChytOptionsData);
-    const dataAlias = useSelector(selectChytOptionsDataAlias);
-    const error = useSelector(selectChytOptionsError);
+    const specletData = useSelector(selectCliqueOptionsData);
+    const dataAlias = useSelector(selectCliqueOptionsDataAlias);
+    const error = useSelector(selectCliqueOptionsError);
     const unipikaSettings = useSelector(selectEditJsonYsonSettings);
 
     return {alias, specletData, dataAlias, error, unipikaSettings};
 }
 
-export function ChytPageCliqueSpeclet() {
+export function CliqueSpeclet() {
     const dispatch = useDispatch();
     const {error, alias, specletData, unipikaSettings} = useSpecletData({skipLoad: true});
 
     const update = React.useCallback(() => {
         if (alias) {
-            dispatch(chytLoadCliqueSpeclet(alias));
+            dispatch(cliqueLoadCliqueSpeclet(alias));
         }
     }, [alias, dispatch]);
 
@@ -80,20 +83,26 @@ export function ChytPageCliqueSpeclet() {
             {!specletData ? null : (
                 <React.Fragment>
                     <div className={block('edit')}>
-                        <ChytSpecletEditButton skipLoad />
+                        <CliqueSpecletEditButton skipLoad />
                     </div>
-                    <ChytSpeclet alias={alias} unipikaSettings={unipikaSettings} />
+                    <CliqueSpecletContent alias={alias} unipikaSettings={unipikaSettings} />
                 </React.Fragment>
             )}
         </React.Fragment>
     );
 }
 
-function ChytSpeclet({alias, unipikaSettings}: {alias?: string; unipikaSettings: UnipikaSettings}) {
-    const data = useSelector(selectChytSpecletData);
-    const error = useSelector(selectChytSpecletError);
-    const dataAlias = useSelector(selectChytSpecletDataAlias);
-    const loaded = useSelector(selectChytSpecletLoaded);
+function CliqueSpecletContent({
+    alias,
+    unipikaSettings,
+}: {
+    alias?: string;
+    unipikaSettings: UnipikaSettings;
+}) {
+    const data = useSelector(selectCliqueSpecletData);
+    const error = useSelector(selectCliqueSpecletError);
+    const dataAlias = useSelector(selectCliqueSpecletDataAlias);
+    const loaded = useSelector(selectCliqueSpecletLoaded);
 
     return dataAlias !== alias ? null : (
         <div className={block()}>
@@ -118,7 +127,7 @@ function ChytSpeclet({alias, unipikaSettings}: {alias?: string; unipikaSettings:
     );
 }
 
-export function ChytSpecletEditButton({
+export function CliqueSpecletEditButton({
     compact,
     className,
     skipLoad,
@@ -139,7 +148,7 @@ export function ChytSpecletEditButton({
             {!visible || !specletData ? null : (
                 <WaitForDefaultPoolTree>
                     {({defaultPoolTree}) => (
-                        <ChytSpecletEditDialog
+                        <CliqueSpecletEditDialog
                             key={dataAlias}
                             data={specletData}
                             alias={alias}
@@ -165,7 +174,7 @@ export function ChytSpecletEditButton({
     );
 }
 
-function ChytSpecletEditDialog({
+function CliqueSpecletEditDialog({
     alias,
     data,
     allowEdit,
@@ -175,7 +184,7 @@ function ChytSpecletEditDialog({
 }: {
     allowEdit: boolean;
     alias: string;
-    data: ChytCliqueOptionsState['data'];
+    data: CliqueOptionsState['data'];
     unipikaSettings: UnipikaSettings;
     onClose: () => void;
     defaultPoolTree: string;
@@ -240,7 +249,7 @@ function ChytSpecletEditDialog({
                         {restart_on_speclet_change} as Record<string, unknown>,
                     );
 
-                    return dispatch(chytEditOptions(alias, diff))
+                    return dispatch(cliqueEditOptions(alias, diff))
                         .then(() => {
                             setError(undefined);
                         })

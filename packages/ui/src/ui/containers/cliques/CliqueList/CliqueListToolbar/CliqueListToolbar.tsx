@@ -9,35 +9,35 @@ import {Toolbar} from '../../../../components/WithStickyToolbar/Toolbar/Toolbar'
 import {SelectSingle} from '../../../../components/Select/Select';
 import ColumnSelectorModal from '../../../../components/ColumnSelectorModal/ColumnSelectorModal';
 
-import {chytUpdateListFilters} from '../../../../store/actions/cliques/list-fitlers';
+import {cliqueUpdateListFilters} from '../../../../store/actions/cliques/list-fitlers';
 import {
-    selectChytListAvailableCreators,
-    selectChytListAvailableHealths,
-    selectChytListAvailableStates,
-    selectChytListColumns,
-    selectChytListFilterAlias,
-    selectChytListFilterCreator,
-    selectChytListFilterHealth,
-    selectChytListFilterState,
+    selectCliqueListAvailableCreators,
+    selectCliqueListAvailableHealths,
+    selectCliqueListAvailableStates,
+    selectCliqueListColumns,
+    selectCliqueListFilterAlias,
+    selectCliqueListFilterCreator,
+    selectCliqueListFilterHealth,
+    selectCliqueListFilterState,
 } from '../../../../store/selectors/cliques';
-import {type ChytListFilters} from '../../../../store/reducers/cliques/list-filters';
-import {chytSetVisibleColumns} from '../../../../store/actions/cliques/list';
-import {CHYT_TABLE_TITLES} from '../../helpers/clique-list-columns';
+import {type CliqueListFilters} from '../../../../store/reducers/cliques/list-filters';
+import {cliqueSetVisibleColumns} from '../../../../store/actions/cliques/list';
+import {CLIQUE_TABLE_TITLES} from '../../helpers/clique-list-columns';
 import Icon from '../../../../components/Icon/Icon';
-import i18nChytValues from '../../i18n-clique-values';
+import i18nCliqueValues from '../../i18n-clique-values';
 
 import './CliqueListToolbar.scss';
 
 import i18n from './i18n';
 
-const block = cn('chyt-list-toolbar');
+const block = cn('clique-list-toolbar');
 
-function ChytPageListToolbar() {
+function CliqueListToolbar() {
     const dispatch = useDispatch();
 
     const onUpdate = React.useCallback(
-        (filters: Partial<ChytListFilters>) => {
-            dispatch(chytUpdateListFilters(filters));
+        (filters: Partial<CliqueListFilters>) => {
+            dispatch(cliqueUpdateListFilters(filters));
         },
         [dispatch],
     );
@@ -65,7 +65,7 @@ function ChytPageListToolbar() {
                 },
                 {
                     name: 'columns',
-                    node: <ChytListColumnsButton />,
+                    node: <CliqueListColumnsButton />,
                 },
             ]}
         />
@@ -73,7 +73,7 @@ function ChytPageListToolbar() {
 }
 
 function NameIdFilter({onUpdate}: {onUpdate: (value: {name: string}) => void}) {
-    const value = useSelector(selectChytListFilterAlias);
+    const value = useSelector(selectCliqueListFilterAlias);
 
     return (
         <TextInput
@@ -87,8 +87,8 @@ function NameIdFilter({onUpdate}: {onUpdate: (value: {name: string}) => void}) {
 }
 
 function CreatorFilter({onUpdate}: {onUpdate: (value: {creator?: string}) => void}) {
-    const value = useSelector(selectChytListFilterCreator);
-    const creators = useSelector(selectChytListAvailableCreators);
+    const value = useSelector(selectCliqueListFilterCreator);
+    const creators = useSelector(selectCliqueListAvailableCreators);
 
     const items = React.useMemo(() => {
         return creators.map((item) => {
@@ -113,14 +113,14 @@ function CreatorFilter({onUpdate}: {onUpdate: (value: {creator?: string}) => voi
 }
 
 function HealthFilter({onUpdate}: {onUpdate: (value: {health?: string}) => void}) {
-    const value = useSelector(selectChytListFilterHealth);
-    const choices = useSelector(selectChytListAvailableHealths);
+    const value = useSelector(selectCliqueListFilterHealth);
+    const choices = useSelector(selectCliqueListAvailableHealths);
 
     const items = React.useMemo(() => {
         return choices.map((item) => {
             return {
                 value: item,
-                text: i18nChytValues(`state-value_${item}`),
+                text: i18nCliqueValues(`state-value_${item}`),
             };
         });
     }, [choices]);
@@ -139,14 +139,14 @@ function HealthFilter({onUpdate}: {onUpdate: (value: {health?: string}) => void}
 }
 
 function StateFilter({onUpdate}: {onUpdate: (value: {state?: string}) => void}) {
-    const value = useSelector(selectChytListFilterState);
-    const states = useSelector(selectChytListAvailableStates);
+    const value = useSelector(selectCliqueListFilterState);
+    const states = useSelector(selectCliqueListAvailableStates);
 
     const items = React.useMemo(() => {
         return states.map((item) => {
             return {
                 value: item,
-                text: i18nChytValues(`state-value_${item}`),
+                text: i18nCliqueValues(`state-value_${item}`),
             };
         });
     }, [states]);
@@ -163,19 +163,19 @@ function StateFilter({onUpdate}: {onUpdate: (value: {state?: string}) => void}) 
     );
 }
 
-function ChytListColumnsButton() {
+function CliqueListColumnsButton() {
     const dispatch = useDispatch();
     const cluster = useClusterFromLocation();
 
     const [visible, setVisible] = React.useState(false);
-    const columns = useSelector(selectChytListColumns);
+    const columns = useSelector(selectCliqueListColumns);
 
     const dialog = (
         <ColumnSelectorModal
             isVisible={visible}
             items={columns.map((i) => {
                 return {
-                    name: CHYT_TABLE_TITLES[i.column],
+                    name: CLIQUE_TABLE_TITLES[i.column],
                     checked: i.checked,
                     data: {
                         column: i.column,
@@ -184,7 +184,7 @@ function ChytListColumnsButton() {
             })}
             onConfirm={(value) => {
                 const newColumns = value.filter((i) => i.checked).map((i) => i.data.column);
-                dispatch(chytSetVisibleColumns(cluster, newColumns));
+                dispatch(cliqueSetVisibleColumns(cluster, newColumns));
                 setVisible(false);
             }}
             onCancel={() => setVisible(false)}
@@ -203,4 +203,4 @@ function ChytListColumnsButton() {
     );
 }
 
-export default React.memo(ChytPageListToolbar);
+export default React.memo(CliqueListToolbar);

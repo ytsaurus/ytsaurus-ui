@@ -1,11 +1,13 @@
-import {type RootState} from '../../../store/reducers';
+import {selectCliqueState} from './family';
+import {type RootState} from '../../reducers';
 
-export const selectChytCliqueData = (state: RootState) => state.chyt.clique.data;
-export const selectChytCliqueError = (state: RootState) => state.chyt.clique.error;
+export const selectCliqueData = (state: RootState) => selectCliqueState(state).clique.data;
+export const selectCliqueError = (state: RootState) => selectCliqueState(state).clique.error;
 
-export const selectChytCliqueInitialLoading = (state: RootState) => {
-    const {loaded, loading} = state.chyt.clique;
+export const selectCliqueInitialLoading = (state: RootState) => {
+    const {loaded, loading} = selectCliqueState(state).clique;
     return !loaded && loading;
 };
 
-export const selectChytCliqueStartError = (state: RootState) => state.chyt.clique.data?.error;
+export const selectCliqueStartError = (state: RootState) =>
+    selectCliqueState(state).clique.data?.error;

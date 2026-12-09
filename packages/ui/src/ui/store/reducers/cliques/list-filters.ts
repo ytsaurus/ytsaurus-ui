@@ -1,18 +1,18 @@
-import {CHYT_LIST_FILTERS} from '../../../constants/clique-page';
+import {CLIQUE_LIST_FILTERS} from '../../../constants/clique-page';
 import {type ActionD, type SortState} from '../../../types';
 import {replaceEmpty} from '../../../utils/empty';
-import {type ChytInfo} from './list';
+import {type CliqueInfo} from './list';
 
-export type ChytListFilters = {
+export type CliqueListFilters = {
     name: string;
     creator: string | undefined;
     state: string | undefined;
     health: string | undefined;
 
-    sortState: Array<SortState<keyof ChytInfo>>;
+    sortState: Array<SortState<keyof CliqueInfo>>;
 };
 
-export const initialState: ChytListFilters = {
+export const initialState: CliqueListFilters = {
     name: '',
     creator: undefined,
     state: undefined,
@@ -21,13 +21,16 @@ export const initialState: ChytListFilters = {
     sortState: [{column: 'alias', order: 'asc'}],
 };
 
-export default function reducer(state = initialState, action: ChytListFiltersAction) {
+export default function reducer(state = initialState, action: CliqueListFiltersAction) {
     switch (action.type) {
-        case CHYT_LIST_FILTERS:
+        case CLIQUE_LIST_FILTERS:
             return {...state, ...replaceEmpty(action.data)};
         default:
             return state;
     }
 }
 
-export type ChytListFiltersAction = ActionD<typeof CHYT_LIST_FILTERS, Partial<ChytListFilters>>;
+export type CliqueListFiltersAction = ActionD<
+    typeof CLIQUE_LIST_FILTERS,
+    Partial<CliqueListFilters>
+>;

@@ -1,10 +1,10 @@
-import {CHYT_CLIQUE} from '../../../constants/clique-page';
+import {CLIQUE_DETAILS} from '../../../constants/clique-page';
 import {type StrawberryStatusResponse} from '../../../utils/strawberryControllerApi';
 import {type ActionD, type YTError} from '../../../types';
 
 import {mergeStateOnClusterChange} from '../utils';
 
-export type ChytCliqueState = {
+export type CliqueState = {
     loading: boolean;
     loaded: boolean;
     error: YTError | undefined;
@@ -13,25 +13,25 @@ export type ChytCliqueState = {
     data: StrawberryStatusResponse | undefined;
 };
 
-const persitentState: Pick<ChytCliqueState, 'currentClique'> = {
+const persitentState: Pick<CliqueState, 'currentClique'> = {
     currentClique: '',
 };
 
-const ephemeralState: Omit<ChytCliqueState, keyof typeof persitentState> = {
+const ephemeralState: Omit<CliqueState, keyof typeof persitentState> = {
     loading: false,
     loaded: false,
     error: undefined,
     data: undefined,
 };
 
-const initialState: ChytCliqueState = {
+const initialState: CliqueState = {
     ...ephemeralState,
     ...persitentState,
 };
 
-function reducer(state = initialState, action: ChytCliqueAction): ChytCliqueState {
+function reducer(state = initialState, action: CliqueAction): CliqueState {
     switch (action.type) {
-        case CHYT_CLIQUE.REQUEST: {
+        case CLIQUE_DETAILS.REQUEST: {
             return {
                 ...(state.currentClique !== action.data.currentClique ? initialState : state),
                 ...action.data,
@@ -39,13 +39,13 @@ function reducer(state = initialState, action: ChytCliqueAction): ChytCliqueStat
                 loading: true,
             };
         }
-        case CHYT_CLIQUE.SUCCESS: {
+        case CLIQUE_DETAILS.SUCCESS: {
             return {...state, ...action.data, error: undefined, loaded: true, loading: false};
         }
-        case CHYT_CLIQUE.FAILURE: {
+        case CLIQUE_DETAILS.FAILURE: {
             return {...state, ...action.data, loading: false};
         }
-        case CHYT_CLIQUE.PARTITION: {
+        case CLIQUE_DETAILS.PARTITION: {
             return {...state, ...action.data};
         }
         default:
@@ -53,10 +53,10 @@ function reducer(state = initialState, action: ChytCliqueAction): ChytCliqueStat
     }
 }
 
-export type ChytCliqueAction =
-    | ActionD<typeof CHYT_CLIQUE.REQUEST, Pick<ChytCliqueState, 'currentClique'>>
-    | ActionD<typeof CHYT_CLIQUE.SUCCESS, Pick<ChytCliqueState, 'data'>>
-    | ActionD<typeof CHYT_CLIQUE.FAILURE, Pick<ChytCliqueState, 'error'>>
-    | ActionD<typeof CHYT_CLIQUE.PARTITION, Pick<ChytCliqueState, 'currentClique'>>;
+export type CliqueAction =
+    | ActionD<typeof CLIQUE_DETAILS.REQUEST, Pick<CliqueState, 'currentClique'>>
+    | ActionD<typeof CLIQUE_DETAILS.SUCCESS, Pick<CliqueState, 'data'>>
+    | ActionD<typeof CLIQUE_DETAILS.FAILURE, Pick<CliqueState, 'error'>>
+    | ActionD<typeof CLIQUE_DETAILS.PARTITION, Pick<CliqueState, 'currentClique'>>;
 
 export default mergeStateOnClusterChange(ephemeralState, persitentState, reducer);

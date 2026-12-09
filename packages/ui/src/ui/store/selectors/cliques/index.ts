@@ -1,44 +1,50 @@
+import {selectCliqueColumnsSetting, selectCliqueState} from './family';
 import {createSelector} from 'reselect';
 import uniq_ from 'lodash/uniq';
 import compact_ from 'lodash/compact';
 
 import {concatByAnd} from '../../../common/hammer/predicate';
 
-import {type RootState} from '../../../store/reducers';
-import {type ChytInfo} from '../../reducers/cliques/list';
+import {type RootState} from '../../reducers';
+import {type CliqueInfo} from '../../reducers/cliques/list';
 import {type SortState} from '../../../types';
 import {multiSortBySortStateArray} from '../../../utils/sort-helpers';
 import {type StrawberryListAttributes} from '../../../utils/strawberryControllerApi';
-import {selectSettingsData} from '../../../store/selectors/settings/settings-base';
+import {selectSettingsData} from '../settings/settings-base';
 
 import {defaultColumns} from '../../../constants/cliques';
 
-export const selectChytListData = (state: RootState) => state.chyt.list.data;
+export const selectCliqueListData = (state: RootState) => selectCliqueState(state).list.data;
 
-export const selectChytListAvailableCreators = createSelector([selectChytListData], (data) => {
+export const selectCliqueListAvailableCreators = createSelector([selectCliqueListData], (data) => {
     const {items = []} = data;
     return uniq_(items.map((item) => item.creator!)).sort();
 });
 
-export const selectChytListAvailableHealths = createSelector([selectChytListData], (data) => {
+export const selectCliqueListAvailableHealths = createSelector([selectCliqueListData], (data) => {
     const {items = []} = data;
     return compact_(uniq_(items.map((item) => item.health)).sort());
 });
 
-export const selectChytListAvailableStates = createSelector([selectChytListData], (data) => {
+export const selectCliqueListAvailableStates = createSelector([selectCliqueListData], (data) => {
     const {items = []} = data;
     return uniq_(items.map((item) => item.state!)).sort();
 });
 
-export const selectChytCurrentAlias = (state: RootState) => state.chyt.clique.currentClique;
+export const selectCliqueCurrentAlias = (state: RootState) =>
+    selectCliqueState(state).clique.currentClique;
 
-export const selectChytListFilterAlias = (state: RootState) => state.chyt.listFilters.name;
-export const selectChytListFilterHealth = (state: RootState) => state.chyt.listFilters.health;
-export const selectChytListFilterCreator = (state: RootState) => state.chyt.listFilters.creator;
-export const selectChytListFilterState = (state: RootState) => state.chyt.listFilters.state;
+export const selectCliqueListFilterAlias = (state: RootState) =>
+    selectCliqueState(state).listFilters.name;
+export const selectCliqueListFilterHealth = (state: RootState) =>
+    selectCliqueState(state).listFilters.health;
+export const selectCliqueListFilterCreator = (state: RootState) =>
+    selectCliqueState(state).listFilters.creator;
+export const selectCliqueListFilterState = (state: RootState) =>
+    selectCliqueState(state).listFilters.state;
 
-type ChytListColumns = Exclude<StrawberryListAttributes, 'yt_operation_id'>;
-const CHYT_LIST_SELECTABLE_COLUMNS: Record<Exclude<ChytListColumns, 'health_reason'>, true> = {
+type CliqueListColumns = Exclude<StrawberryListAttributes, 'yt_operation_id'>;
+const CLIQUE_LIST_SELECTABLE_COLUMNS: Record<Exclude<CliqueListColumns, 'health_reason'>, true> = {
     instance_count: true,
     total_cpu: true,
     total_memory: true,
@@ -54,40 +60,40 @@ const CHYT_LIST_SELECTABLE_COLUMNS: Record<Exclude<ChytListColumns, 'health_reas
     state: true,
 };
 
-export type ChytSelectableColumn = keyof typeof CHYT_LIST_SELECTABLE_COLUMNS;
+export type CliqueSelectableColumn = keyof typeof CLIQUE_LIST_SELECTABLE_COLUMNS;
 
-type ChytColumnItem = {checked: boolean; column: ChytListColumns};
+type CliqueColumnItem = {checked: boolean; column: CliqueListColumns};
 
-export const selectChytListColumnsFromSettings = (state: RootState) => {
-    return selectSettingsData(state)['global::chyt::list_columns'] ?? defaultColumns;
+export const selectCliqueListColumnsFromSettings = (state: RootState) => {
+    return selectSettingsData(state)[selectCliqueColumnsSetting(state)] ?? defaultColumns;
 };
 
-export const selectChytListVisibleColumns = createSelector(
-    [selectChytListColumnsFromSettings],
-    (columns): Array<ChytSelectableColumn> => {
+export const selectCliqueListVisibleColumns = createSelector(
+    [selectCliqueListColumnsFromSettings],
+    (columns): Array<CliqueSelectableColumn> => {
         const userColumns = new Set(columns);
         return compact_(
             columns.map((k) => {
-                return CHYT_LIST_SELECTABLE_COLUMNS[
-                    k as keyof typeof CHYT_LIST_SELECTABLE_COLUMNS
+                return CLIQUE_LIST_SELECTABLE_COLUMNS[
+                    k as keyof typeof CLIQUE_LIST_SELECTABLE_COLUMNS
                 ] && userColumns.has(k)
-                    ? (k as ChytSelectableColumn)
+                    ? (k as CliqueSelectableColumn)
                     : null;
             }),
         );
     },
 );
 
-export const selectChytListColumns = createSelector(
-    [selectChytListVisibleColumns],
-    (columns): Array<ChytColumnItem> => {
+export const selectCliqueListColumns = createSelector(
+    [selectCliqueListVisibleColumns],
+    (columns): Array<CliqueColumnItem> => {
         const userColumns = new Set(columns);
         const res = columns.map((column) => {
             return {checked: true, column};
         });
 
-        Object.keys(CHYT_LIST_SELECTABLE_COLUMNS).forEach((k) => {
-            const column = k as ChytSelectableColumn;
+        Object.keys(CLIQUE_LIST_SELECTABLE_COLUMNS).forEach((k) => {
+            const column = k as CliqueSelectableColumn;
             if (!userColumns.has(column)) {
                 res.push({checked: false, column});
             }
@@ -97,10 +103,11 @@ export const selectChytListColumns = createSelector(
     },
 );
 
-export const selectChytListTableSortState = (state: RootState) => state.chyt.listFilters.sortState;
+export const selectCliqueListTableSortState = (state: RootState) =>
+    selectCliqueState(state).listFilters.sortState;
 
-export const selectChytListTableSortStateByName = createSelector(
-    [selectChytListTableSortState],
+export const selectCliqueListTableSortStateByName = createSelector(
+    [selectCliqueListTableSortState],
     (sortState) => {
         return sortState.reduce(
             (acc, item, index) => {
@@ -112,32 +119,32 @@ export const selectChytListTableSortStateByName = createSelector(
                 }
                 return acc;
             },
-            {} as Record<keyof ChytInfo, SortState<keyof ChytInfo> & {multisortIndex?: number}>,
+            {} as Record<keyof CliqueInfo, SortState<keyof CliqueInfo> & {multisortIndex?: number}>,
         );
     },
 );
 
-const selectChytFilterPredicate = createSelector(
+const selectCliqueFilterPredicate = createSelector(
     [
-        selectChytListFilterAlias,
-        selectChytListFilterCreator,
-        selectChytListFilterState,
-        selectChytListFilterHealth,
+        selectCliqueListFilterAlias,
+        selectCliqueListFilterCreator,
+        selectCliqueListFilterState,
+        selectCliqueListFilterHealth,
     ],
     (alias, creator, state, health) => {
         const predicates = compact_([
-            alias ? (item: ChytInfo) => -1 !== item.alias.indexOf(alias) : undefined,
-            creator !== undefined ? (item: ChytInfo) => creator === item.creator : undefined,
-            state ? (item: ChytInfo) => state === item.state : undefined,
-            health ? (item: ChytInfo) => health === item.health : undefined,
+            alias ? (item: CliqueInfo) => -1 !== item.alias.indexOf(alias) : undefined,
+            creator !== undefined ? (item: CliqueInfo) => creator === item.creator : undefined,
+            state ? (item: CliqueInfo) => state === item.state : undefined,
+            health ? (item: CliqueInfo) => health === item.health : undefined,
         ]);
 
         return predicates.length ? concatByAnd(...predicates) : undefined;
     },
 );
 
-export const selectChytListTableItems = createSelector(
-    [selectChytListData, selectChytListTableSortState, selectChytFilterPredicate],
+export const selectCliqueListTableItems = createSelector(
+    [selectCliqueListData, selectCliqueListTableSortState, selectCliqueFilterPredicate],
     (data, sortState, predicate) => {
         const {items = []} = data;
 

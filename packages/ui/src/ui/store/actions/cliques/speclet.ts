@@ -1,24 +1,30 @@
+import {getCliqueApi} from '../../../utils/strawberryControllerApi';
+import {selectCliqueFamily} from '../../selectors/cliques/family';
+import {cliqueDispatch} from './family';
 import {type ThunkAction} from 'redux-thunk';
 
 import CancelHelper, {isCancelled} from '../../../utils/cancel-helper';
-import {type ChytCliqueSpecletAction} from '../../reducers/cliques/speclet';
+import {type CliqueSpecletAction} from '../../reducers/cliques/speclet';
 import {type RootState} from '../../reducers';
 import {selectCluster} from '../../selectors/global';
 import {selectIsAdmin} from '../../selectors/global/is-developer';
-import {chytApiAction} from '../../../utils/strawberryControllerApi';
-import {CHYT_SPECLET} from '../../../constants/clique-page';
 
-type OptionsThunkAction = ThunkAction<Promise<void>, RootState, unknown, ChytCliqueSpecletAction>;
+import {CLIQUE_SPECLET} from '../../../constants/clique-page';
+
+type OptionsThunkAction = ThunkAction<Promise<void>, RootState, unknown, CliqueSpecletAction>;
 
 const cancelHelper = new CancelHelper();
 
-export function chytLoadCliqueSpeclet(alias: string): OptionsThunkAction {
+export function cliqueLoadCliqueSpeclet(alias: string): OptionsThunkAction {
     return (dispatch, getState) => {
+        const family = selectCliqueFamily(getState());
+        const api = getCliqueApi(family);
+        const dispatchFamily = cliqueDispatch<CliqueSpecletAction>(dispatch, family);
         const state = getState();
         const cluster = selectCluster(state);
         const isAdmin = selectIsAdmin(state);
 
-        return chytApiAction(
+        return api(
             'get_speclet',
             cluster,
             {alias},
@@ -29,11 +35,14 @@ export function chytLoadCliqueSpeclet(alias: string): OptionsThunkAction {
             },
         )
             .then((data) => {
-                dispatch({type: CHYT_SPECLET.SUCCESS, data: {data: data.result, dataAlias: alias}});
+                dispatchFamily({
+                    type: CLIQUE_SPECLET.SUCCESS,
+                    data: {data: data.result, dataAlias: alias},
+                });
             })
             .catch((error) => {
                 if (!isCancelled(error)) {
-                    dispatch({type: CHYT_SPECLET.FAILURE, data: {error}});
+                    dispatchFamily({type: CLIQUE_SPECLET.FAILURE, data: {error}});
                 }
             });
     };

@@ -1,4 +1,5 @@
 import {combineReducers} from 'redux';
+import {type CliqueFamily} from '../../../utils/strawberryControllerApi';
 
 import list from './list';
 import listFilters from './list-filters';
@@ -6,4 +7,16 @@ import clique from './clique';
 import options from './options';
 import speclet from './speclet';
 
-export const chyt = combineReducers({list, listFilters, clique, options, speclet});
+const reducer = combineReducers({list, listFilters, clique, options, speclet});
+
+export function createCliqueReducer(family: CliqueFamily) {
+    return (
+        state: ReturnType<typeof reducer> | undefined,
+        action: Parameters<typeof reducer>[1] & {cliqueFamily?: CliqueFamily},
+    ) => {
+        if (state && action.type.startsWith('CLIQUE_') && action.cliqueFamily !== family) {
+            return state;
+        }
+        return reducer(state, action);
+    };
+}

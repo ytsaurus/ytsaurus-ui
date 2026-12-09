@@ -2,6 +2,8 @@ import {type OptionsGroup} from '../../../containers/Dialog/df-dialog-utils';
 
 import {parseCreationOptions} from './creation-options';
 
+const resourceNames = {cpu: 'instance_cpu', memory: 'instance_total_memory'};
+
 const groups: OptionsGroup[] = [
     {
         title: 'Resources',
@@ -31,15 +33,18 @@ describe('CHYT creation descriptors', () => {
         };
         const options = [instanceCount, ...groups[0].options.slice(1)];
 
-        expect(parseCreationOptions([{...groups[0], options}]).instanceCount).toEqual(
-            instanceCount,
-        );
+        expect(
+            parseCreationOptions([{...groups[0], options}], resourceNames).instanceCount,
+        ).toEqual(instanceCount);
     });
 
     it('rejects incomplete descriptions instead of silently using hardcoded defaults', () => {
-        expect(() => parseCreationOptions([])).toThrow();
+        expect(() => parseCreationOptions([], resourceNames)).toThrow();
         expect(() =>
-            parseCreationOptions([{...groups[0], options: groups[0].options.slice(0, 2)}]),
+            parseCreationOptions(
+                [{...groups[0], options: groups[0].options.slice(0, 2)}],
+                resourceNames,
+            ),
         ).toThrow('instance_total_memory');
     });
 });

@@ -1,9 +1,9 @@
 import React from 'react';
 
 import {PrometheusDashboardLazy} from '../../../containers/PrometheusDashboard/lazy';
-import {type ChytMonitoringProps} from '../../../UIFactory';
+import {type CliqueMonitoringProps} from '../../../UIFactory';
 
-export function ChytMonitoringPrometheus({cluster, alias}: ChytMonitoringProps) {
+export function ChytMonitoringPrometheus({cluster, alias}: CliqueMonitoringProps) {
     const params = React.useMemo(() => {
         return !cluster || !alias ? undefined : {cluster, alias};
     }, [cluster, alias]);
