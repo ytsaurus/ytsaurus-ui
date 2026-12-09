@@ -18,7 +18,7 @@ const charts: ChartDefinition[] = ['First', 'Second', 'Third'].map((id) => ({
 export const dashboardQuery: QueryItem = {
     id: 'dashboard-query',
     engine: QueryEngine.YQL,
-    supportedEngines: {yql: true, chyt: true, spyt: true, ql: true},
+    supportedEngines: {yql: true, chyt: true, spyt: true, flyt: true, ql: true},
     query: 'select 1',
     files: [],
     secrets: [],

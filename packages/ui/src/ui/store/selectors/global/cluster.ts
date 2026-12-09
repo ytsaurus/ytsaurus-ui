@@ -6,7 +6,10 @@ import {getConfigData, uiSettings} from '../../../config/ui-settings';
 import {YT} from '../../../config/yt-config';
 import {type RootState} from '../../../store/reducers';
 import {getClusterConfig} from '../../../utils';
-import {selectSpytEnginesInfo} from '../query-tracker/queryTrackerEnginesInfo';
+import {
+    selectFlytEnginesInfo,
+    selectSpytEnginesInfo,
+} from '../query-tracker/queryTrackerEnginesInfo';
 import {selectIsAdmin} from './is-developer';
 
 export const selectCluster = (state: RootState): string => state.global.cluster || '';
@@ -46,14 +49,15 @@ export function getClusterProxy(clusterConfig: ClusterConfig): string {
 }
 
 export const selectClusterSupportedEngines = createSelector(
-    [selectSpytEnginesInfo, selectClusterUiConfig, selectCluster],
-    (spytEngine, {chyt_controller_base_url}, cluster): Record<QueryEngine, boolean> => {
+    [selectSpytEnginesInfo, selectFlytEnginesInfo, selectClusterUiConfig, selectCluster],
+    (spytEngine, flytEngine, {chyt_controller_base_url}, cluster): Record<QueryEngine, boolean> => {
         const clusters = spytEngine?.clusters;
 
         return {
             yql: true,
             chyt: Boolean(chyt_controller_base_url),
             spyt: clusters ? clusters.includes(cluster) : true,
+            flyt: Boolean(flytEngine),
             ql: true,
         };
     },

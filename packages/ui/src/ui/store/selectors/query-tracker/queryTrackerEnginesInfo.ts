@@ -21,6 +21,10 @@ export const selectAvailableSpytConnect = (state: RootState) => {
     return Boolean(selectSpytEnginesInfo(state));
 };
 
+export const selectFlytEnginesInfo = (state: RootState) => {
+    return selectQueryTrackerInfo(state)?.engines_info?.flyt;
+};
+
 export const selectQueryTrackerInfoLoaded = (state: RootState) => state.queryTracker.aco.loaded;
 
 export const selectSpytDefaultSettings = createSelector(
