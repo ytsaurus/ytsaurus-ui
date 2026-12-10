@@ -67,8 +67,9 @@
         width: auto !important;
     }
 
-    &__diff {
-        overflow-wrap: anywhere;
+    &__preview .unipika {
+        overflow-x: auto;
+        white-space: pre;
     }
 
     &__section-content {
