@@ -301,6 +301,36 @@ test('PipelineDynamicSpec: a refresh keeps an unchanged diff editor mounted', as
     expect(await editor?.evaluate((node) => node.isConnected)).toBe(true);
 });
 
+test('PipelineDynamicSpec: changing the theme preserves the diff scroll position', async ({
+    mount,
+    page,
+    router,
+}) => {
+    await router.use(dynamicSpecHandler(largePatchSnapshot));
+    await page.emulateMedia({colorScheme: 'light'});
+    await mount(
+        <ThemeProvider theme="system">
+            <PipelineDynamicSpecStories.LargePatch />
+        </ThemeProvider>,
+    );
+    await page.getByRole('radio', {name: 'Patches', exact: true}).click();
+    await page.getByRole('button', {name: 'Show diff'}).first().click();
+    const diff = page.getByTestId('dynamic-spec-patch-diff');
+    const slider = diff.locator('.modified .scrollbar.horizontal .slider');
+    await slider.scrollIntoViewIfNeeded();
+    const box = await slider.evaluate((node) => node.getBoundingClientRect().toJSON());
+    await page.mouse.move(box.x + 5, box.y + box.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(box.x + 75, box.y + box.height / 2, {steps: 4});
+    await page.mouse.up();
+    const sliderLeft = () => slider.evaluate((node: HTMLElement) => node.offsetLeft);
+    await expect.poll(sliderLeft).toBeGreaterThan(0);
+    const before = await sliderLeft();
+    await page.emulateMedia({colorScheme: 'dark'});
+    await expect(diff.locator('.modified .monaco-editor')).toHaveClass(/vs-dark/);
+    expect(await sliderLeft()).toBe(before);
+});
+
 test('PipelineDynamicSpec: mounts patch editors near the viewport and keeps row heights on scroll', async ({
     mount,
     page,

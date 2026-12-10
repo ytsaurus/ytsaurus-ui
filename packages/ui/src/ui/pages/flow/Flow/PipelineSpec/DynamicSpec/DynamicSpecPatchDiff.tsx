@@ -1,12 +1,9 @@
 import React from 'react';
-import {Text, useThemeValue} from '@gravity-ui/uikit';
+import {useThemeValue} from '@gravity-ui/uikit';
 import * as monaco from 'monaco-editor/editor/editor.api';
 
 import {type FlowDynamicSpecPatch} from '../../../../../../shared/yt-types';
-import ypath from '../../../../../common/thor/ypath';
 import Loader from '../../../../../components/Loader/Loader';
-import {YTErrorBlock} from '../../../../../containers/Block/Block';
-import {useFlowDynamicSpecBaseQuery} from '../../../../../store/api/yt/flow';
 import {useIntersectionEntry} from '../../../../../hooks/use-intersection';
 import {MONACO_THEMES} from '../../../../../components/MonacoEditor/MonacoEditorThemes';
 import {type UnipikaSettings} from '../../../../../components/Yson/StructuredYson/StructuredYsonTypes';
@@ -15,30 +12,11 @@ import {
     formatDynamicSpecFragment,
 } from '../../../../../utils/flow/dynamic-spec';
 
-import i18n from '../i18n';
 import {restoreMonacoHoverDelegate} from './restoreMonacoHoverDelegate';
 
 type Props = {base: unknown; patch: FlowDynamicSpecPatch; settings: UnipikaSettings};
 
-export default function DynamicSpecPatchDiff({
-    pipelinePath,
-    version,
-    patch,
-    settings,
-}: Omit<Props, 'base'> & {pipelinePath: string; version: string}) {
-    const {currentData, error} = useFlowDynamicSpecBaseQuery({
-        parameters: {pipeline_path: pipelinePath},
-        version,
-    });
-    if (error) return <YTErrorBlock error={error} />;
-    if (!currentData) return <Loader />;
-    if (String(ypath.getValue(currentData.version)) !== version) {
-        return <Text color="secondary">{i18n('context_patch-version-changed')}</Text>;
-    }
-    return <PatchDiffEditor base={currentData.spec} patch={patch} settings={settings} />;
-}
-
-function PatchDiffEditor({base, patch, settings}: Props) {
+export default function DynamicSpecPatchDiff({base, patch, settings}: Props) {
     const [element, setElement] = React.useState<HTMLDivElement | null>(null);
     const visible = useIntersectionEntry({
         element,
@@ -46,20 +24,35 @@ function PatchDiffEditor({base, patch, settings}: Props) {
     })?.isIntersecting;
     const theme = useThemeValue();
 
-    const [original, modified] = React.useMemo(() => {
-        if (!visible) return [];
+    const container = visible ? element : null;
+    const editorRef = React.useRef<monaco.editor.IStandaloneDiffEditor | null>(null);
 
+    const [original, modified] = React.useMemo(() => {
+        if (!container || base === undefined) return [];
         const {before, after} = dynamicSpecPatchFragment(base, patch);
         return [
             formatDynamicSpecFragment(before, settings),
             formatDynamicSpecFragment(after, settings),
         ];
-    }, [base, patch, settings, visible]);
+    }, [container, base, patch, settings]);
 
     React.useEffect(() => {
-        if (!element || original === undefined || modified === undefined) return;
-        const editor = monaco.editor.createDiffEditor(element, {
+        if (!container || original === undefined || modified === undefined) return;
+        const options = {
             theme: MONACO_THEMES[theme],
+            hideUnchangedRegions: {enabled: original !== modified, contextLineCount: 3},
+        };
+        if (editorRef.current) {
+            const models = editorRef.current.getModel();
+            if (models) {
+                if (models.original.getValue() !== original) models.original.setValue(original);
+                if (models.modified.getValue() !== modified) models.modified.setValue(modified);
+            }
+            editorRef.current.updateOptions(options);
+            return;
+        }
+        const editor = monaco.editor.createDiffEditor(container, {
+            ...options,
             readOnly: true,
             domReadOnly: true,
             automaticLayout: true,
@@ -74,7 +67,6 @@ function PatchDiffEditor({base, patch, settings}: Props) {
             overviewRulerLanes: 0,
             overviewRulerBorder: false,
             hideCursorInOverviewRuler: true,
-            hideUnchangedRegions: {enabled: original !== modified, contextLineCount: 3},
             lineNumbers: 'off',
             minimap: {enabled: false},
             folding: false,
@@ -86,17 +78,27 @@ function PatchDiffEditor({base, patch, settings}: Props) {
         const originalModel = monaco.editor.createModel(original);
         const modifiedModel = monaco.editor.createModel(modified);
         const updateHeight = () => {
-            element.style.height = editor.getModifiedEditor().getContentHeight() + 'px';
+            container.style.height = editor.getModifiedEditor().getContentHeight() + 'px';
         };
         editor.getModifiedEditor().onDidContentSizeChange(updateHeight);
         editor.setModel({original: originalModel, modified: modifiedModel});
+        editorRef.current = editor;
         updateHeight();
+    }, [container, original, modified, theme]);
+
+    React.useEffect(() => {
+        if (!container) return;
         return () => {
-            editor.dispose();
-            originalModel.dispose();
-            modifiedModel.dispose();
+            const editor = editorRef.current;
+            const models = editor?.getModel();
+            editor?.dispose();
+            models?.original.dispose();
+            models?.modified.dispose();
+            editorRef.current = null;
         };
-    }, [element, original, modified, theme]);
+    }, [container]);
+
+    if (base === undefined) return <Loader />;
 
     return (
         <div
