@@ -79,7 +79,6 @@ function PatchDiffEditor({base, patch, settings}: Props) {
             minimap: {enabled: false},
             folding: false,
             scrollBeyondLastLine: false,
-            wordWrap: 'on',
             scrollbar: {alwaysConsumeMouseWheel: false},
         });
         editor.getOriginalEditor().updateOptions({tabIndex: -1});

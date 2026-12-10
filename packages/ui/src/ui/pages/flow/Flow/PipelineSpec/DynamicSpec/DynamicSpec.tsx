@@ -26,7 +26,6 @@ import {
     type tanstack,
     useTable,
 } from '../../../../../components/DataTableGravity';
-import {useElementSize} from '../../../../../hooks/useResizeObserver';
 import {useSelector} from '../../../../../store/redux-hooks';
 import {
     selectFlowDynamicSpecData,
@@ -129,7 +128,7 @@ function PatchDiffCell({
     const pipelinePath = useSelector(selectFlowDynamicSpecPath);
     const version = useSelector((state) => selectFlowDynamicSpecData(state)?.version);
     return (
-        <Flex direction="column" gap={2} className={block('diff')}>
+        <Flex direction="column" gap={2}>
             {patch.zero_diff === true && (
                 <YTText as="div" className={block('zero-diff-warning')} color="warning">
                     <Icon
@@ -148,6 +147,7 @@ function PatchDiffCell({
                 defaultExpanded
             >
                 <Yson
+                    className={block('preview')}
                     value={dynamicSpecPatchDiff(patch)}
                     settings={{...settings, format: 'json', compact: false, break: true}}
                 />
@@ -222,13 +222,11 @@ export function DynamicSpec({
         {
             id: 'diff',
             header: () => i18n('field_patch'),
-            size: 420,
             cell: PatchDiffCell,
         },
         {
             id: 'comment',
             header: () => i18n('field_comment'),
-            size: 200,
             cell: ({row: {original: patch}}) =>
                 patch.comment ? <Markdown text={patch.comment} /> : '—',
         },
@@ -310,13 +308,8 @@ export function DynamicSpec({
         getRowId: (patch) => String(ypath.getValue(patch.patch_id)),
     });
 
-    const [container, setContainer] = React.useState<HTMLDivElement | null>(null);
-    const size = useElementSize({element: view === 'patches' ? container : null, debounceMs: 0});
-    const flexibleColumn =
-        (size?.contentRect.width ?? 0) >= table.getTotalSize() ? 'comment' : 'diff';
-
     return (
-        <div ref={setContainer} className={block()}>
+        <div className={block()}>
             <div className={block('toolbar', {view})}>
                 <SegmentedRadioGroup<FlowDynamicSpecView>
                     value={view}
@@ -363,7 +356,7 @@ export function DynamicSpec({
                                 table={table}
                                 className={block('patches-table')}
                                 headerCellClassName={(header) =>
-                                    header.column.id === flexibleColumn
+                                    header.column.id === 'diff' || header.column.id === 'comment'
                                         ? block('flexible-column')
                                         : ''
                                 }

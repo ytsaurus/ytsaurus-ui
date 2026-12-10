@@ -494,12 +494,16 @@ for (const theme of ['light', 'dark'] as const) {
         const patchHeader = header.getByRole('cell', {name: 'Patch', exact: true});
         const commentHeader = header.getByRole('cell', {name: 'Comment', exact: true});
         const cellWidth = (cell: Element) => cell.getBoundingClientRect().width;
+        const expectEqualWidths = async () => {
+            const patchWidth = await patchHeader.evaluate(cellWidth);
+            const commentWidth = await commentHeader.evaluate(cellWidth);
+            expect(Math.abs(patchWidth - commentWidth)).toBeLessThanOrEqual(1);
+        };
+        await expectEqualWidths();
         const initialPatchWidth = await patchHeader.evaluate(cellWidth);
-        const initialCommentWidth = await commentHeader.evaluate(cellWidth);
-        expect(initialPatchWidth).toBeLessThan(420);
         await page.setViewportSize({width: 1800, height: 1100});
-        await expect.poll(() => patchHeader.evaluate(cellWidth)).toBe(420);
-        expect(await commentHeader.evaluate(cellWidth)).toBeGreaterThan(initialCommentWidth);
+        await expect.poll(() => patchHeader.evaluate(cellWidth)).toBeGreaterThan(initialPatchWidth);
+        await expectEqualWidths();
         const dimensions = await table.evaluate((element) => ({
             width: element.getBoundingClientRect().width,
             availableWidth: element.parentElement?.getBoundingClientRect().width ?? 0,
@@ -516,8 +520,22 @@ for (const theme of ['light', 'dark'] as const) {
             expect(content.scrollHeight).toBeLessThanOrEqual(content.height + 1);
             expect(content.scrollWidth).toBeLessThanOrEqual(content.width + 1);
         }).toPass({timeout: 5000});
+        const preview = table.locator('.yt-flow-dynamic-spec__preview pre').first();
+        const scrollDistance = await preview.evaluate((element) => {
+            element.scrollLeft = element.scrollWidth;
+            const distance = element.scrollLeft;
+            element.scrollLeft = 0;
+            return distance;
+        });
+        expect(scrollDistance).toBeGreaterThan(0);
+        await expect(
+            diff.locator('.modified .view-line').filter({hasText: 'long_value_'.repeat(30)}),
+        ).toHaveCount(1);
+        const horizontalSlider = diff.locator('.editor.modified .scrollbar.horizontal .slider');
+        await expect(horizontalSlider).toBeVisible();
         await expectScreenshot({themes: [theme]});
         await page.setViewportSize({width: 900, height: 900});
+        await expectEqualWidths();
         await expect
             .poll(() => diff.evaluate((element) => element.clientWidth))
             .toBeGreaterThan(180);
