@@ -227,6 +227,7 @@ export function DynamicSpec({
         {
             id: 'comment',
             header: () => i18n('field_comment'),
+            size: 200,
             cell: ({row: {original: patch}}) =>
                 patch.comment ? <Markdown text={patch.comment} /> : '—',
         },
@@ -356,9 +357,7 @@ export function DynamicSpec({
                                 table={table}
                                 className={block('patches-table')}
                                 headerCellClassName={(header) =>
-                                    header.column.id === 'diff' || header.column.id === 'comment'
-                                        ? block('flexible-column')
-                                        : ''
+                                    header.column.id === 'diff' ? block('diff-column') : ''
                                 }
                             />
                         </>

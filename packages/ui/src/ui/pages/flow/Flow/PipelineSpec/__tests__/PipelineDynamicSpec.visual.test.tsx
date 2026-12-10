@@ -494,16 +494,11 @@ for (const theme of ['light', 'dark'] as const) {
         const patchHeader = header.getByRole('cell', {name: 'Patch', exact: true});
         const commentHeader = header.getByRole('cell', {name: 'Comment', exact: true});
         const cellWidth = (cell: Element) => cell.getBoundingClientRect().width;
-        const expectEqualWidths = async () => {
-            const patchWidth = await patchHeader.evaluate(cellWidth);
-            const commentWidth = await commentHeader.evaluate(cellWidth);
-            expect(Math.abs(patchWidth - commentWidth)).toBeLessThanOrEqual(1);
-        };
-        await expectEqualWidths();
+        expect(await commentHeader.evaluate(cellWidth)).toBe(200);
         const initialPatchWidth = await patchHeader.evaluate(cellWidth);
         await page.setViewportSize({width: 1800, height: 1100});
         await expect.poll(() => patchHeader.evaluate(cellWidth)).toBeGreaterThan(initialPatchWidth);
-        await expectEqualWidths();
+        expect(await commentHeader.evaluate(cellWidth)).toBe(200);
         const dimensions = await table.evaluate((element) => ({
             width: element.getBoundingClientRect().width,
             availableWidth: element.parentElement?.getBoundingClientRect().width ?? 0,
@@ -535,7 +530,7 @@ for (const theme of ['light', 'dark'] as const) {
         await expect(horizontalSlider).toBeVisible();
         await expectScreenshot({themes: [theme]});
         await page.setViewportSize({width: 900, height: 900});
-        await expectEqualWidths();
+        expect(await commentHeader.evaluate(cellWidth)).toBe(200);
         await expect
             .poll(() => diff.evaluate((element) => element.clientWidth))
             .toBeGreaterThan(180);
