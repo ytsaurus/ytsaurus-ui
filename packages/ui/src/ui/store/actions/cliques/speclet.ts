@@ -1,5 +1,5 @@
+import {type CliqueFamily} from '../../../utils/strawberryControllerApi';
 import {getCliqueApi} from '../../../utils/strawberryControllerApi';
-import {selectCliqueFamily} from '../../selectors/cliques/family';
 import {cliqueDispatch} from './family';
 import {type ThunkAction} from 'redux-thunk';
 
@@ -13,11 +13,14 @@ import {CLIQUE_SPECLET} from '../../../constants/clique-page';
 
 type OptionsThunkAction = ThunkAction<Promise<void>, RootState, unknown, CliqueSpecletAction>;
 
-const cancelHelper = new CancelHelper();
+const cancelHelpers: Record<CliqueFamily, CancelHelper> = {
+    chyt: new CancelHelper(),
+    dq: new CancelHelper(),
+};
 
-export function cliqueLoadCliqueSpeclet(alias: string): OptionsThunkAction {
+export function cliqueLoadCliqueSpeclet(family: CliqueFamily, alias: string): OptionsThunkAction {
     return (dispatch, getState) => {
-        const family = selectCliqueFamily(getState());
+        const cancelHelper = cancelHelpers[family];
         const api = getCliqueApi(family);
         const dispatchFamily = cliqueDispatch<CliqueSpecletAction>(dispatch, family);
         const state = getState();

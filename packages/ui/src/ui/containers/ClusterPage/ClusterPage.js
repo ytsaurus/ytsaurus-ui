@@ -24,6 +24,7 @@ import {SchedulingLazy} from '../../pages/scheduling/lazy';
 import {QueryTrackerLazy} from '../../pages/query-tracker/lazy';
 import {JobLazy} from '../../pages/job/lazy';
 import {ChytPageLazy} from '../../pages/chyt/lazy';
+import {DqPageLazy} from '../../pages/dq/lazy';
 import {Dashboard2Lazy} from '../../pages/dashboard2/lazy';
 import {FlowPageLazy} from '../../pages/flow/lazy';
 
@@ -99,6 +100,7 @@ class ClusterPage extends Component {
         trackVisit: PropTypes.func.isRequired,
 
         allowChyt: PropTypes.bool,
+        allowDq: PropTypes.bool,
         allowStartPageRedirect: PropTypes.bool,
     };
 
@@ -204,6 +206,7 @@ class ClusterPage extends Component {
             hasError,
             paramsError,
             allowChyt,
+            allowDq,
             allowStartPageRedirect,
             isNewDashboardPage,
         } = this.props;
@@ -238,6 +241,7 @@ class ClusterPage extends Component {
                     <Route path={`/:cluster/${Page.USERS}`} component={UsersPageLazy} />
                     <Route path={`/:cluster/${Page.GROUPS}`} component={GroupsPageLazy} />
                     <Route path={`/:cluster/${Page.SCHEDULING}`} component={SchedulingLazy} />
+                    {allowDq && <Route path={`/:cluster/${Page.DQ}`} component={DqPageLazy} />}
                     {allowChyt && (
                         <Route path={`/:cluster/${Page.CHYT}`} component={ChytPageLazy} />
                     )}
@@ -351,6 +355,7 @@ function mapStateToProps(state) {
         clusterPagePaneSizes: selectClusterPagePaneSizes(state),
         startingPage: selectStartingPage(state),
         paramsCluster,
+        allowDq: Boolean(selectClusterUiConfig(state).dq_controller_base_url),
         allowChyt: Boolean(selectClusterUiConfig(state).chyt_controller_base_url),
         allowStartPageRedirect: selectIsExperimentalPagesReady(state),
         isNewDashboardPage: selectSettingNewDashboardPage(state),

@@ -1,6 +1,5 @@
 import {useCliqueOnSqlAction, useCliquePageDefinition} from '../clique-context';
 import {makeCliqueUrl} from '../../../utils/app-url/makeCliqueUrl';
-import {selectCliqueFamily} from '../../../store/selectors/cliques/family';
 import React from 'react';
 import {useDispatch, useSelector} from '../../../store/redux-hooks';
 import {type RouteComponentProps, useHistory} from 'react-router';
@@ -43,15 +42,15 @@ const block = cn('clique-page-clique');
 
 export function CliqueDetails(props: RouteComponentProps<{alias: string}>) {
     const {cliqueTitle} = useCliquePageDefinition();
-    const family = useSelector(selectCliqueFamily);
+    const {family} = useCliquePageDefinition();
     const dispatch = useDispatch();
     const history = useHistory();
     const cluster = useClusterFromLocation();
 
     const {alias} = props.match.params;
     const update = React.useCallback(() => {
-        dispatch(cliqueLoad(alias, cluster));
-    }, [alias, cluster, dispatch]);
+        dispatch(cliqueLoad(family, alias, cluster));
+    }, [alias, cluster, dispatch, family]);
 
     React.useEffect(() => {
         return () => {
@@ -59,8 +58,8 @@ export function CliqueDetails(props: RouteComponentProps<{alias: string}>) {
         };
     }, [alias, family, dispatch]);
 
-    const {pool} = useSelector(selectCliqueData) ?? {};
-    const initialLoading = useSelector(selectCliqueInitialLoading);
+    const {pool} = useSelector((state) => selectCliqueData(state, family)) ?? {};
+    const initialLoading = useSelector((state) => selectCliqueInitialLoading(state, family));
 
     useUpdater(update);
 
@@ -105,9 +104,10 @@ export function CliqueDetails(props: RouteComponentProps<{alias: string}>) {
 }
 
 function CliqueErrors() {
-    const error = useSelector(selectCliqueError);
-    const startError = useSelector(selectCliqueStartError);
-    const {health_reason} = useSelector(selectCliqueData) ?? {};
+    const {family} = useCliquePageDefinition();
+    const error = useSelector((state) => selectCliqueError(state, family));
+    const startError = useSelector((state) => selectCliqueStartError(state, family));
+    const {health_reason} = useSelector((state) => selectCliqueData(state, family)) ?? {};
 
     return (
         <React.Fragment>
@@ -133,8 +133,9 @@ function CliqueErrors() {
 }
 
 function CliqueMetaTable() {
+    const {family} = useCliquePageDefinition();
     const cluster = useClusterFromLocation();
-    const data = useSelector(selectCliqueData);
+    const data = useSelector((state) => selectCliqueData(state, family));
 
     const items: Array<Array<MetaTableItem>> = React.useMemo(() => {
         const {

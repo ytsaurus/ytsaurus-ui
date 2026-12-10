@@ -175,6 +175,10 @@ interface ChytSettings {
     'global::chyt::list_columns': Array<string>;
 }
 
+interface DqSettings {
+    'global::dq::list_columns': Array<string>;
+}
+
 type DashboardSettings = {
     [key in `local::${Cluster}::dashboard::config`]: DashKitProps['config'];
 };
@@ -227,6 +231,7 @@ export interface DefaultSettings {
     ACCOUNTS: AccountsSettings;
     QUERY_TRACKER: QueryTrackerSettings;
     CHYT: ChytSettings;
+    DQ: DqSettings;
 }
 
 export type DescribedSettings = GlobalSettings &
@@ -242,6 +247,7 @@ export type DescribedSettings = GlobalSettings &
     AccountsSettings &
     QueryTrackerSettings &
     ChytSettings &
+    DqSettings &
     VCSSettings &
     QueryTrackerLastSelectedACOsSettings &
     QueryTrackerUserDefaultACOSettings &

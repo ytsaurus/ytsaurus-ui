@@ -16,11 +16,9 @@ export type OptionDescription =
           max_value?: number;
           min_value?: number;
       })
-    | Option<'yson', JsonAsString>
+    | Option<'yson', unknown>
     | Option<'path' | 'pool', string>
     | Option<'pool_trees', string[]>;
-
-export type JsonAsString = string;
 
 export type Option<TypeName extends string, T> = {
     name: string;

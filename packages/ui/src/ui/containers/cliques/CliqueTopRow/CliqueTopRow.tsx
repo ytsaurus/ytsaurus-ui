@@ -48,10 +48,12 @@ function CliqueFavourites() {
     const {family} = useCliquePageDefinition();
     const history = useHistory();
     const cluster = useClusterFromLocation();
-    const isActiveInFavourites = useSelector(selectIsActiveCliqueInFavourites);
-    const favourites = useSelector(selectFavouriteCliques);
+    const isActiveInFavourites = useSelector((state) =>
+        selectIsActiveCliqueInFavourites(state, family),
+    );
+    const favourites = useSelector((state) => selectFavouriteCliques(state, family));
     const dispatch = useDispatch();
-    const currentClique = useSelector(selectCliqueCurrentAlias);
+    const currentClique = useSelector((state) => selectCliqueCurrentAlias(state, family));
 
     const handleFavouriteItemClick = React.useCallback(
         (item: FavouritesItem) => {
@@ -61,8 +63,8 @@ function CliqueFavourites() {
     );
 
     const handleFavouriteToggle = React.useCallback(() => {
-        dispatch(cliqueToggleFavourite(currentClique));
-    }, [dispatch, currentClique]);
+        dispatch(cliqueToggleFavourite(family, currentClique));
+    }, [dispatch, currentClique, family]);
 
     return (
         <Favourites
@@ -80,7 +82,7 @@ function CliqueBreadcrumbs() {
     const {family} = useCliquePageDefinition();
     const history = useHistory();
     const cluster = useClusterFromLocation();
-    const alias = useSelector(selectCliqueCurrentAlias);
+    const alias = useSelector((state) => selectCliqueCurrentAlias(state, family));
 
     const handleBreadcrumbClick = React.useCallback(
         (key: Key) => {
@@ -160,7 +162,7 @@ function CliqueAliasSuggest({
         getCliqueApi(family)('list', cluster, {}, {isAdmin}).then((data) => {
             setItems(data.result.map((item) => ypath.getValue(item)));
         });
-    }, [isAdmin]);
+    }, [isAdmin, cluster, family]);
 
     return (
         <Suggest

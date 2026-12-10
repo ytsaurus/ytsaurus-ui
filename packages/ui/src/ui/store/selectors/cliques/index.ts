@@ -1,4 +1,4 @@
-import {selectCliqueColumnsSetting, selectCliqueState} from './family';
+import {getCliqueColumnsSetting, selectCliqueState} from './family';
 import {createSelector} from 'reselect';
 import uniq_ from 'lodash/uniq';
 import compact_ from 'lodash/compact';
@@ -9,12 +9,16 @@ import {type RootState} from '../../reducers';
 import {type CliqueInfo} from '../../reducers/cliques/list';
 import {type SortState} from '../../../types';
 import {multiSortBySortStateArray} from '../../../utils/sort-helpers';
-import {type StrawberryListAttributes} from '../../../utils/strawberryControllerApi';
+import {
+    type CliqueFamily,
+    type StrawberryListAttributes,
+} from '../../../utils/strawberryControllerApi';
 import {selectSettingsData} from '../settings/settings-base';
 
 import {defaultColumns} from '../../../constants/cliques';
 
-export const selectCliqueListData = (state: RootState) => selectCliqueState(state).list.data;
+export const selectCliqueListData = (state: RootState, family: CliqueFamily) =>
+    selectCliqueState(state, family).list.data;
 
 export const selectCliqueListAvailableCreators = createSelector([selectCliqueListData], (data) => {
     const {items = []} = data;
@@ -31,19 +35,22 @@ export const selectCliqueListAvailableStates = createSelector([selectCliqueListD
     return uniq_(items.map((item) => item.state!)).sort();
 });
 
-export const selectCliqueCurrentAlias = (state: RootState) =>
-    selectCliqueState(state).clique.currentClique;
+export const selectCliqueCurrentAlias = (state: RootState, family: CliqueFamily) =>
+    selectCliqueState(state, family).clique.currentClique;
 
-export const selectCliqueListFilterAlias = (state: RootState) =>
-    selectCliqueState(state).listFilters.name;
-export const selectCliqueListFilterHealth = (state: RootState) =>
-    selectCliqueState(state).listFilters.health;
-export const selectCliqueListFilterCreator = (state: RootState) =>
-    selectCliqueState(state).listFilters.creator;
-export const selectCliqueListFilterState = (state: RootState) =>
-    selectCliqueState(state).listFilters.state;
+export const selectCliqueListFilterAlias = (state: RootState, family: CliqueFamily) =>
+    selectCliqueState(state, family).listFilters.name;
+export const selectCliqueListFilterHealth = (state: RootState, family: CliqueFamily) =>
+    selectCliqueState(state, family).listFilters.health;
+export const selectCliqueListFilterCreator = (state: RootState, family: CliqueFamily) =>
+    selectCliqueState(state, family).listFilters.creator;
+export const selectCliqueListFilterState = (state: RootState, family: CliqueFamily) =>
+    selectCliqueState(state, family).listFilters.state;
 
-type CliqueListColumns = Exclude<StrawberryListAttributes, 'yt_operation_id'>;
+type CliqueListColumns = Exclude<
+    StrawberryListAttributes,
+    'yt_operation_id' | 'cpu_limit' | 'memory_limit'
+>;
 const CLIQUE_LIST_SELECTABLE_COLUMNS: Record<Exclude<CliqueListColumns, 'health_reason'>, true> = {
     instance_count: true,
     total_cpu: true,
@@ -64,8 +71,8 @@ export type CliqueSelectableColumn = keyof typeof CLIQUE_LIST_SELECTABLE_COLUMNS
 
 type CliqueColumnItem = {checked: boolean; column: CliqueListColumns};
 
-export const selectCliqueListColumnsFromSettings = (state: RootState) => {
-    return selectSettingsData(state)[selectCliqueColumnsSetting(state)] ?? defaultColumns;
+export const selectCliqueListColumnsFromSettings = (state: RootState, family: CliqueFamily) => {
+    return selectSettingsData(state)[getCliqueColumnsSetting(family)] ?? defaultColumns;
 };
 
 export const selectCliqueListVisibleColumns = createSelector(
@@ -103,8 +110,8 @@ export const selectCliqueListColumns = createSelector(
     },
 );
 
-export const selectCliqueListTableSortState = (state: RootState) =>
-    selectCliqueState(state).listFilters.sortState;
+export const selectCliqueListTableSortState = (state: RootState, family: CliqueFamily) =>
+    selectCliqueState(state, family).listFilters.sortState;
 
 export const selectCliqueListTableSortStateByName = createSelector(
     [selectCliqueListTableSortState],

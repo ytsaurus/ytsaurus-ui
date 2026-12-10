@@ -1,5 +1,7 @@
+import {type OptionsGroup} from '../../../containers/Dialog/df-dialog-utils';
+import {selectCliqueOptionsData} from '../../selectors/cliques/options';
+import {type CliqueFamily} from '../../../utils/strawberryControllerApi';
 import {getCliqueApi} from '../../../utils/strawberryControllerApi';
-import {selectCliqueFamily} from '../../selectors/cliques/family';
 import {cliqueDispatch} from './family';
 import {type ThunkAction} from 'redux-thunk';
 
@@ -13,17 +15,41 @@ import {selectIsAdmin} from '../../selectors/global/is-developer';
 import {CLIQUE_OPTIONS} from '../../../constants/clique-page';
 import {cliqueLoad} from './clique';
 import {cliqueLoadCliqueSpeclet} from './speclet';
+import {makeDqOptionChanges, makeDqOptionGroups} from './dq/options';
 
 type OptionsThunkAction = ThunkAction<Promise<void>, RootState, unknown, CliqueOptionsAction>;
 
-const cancelHelper = new CancelHelper();
+const cancelHelpers: Record<CliqueFamily, CancelHelper> = {
+    chyt: new CancelHelper(),
+    dq: new CancelHelper(),
+};
+
+type CliqueOptionsAdapter = {
+    prepareOptions: (groups: OptionsGroup[], speclet: unknown) => Promise<OptionsGroup[]>;
+    prepareOptionChanges: (
+        changes: Record<string, unknown>,
+        initialOptions: OptionsGroup[],
+    ) => Promise<Record<string, unknown>>;
+};
+
+const optionAdapters: Partial<Record<CliqueFamily, CliqueOptionsAdapter>> = {
+    dq: {
+        async prepareOptions(groups, speclet) {
+            return makeDqOptionGroups(groups, speclet);
+        },
+        async prepareOptionChanges(changes, initialOptions) {
+            return makeDqOptionChanges(changes, initialOptions);
+        },
+    },
+};
 
 export function cliqueLoadCliqueOptions(
+    family: CliqueFamily,
     alias: string,
     showTooltipError?: boolean,
 ): OptionsThunkAction {
     return (dispatch, getState) => {
-        const family = selectCliqueFamily(getState());
+        const cancelHelper = cancelHelpers[family];
         const api = getCliqueApi(family);
         const dispatchFamily = cliqueDispatch<CliqueOptionsAction>(dispatch, family);
         const state = getState();
@@ -31,6 +57,7 @@ export function cliqueLoadCliqueOptions(
         const isAdmin = selectIsAdmin(state);
         dispatchFamily({type: CLIQUE_OPTIONS.REQUEST, data: {dataAlias: alias}});
 
+        const cancelToken = cancelHelper.removeAllAndGenerateNextToken();
         return wrapApiPromiseByToaster(
             api(
                 'describe_options',
@@ -38,10 +65,26 @@ export function cliqueLoadCliqueOptions(
                 {alias},
                 {
                     isAdmin,
-                    cancelToken: cancelHelper.removeAllAndGenerateNextToken(),
+                    cancelToken,
                     skipErrorToast: true,
                 },
-            ),
+            ).then(async (data) => {
+                const prepareOptions = optionAdapters[family]?.prepareOptions;
+                if (!prepareOptions) {
+                    return data;
+                }
+
+                const speclet = await api(
+                    'get_speclet',
+                    cluster,
+                    {alias},
+                    {isAdmin, cancelToken, skipErrorToast: true},
+                );
+                return {
+                    ...data,
+                    result: await cancelHelper.wrap(prepareOptions(data.result, speclet.result)),
+                };
+            }),
             {
                 toasterName: `${family}LoadCliqueOptions_` + alias,
                 skipSuccessToast: true,
@@ -63,15 +106,20 @@ export function cliqueLoadCliqueOptions(
 }
 
 export function cliqueEditOptions(
+    family: CliqueFamily,
     alias: string,
-    options: Record<string, unknown>,
+    changes: Record<string, unknown>,
 ): OptionsThunkAction {
-    return (dispatch, getState) => {
-        const family = selectCliqueFamily(getState());
+    return async (dispatch, getState) => {
         const api = getCliqueApi(family);
         const state = getState();
         const cluster = selectCluster(state);
         const isAdmin = selectIsAdmin(state);
+
+        const prepareOptionChanges = optionAdapters[family]?.prepareOptionChanges;
+        const options = prepareOptionChanges
+            ? await prepareOptionChanges(changes, selectCliqueOptionsData(state, family) ?? [])
+            : changes;
 
         const options_to_remove: Array<string> = [];
         const options_to_set: typeof options = {};
@@ -91,9 +139,9 @@ export function cliqueEditOptions(
             {alias, options_to_set, options_to_remove},
             {isAdmin},
         ).then(() => {
-            dispatch(cliqueLoadCliqueOptions(alias));
-            dispatch(cliqueLoad(alias));
-            dispatch(cliqueLoadCliqueSpeclet(alias));
+            dispatch(cliqueLoadCliqueOptions(family, alias));
+            dispatch(cliqueLoad(family, alias));
+            dispatch(cliqueLoadCliqueSpeclet(family, alias));
         });
     };
 }

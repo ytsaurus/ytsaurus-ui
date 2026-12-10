@@ -1,3 +1,4 @@
+import {useCliquePageDefinition} from '../../clique-context';
 import React from 'react';
 import {useClusterFromLocation} from '../../../../hooks/use-cluster';
 import {useDispatch, useSelector} from '../../../../store/redux-hooks';
@@ -33,13 +34,14 @@ import i18n from './i18n';
 const block = cn('clique-list-toolbar');
 
 function CliqueListToolbar() {
+    const {family} = useCliquePageDefinition();
     const dispatch = useDispatch();
 
     const onUpdate = React.useCallback(
         (filters: Partial<CliqueListFilters>) => {
-            dispatch(cliqueUpdateListFilters(filters));
+            dispatch(cliqueUpdateListFilters(family, filters));
         },
-        [dispatch],
+        [dispatch, family],
     );
 
     return (
@@ -73,7 +75,8 @@ function CliqueListToolbar() {
 }
 
 function NameIdFilter({onUpdate}: {onUpdate: (value: {name: string}) => void}) {
-    const value = useSelector(selectCliqueListFilterAlias);
+    const {family} = useCliquePageDefinition();
+    const value = useSelector((state) => selectCliqueListFilterAlias(state, family));
 
     return (
         <TextInput
@@ -87,8 +90,9 @@ function NameIdFilter({onUpdate}: {onUpdate: (value: {name: string}) => void}) {
 }
 
 function CreatorFilter({onUpdate}: {onUpdate: (value: {creator?: string}) => void}) {
-    const value = useSelector(selectCliqueListFilterCreator);
-    const creators = useSelector(selectCliqueListAvailableCreators);
+    const {family} = useCliquePageDefinition();
+    const value = useSelector((state) => selectCliqueListFilterCreator(state, family));
+    const creators = useSelector((state) => selectCliqueListAvailableCreators(state, family));
 
     const items = React.useMemo(() => {
         return creators.map((item) => {
@@ -113,8 +117,9 @@ function CreatorFilter({onUpdate}: {onUpdate: (value: {creator?: string}) => voi
 }
 
 function HealthFilter({onUpdate}: {onUpdate: (value: {health?: string}) => void}) {
-    const value = useSelector(selectCliqueListFilterHealth);
-    const choices = useSelector(selectCliqueListAvailableHealths);
+    const {family} = useCliquePageDefinition();
+    const value = useSelector((state) => selectCliqueListFilterHealth(state, family));
+    const choices = useSelector((state) => selectCliqueListAvailableHealths(state, family));
 
     const items = React.useMemo(() => {
         return choices.map((item) => {
@@ -139,8 +144,9 @@ function HealthFilter({onUpdate}: {onUpdate: (value: {health?: string}) => void}
 }
 
 function StateFilter({onUpdate}: {onUpdate: (value: {state?: string}) => void}) {
-    const value = useSelector(selectCliqueListFilterState);
-    const states = useSelector(selectCliqueListAvailableStates);
+    const {family} = useCliquePageDefinition();
+    const value = useSelector((state) => selectCliqueListFilterState(state, family));
+    const states = useSelector((state) => selectCliqueListAvailableStates(state, family));
 
     const items = React.useMemo(() => {
         return states.map((item) => {
@@ -164,11 +170,12 @@ function StateFilter({onUpdate}: {onUpdate: (value: {state?: string}) => void}) 
 }
 
 function CliqueListColumnsButton() {
+    const {family} = useCliquePageDefinition();
     const dispatch = useDispatch();
     const cluster = useClusterFromLocation();
 
     const [visible, setVisible] = React.useState(false);
-    const columns = useSelector(selectCliqueListColumns);
+    const columns = useSelector((state) => selectCliqueListColumns(state, family));
 
     const dialog = (
         <ColumnSelectorModal
@@ -184,7 +191,7 @@ function CliqueListColumnsButton() {
             })}
             onConfirm={(value) => {
                 const newColumns = value.filter((i) => i.checked).map((i) => i.data.column);
-                dispatch(cliqueSetVisibleColumns(cluster, newColumns));
+                dispatch(cliqueSetVisibleColumns(family, cluster, newColumns));
                 setVisible(false);
             }}
             onCancel={() => setVisible(false)}
