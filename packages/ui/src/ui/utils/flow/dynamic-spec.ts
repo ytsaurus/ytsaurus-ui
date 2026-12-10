@@ -133,7 +133,7 @@ export function dynamicSpecPatchFragment(base: unknown, patch: FlowDynamicSpecPa
 
     function project(value: unknown, branch: Branch): {before: unknown; after: unknown} {
         if (branch.change) {
-            return {before: value, after: branch.change.remove ? undefined : branch.change.value};
+            return {before: value, after: branch.change.value};
         }
         const raw = ypath.getValue(value);
         const map = mapValue(raw);
