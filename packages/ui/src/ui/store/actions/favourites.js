@@ -89,11 +89,11 @@ export function accountsToggleFavourite(account) {
     };
 }
 
-export function cliqueToggleFavourite(clique) {
-    getMetrics().countEvent('chyt_toggle-favourites');
+export function cliqueToggleFavourite(family, clique) {
+    getMetrics().countEvent(`${family}_toggle-favourites`);
 
     return (dispatch, getState) => {
-        const cliqueNS = selectCliqueNS(getState());
+        const cliqueNS = selectCliqueNS(getState(), family);
         return dispatch(toggleFavourite(clique, cliqueNS));
     };
 }

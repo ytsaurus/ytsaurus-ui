@@ -1,5 +1,5 @@
+import {useCliquePageDefinition} from '../clique-context';
 import React from 'react';
-import {selectCliqueFamily} from '../../../store/selectors/cliques/family';
 import {useClusterFromLocation} from '../../../hooks/use-cluster';
 import cn from 'bem-cn-lite';
 
@@ -10,7 +10,7 @@ import format from '../../../common/hammer/format';
 import {YTDFDialog, makeErrorFields} from '../../../containers/Dialog';
 import {Bold} from '@ytsaurus/components';
 import {type YTError} from '../../../types';
-import {useDispatch, useSelector} from '../../../store/redux-hooks';
+import {useDispatch} from '../../../store/redux-hooks';
 import {cliqueListAction} from '../../../store/actions/cliques/list';
 
 import './CliqueConfirmation.scss';
@@ -64,7 +64,7 @@ function CliqueSimpleConfirmation({
     onConfirm,
 }: ConfirmationProps & {action: 'remove' | 'stop'}) {
     const dispatch = useDispatch();
-    const family = useSelector(selectCliqueFamily);
+    const {family} = useCliquePageDefinition();
     const cluster = useClusterFromLocation();
 
     const [error, setError] = React.useState<YTError | undefined>();
@@ -85,10 +85,10 @@ function CliqueSimpleConfirmation({
                 textApply: i18n(`action_${action}`),
             }}
             onAdd={() => {
-                return dispatch(cliqueListAction(cluster, 'stop', {alias}, {family}))
+                return dispatch(cliqueListAction(family, cluster, 'stop', {alias}))
                     .then(() => {
                         if (action === 'remove') {
-                            return dispatch(cliqueListAction(cluster, 'remove', {alias}, {family}));
+                            return dispatch(cliqueListAction(family, cluster, 'remove', {alias}));
                         } else {
                             return null;
                         }
@@ -129,7 +129,7 @@ function CliqueStartConfirmation({
     onConfirm,
 }: Omit<ConfirmationProps, 'action'>) {
     const dispatch = useDispatch();
-    const family = useSelector(selectCliqueFamily);
+    const {family} = useCliquePageDefinition();
     const cluster = useClusterFromLocation();
     const [error, setError] = React.useState();
 
@@ -152,7 +152,7 @@ function CliqueStartConfirmation({
             initialValues={{pool}}
             onAdd={(form) => {
                 const {untracked} = form.getState().values;
-                return dispatch(cliqueListAction(cluster, 'start', {alias, untracked}, {family}))
+                return dispatch(cliqueListAction(family, cluster, 'start', {alias, untracked}))
                     .then(() => {
                         onConfirm();
                         setError(undefined);

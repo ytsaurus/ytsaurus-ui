@@ -20,6 +20,7 @@ export async function strawberryProxyApi(req: Request, res: Response) {
 const getBaseUrlConfigParameter = (engine: string) => {
     const CLUSTER_CONFIG_ENGINE_URL_MAP = {
         chyt: 'chyt_controller_base_url',
+        dq: 'dq_controller_base_url',
         spyt: 'livy_controller_base_url',
     } as const;
 

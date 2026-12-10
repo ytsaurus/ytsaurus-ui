@@ -306,6 +306,9 @@ export interface UIFactory {
 
     getMonitorComponentForJob(): undefined | React.ComponentType<JobMonitoringProps>;
 
+    getMonitoringComponentForDq():
+        undefined | {component: React.ComponentType<CliqueMonitoringProps>};
+
     getMonitoringComponentForChyt():
         | undefined
         | {

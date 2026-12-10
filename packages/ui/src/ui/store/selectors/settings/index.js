@@ -1,5 +1,3 @@
-import {selectCliqueFamily} from '../cliques/family';
-
 import sortBy_ from 'lodash/sortBy';
 
 import {createSelector} from 'reselect';
@@ -218,7 +216,4 @@ export const selectSettingNavigationPanelExpanded = createSelector(
     },
 );
 
-export const selectCliqueNS = createSelector(
-    [selectClusterNS, selectCliqueFamily],
-    (clusterNS, family) => createNestedNS(family, clusterNS),
-);
+export const selectCliqueNS = (state, family) => createNestedNS(family, selectClusterNS(state));

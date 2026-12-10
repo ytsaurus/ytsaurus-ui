@@ -1,3 +1,4 @@
+import {useCliquePageDefinition} from '../clique-context';
 import React from 'react';
 import {useDispatch} from '../../../store/redux-hooks';
 
@@ -12,11 +13,12 @@ import CliqueListToolbar from './CliqueListToolbar/CliqueListToolbar';
 import CliqueListTable from './CliqueListTable/CliqueListTable';
 
 export function CliqueList() {
+    const {family} = useCliquePageDefinition();
     const dispatch = useDispatch();
     const cluster = useClusterFromLocation();
     const update = React.useCallback(() => {
-        dispatch(cliqueLoadList(cluster));
-    }, [cluster, dispatch]);
+        dispatch(cliqueLoadList(family, cluster));
+    }, [cluster, dispatch, family]);
 
     useUpdater(update);
 

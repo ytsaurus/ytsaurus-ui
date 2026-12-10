@@ -86,6 +86,7 @@ export const appReducers = {
     aiChat,
 
     chyt: createCliqueReducer('chyt'),
+    dq: createCliqueReducer('dq'),
     manageTokens,
     flow,
     [rootApi.reducerPath]: rootApi.reducer,

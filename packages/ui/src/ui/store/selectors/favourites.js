@@ -18,6 +18,7 @@ import {selectPool, selectTree} from '../../store/selectors/scheduling/schedulin
 import {selectTabletsActiveBundle} from './tablet_cell_bundles';
 import {selectChaosActiveBundle} from './chaos_cell_bundles';
 import {selectCliqueCurrentAlias} from './cliques';
+import {selectCliqueGetSetting} from './cliques/family';
 
 //************* Selectors for Accounts *****************
 
@@ -39,12 +40,12 @@ export const selectIsActiveAccountInFavourites = createSelector(
 );
 
 export const selectFavouriteCliques = createSelector(
-    [selectGetSetting, selectCliqueNS],
+    [selectCliqueGetSetting, selectCliqueNS],
     prepareFavourites,
 );
 
 export const selectLastVisitedCliques = createSelector(
-    [selectGetSetting, selectCliqueNS],
+    [selectCliqueGetSetting, selectCliqueNS],
     prepareLastVisited,
 );
 

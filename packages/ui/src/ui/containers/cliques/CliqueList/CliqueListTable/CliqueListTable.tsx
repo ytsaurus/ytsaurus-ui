@@ -1,6 +1,5 @@
 import {makeCliqueUrl} from '../../../../utils/app-url/makeCliqueUrl';
-import {selectCliqueFamily} from '../../../../store/selectors/cliques/family';
-import {useCliqueOnSqlAction} from '../../clique-context';
+import {useCliqueOnSqlAction, useCliquePageDefinition} from '../../clique-context';
 import React from 'react';
 import {useDispatch, useSelector} from '../../../../store/redux-hooks';
 import cn from 'bem-cn-lite';
@@ -40,8 +39,8 @@ import './CliqueListTable.scss';
 const block = cn('clique-page-list-table');
 
 function useCliqueListColumns(cluster: string, onSqlClick: (alias: string) => void) {
-    const family = useSelector(selectCliqueFamily);
-    const checkedColumns = useSelector(selectCliqueListVisibleColumns);
+    const {family} = useCliquePageDefinition();
+    const checkedColumns = useSelector((state) => selectCliqueListVisibleColumns(state, family));
 
     const columns: Array<Column<CliqueInfo>> = React.useMemo(() => {
         const columnsByName = {
@@ -275,8 +274,9 @@ function CliqueListHeader({
     column: keyof CliqueInfo;
     withUndefined?: boolean;
 }) {
+    const {family} = useCliquePageDefinition();
     const dispatch = useDispatch();
-    const sortState = useSelector(selectCliqueListTableSortStateByName);
+    const sortState = useSelector((state) => selectCliqueListTableSortStateByName(state, family));
     return (
         <ColumnHeader<typeof column>
             allowUnordered
@@ -285,7 +285,7 @@ function CliqueListHeader({
             title={CLIQUE_TABLE_TITLES[column]}
             {...sortState[column]}
             onSort={(col, nextOrder, options) => {
-                dispatch(cliqueToggleSortState(col, nextOrder, options));
+                dispatch(cliqueToggleSortState(family, col, nextOrder, options));
             }}
         />
     );
@@ -307,7 +307,8 @@ function DateTimeCell({value}: {value?: string}) {
 }
 
 function CliqueListTable() {
-    const items = useSelector(selectCliqueListTableItems);
+    const {family} = useCliquePageDefinition();
+    const items = useSelector((state) => selectCliqueListTableItems(state, family));
     const cluster = useClusterFromLocation();
 
     const {openWidget, widgetContent} = useQueryWidgetSidePanel();

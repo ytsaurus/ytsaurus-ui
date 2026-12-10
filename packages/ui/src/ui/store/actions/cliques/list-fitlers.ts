@@ -1,4 +1,4 @@
-import {selectCliqueFamily} from '../../selectors/cliques/family';
+import {type CliqueFamily} from '../../../utils/strawberryControllerApi';
 import {cliqueDispatch} from './family';
 
 import {type ThunkAction} from 'redux-thunk';
@@ -21,24 +21,26 @@ type CliqueFiltersThunkAction<T = unknown> = ThunkAction<
 >;
 
 export function cliqueUpdateListFilters(
+    family: CliqueFamily,
     data: Partial<CliqueListFilters>,
 ): CliqueFiltersThunkAction {
-    return (dispatch, getState) =>
+    return (dispatch) =>
         cliqueDispatch<CliqueListFiltersAction>(
             dispatch,
-            selectCliqueFamily(getState()),
+            family,
         )({type: CLIQUE_LIST_FILTERS, data});
 }
 
 export function cliqueToggleSortState(
+    family: CliqueFamily,
     column: keyof CliqueInfo,
     order: OrderType,
     options: {multisort?: boolean},
 ): CliqueFiltersThunkAction {
     return (dispatch, getState) => {
-        const prevSortState = selectCliqueListTableSortState(getState());
+        const prevSortState = selectCliqueListTableSortState(getState(), family);
         const sortState = updateSortStateArray(prevSortState, {column, order}, options);
 
-        dispatch(cliqueUpdateListFilters({sortState}));
+        dispatch(cliqueUpdateListFilters(family, {sortState}));
     };
 }

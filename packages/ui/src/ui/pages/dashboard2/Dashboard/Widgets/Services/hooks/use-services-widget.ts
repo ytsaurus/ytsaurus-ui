@@ -20,7 +20,7 @@ export function useServicesWidget(props: ServicesWidgetProps) {
     const type = useSelector((state: RootState) => selectServicesTypeFilter(state, props.id));
 
     const favouriteBundles = useSelector(selectFavouriteBundles);
-    const favouriteCliques = useSelector(selectFavouriteCliques);
+    const favouriteCliques = useSelector((state) => selectFavouriteCliques(state, 'chyt'));
 
     const {data, isLoading, isFetching, error} = useServicesQuery({
         type,
