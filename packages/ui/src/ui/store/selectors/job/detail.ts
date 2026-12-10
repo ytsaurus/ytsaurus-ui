@@ -132,7 +132,7 @@ export const selectJobActions = createSelector(selectJob, (job) => {
         actions.push({
             name: 'abort',
             successMessage: 'Job was successfully aborted. Please wait',
-            icon: 'redo',
+            icon: 'stop-circle',
             message: 'Job will be immediately aborted. Are you sure you want to proceed?',
             requireConfirmation: true,
         });
