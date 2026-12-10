@@ -558,7 +558,7 @@ export type FlowDynamicSpecPatch = {
     author?: string | null;
     commit_url?: string | null;
     revision_url?: string | null;
-    changes: Array<{path: string; value: unknown; remove?: boolean}>;
+    changes: Array<{path: string; value: unknown}>;
 };
 
 export type FlowDynamicSpecBlame = Record<

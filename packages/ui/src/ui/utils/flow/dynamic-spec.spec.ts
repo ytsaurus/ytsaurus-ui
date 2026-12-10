@@ -135,24 +135,23 @@ describe('dynamic spec patch fragments', () => {
         );
     });
 
-    it('compares only the selected fields, keeps typed values and distinguishes removal from an entity', () => {
+    it('compares only the selected fields and preserves typed values and entities', () => {
         const oldLimit = {$type: 'uint64', $value: '18446744073709551615'};
-        const base = {nested: {'a/b': oldLimit, optional: 9, ignored: true}, replace: {old: 2}};
+        const base = {nested: {'a/b': oldLimit, ignored: true}, replace: {old: 2}};
         const patch = {
             patch_id: 1,
             timestamp: '',
             changes: [
                 {path: dynamicSpecPath(['nested', 'a/b']), value: null},
-                {path: '/nested/optional', remove: true, value: null},
                 {path: '/replace', value: [1, 2]},
                 {path: '/__proto__/added', value: false},
             ],
         };
         expect(dynamicSpecPatchFragment(base, patch)).toEqual({
-            before: {nested: {'a/b': oldLimit, optional: 9}, replace: {old: 2}},
+            before: {nested: {'a/b': oldLimit}, replace: {old: 2}},
             after: {nested: {'a/b': null}, replace: [1, 2], ['__proto__']: {added: false}},
         });
-        expect(base.nested.optional).toBe(9);
+        expect(base.nested['a/b']).toBe(oldLimit);
     });
 });
 

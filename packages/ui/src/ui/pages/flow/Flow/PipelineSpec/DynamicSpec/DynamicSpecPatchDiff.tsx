@@ -40,7 +40,7 @@ export default function DynamicSpecPatchDiff({base, patch, settings}: Props) {
         if (!container || original === undefined || modified === undefined) return;
         const options = {
             theme: MONACO_THEMES[theme],
-            hideUnchangedRegions: {enabled: original !== modified, contextLineCount: 3},
+            hideUnchangedRegions: {enabled: original !== modified},
         };
         if (editorRef.current) {
             const models = editorRef.current.getModel();
