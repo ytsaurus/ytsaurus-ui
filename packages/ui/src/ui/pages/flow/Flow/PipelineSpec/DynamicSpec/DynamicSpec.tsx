@@ -26,12 +26,8 @@ import {
     type tanstack,
     useTable,
 } from '../../../../../components/DataTableGravity';
-import {useSelector} from '../../../../../store/redux-hooks';
-import {
-    selectFlowDynamicSpecData,
-    selectFlowDynamicSpecPath,
-} from '../../../../../store/selectors/flow/specs';
-import {selectFlowSpecYsonSettings} from '../../../../../store/selectors/thor/unipika';
+import {YTErrorBlock} from '../../../../../containers/Block/Block';
+import {useFlowDynamicSpecBaseQuery} from '../../../../../store/api/yt/flow';
 import {Markdown} from '../../../../../components/Markdown/Markdown';
 import {Yson} from '../../../../../components/Yson/Yson';
 import {YsonWithScroll} from '../../../../../components/Yson/YsonWithScroll';
@@ -121,12 +117,35 @@ function PatchSection({
     );
 }
 
+type PatchTableProps = Pick<DynamicSpecProps, 'pipelinePath' | 'settings'> & {version: string};
+const PatchTableContext = React.createContext<PatchTableProps | null>(null);
+
+function PatchDiff({
+    pipelinePath,
+    version,
+    settings,
+    patch,
+}: PatchTableProps & {patch: FlowDynamicSpecPatch}) {
+    const {currentData, error} = useFlowDynamicSpecBaseQuery({
+        parameters: {pipeline_path: pipelinePath},
+        version,
+    });
+    if (error) return <YTErrorBlock error={error} />;
+    if (currentData && String(ypath.getValue(currentData.version)) !== version) {
+        return <Text color="secondary">{i18n('context_patch-version-changed')}</Text>;
+    }
+    return (
+        <React.Suspense fallback={<Loader />}>
+            <DynamicSpecPatchDiff base={currentData?.spec} patch={patch} settings={settings} />
+        </React.Suspense>
+    );
+}
+
 function PatchDiffCell({
     row: {original: patch},
 }: tanstack.CellContext<FlowDynamicSpecPatch, unknown>) {
-    const settings = useSelector(selectFlowSpecYsonSettings);
-    const pipelinePath = useSelector(selectFlowDynamicSpecPath);
-    const version = useSelector((state) => selectFlowDynamicSpecData(state)?.version);
+    const context = React.useContext(PatchTableContext);
+    if (!context) return null;
     return (
         <Flex direction="column" gap={2}>
             {patch.zero_diff === true && (
@@ -149,22 +168,15 @@ function PatchDiffCell({
                 <Yson
                     className={block('preview')}
                     value={dynamicSpecPatchDiff(patch)}
-                    settings={{...settings, format: 'json', compact: false, break: true}}
+                    settings={{...context.settings, format: 'json', compact: false, break: true}}
                 />
             </PatchSection>
-            {patch.zero_diff !== true && pipelinePath && version !== undefined && (
+            {patch.zero_diff !== true && (
                 <PatchSection
                     showLabel={i18n('action_show-diff')}
                     hideLabel={i18n('action_hide-diff')}
                 >
-                    <React.Suspense fallback={<Loader />}>
-                        <DynamicSpecPatchDiff
-                            pipelinePath={pipelinePath}
-                            version={String(ypath.getValue(version))}
-                            patch={patch}
-                            settings={settings}
-                        />
-                    </React.Suspense>
+                    <PatchDiff {...context} patch={patch} />
                 </PatchSection>
             )}
         </Flex>
@@ -353,13 +365,21 @@ export function DynamicSpec({
                             >
                                 {i18n('action_reset-patches')}
                             </Button>
-                            <DataTableGravity
-                                table={table}
-                                className={block('patches-table')}
-                                headerCellClassName={(header) =>
-                                    header.column.id === 'diff' ? block('diff-column') : ''
-                                }
-                            />
+                            <PatchTableContext.Provider
+                                value={{
+                                    pipelinePath,
+                                    settings,
+                                    version: String(ypath.getValue(data.version)),
+                                }}
+                            >
+                                <DataTableGravity
+                                    table={table}
+                                    className={block('patches-table')}
+                                    headerCellClassName={(header) =>
+                                        header.column.id === 'diff' ? block('diff-column') : ''
+                                    }
+                                />
+                            </PatchTableContext.Provider>
                         </>
                     ) : (
                         <Text as="p">{i18n('context_no-patches')}</Text>
