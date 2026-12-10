@@ -26,6 +26,7 @@ import {
     type tanstack,
     useTable,
 } from '../../../../../components/DataTableGravity';
+import {useElementSize} from '../../../../../hooks/useResizeObserver';
 import {useSelector} from '../../../../../store/redux-hooks';
 import {
     selectFlowDynamicSpecData,
@@ -309,8 +310,13 @@ export function DynamicSpec({
         getRowId: (patch) => String(ypath.getValue(patch.patch_id)),
     });
 
+    const [container, setContainer] = React.useState<HTMLDivElement | null>(null);
+    const size = useElementSize({element: view === 'patches' ? container : null, debounceMs: 0});
+    const flexibleColumn =
+        (size?.contentRect.width ?? 0) >= table.getTotalSize() ? 'comment' : 'diff';
+
     return (
-        <div className={block()}>
+        <div ref={setContainer} className={block()}>
             <div className={block('toolbar', {view})}>
                 <SegmentedRadioGroup<FlowDynamicSpecView>
                     value={view}
@@ -357,7 +363,9 @@ export function DynamicSpec({
                                 table={table}
                                 className={block('patches-table')}
                                 headerCellClassName={(header) =>
-                                    header.column.id === 'diff' ? block('diff-column') : ''
+                                    header.column.id === flexibleColumn
+                                        ? block('flexible-column')
+                                        : ''
                                 }
                             />
                         </>
