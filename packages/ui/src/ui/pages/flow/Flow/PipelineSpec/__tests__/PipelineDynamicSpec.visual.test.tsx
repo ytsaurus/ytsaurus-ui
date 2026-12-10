@@ -490,17 +490,16 @@ for (const theme of ['light', 'dark'] as const) {
         const diff = page.getByTestId('dynamic-spec-patch-diff');
         await expect(diff.locator('.line-insert').first()).toBeVisible();
         await expect(diff).toContainText('option_23');
-        const initialDiffWidth = await diff.evaluate(
-            (element) => element.getBoundingClientRect().width,
-        );
+        const header = table.getByRole('row').first();
+        const patchHeader = header.getByRole('cell', {name: 'Patch', exact: true});
+        const commentHeader = header.getByRole('cell', {name: 'Comment', exact: true});
+        const cellWidth = (cell: Element) => cell.getBoundingClientRect().width;
+        const initialPatchWidth = await patchHeader.evaluate(cellWidth);
+        const initialCommentWidth = await commentHeader.evaluate(cellWidth);
+        expect(initialPatchWidth).toBeLessThan(420);
         await page.setViewportSize({width: 1800, height: 1100});
-        await expect
-            .poll(
-                async () =>
-                    (await diff.evaluate((element) => element.getBoundingClientRect().width)) -
-                    initialDiffWidth,
-            )
-            .toBeGreaterThan(500);
+        await expect.poll(() => patchHeader.evaluate(cellWidth)).toBe(420);
+        expect(await commentHeader.evaluate(cellWidth)).toBeGreaterThan(initialCommentWidth);
         const dimensions = await table.evaluate((element) => ({
             width: element.getBoundingClientRect().width,
             availableWidth: element.parentElement?.getBoundingClientRect().width ?? 0,
