@@ -20,7 +20,7 @@ import {selectCluster} from '../../../../store/selectors/global/cluster';
 
 const b = cn('query-share-button');
 
-export const ShareButton: FC = () => {
+export const ShareButton: FC<{iconOnly?: boolean}> = ({iconOnly}) => {
     const dispatch = useDispatch();
     const [sending, setSending] = useState(false);
     const [open, toggleDropdown] = useToggle(false);
@@ -63,19 +63,24 @@ export const ShareButton: FC = () => {
         });
     }, [cluster, handleToggleQuery, isShared, queryId]);
 
+    const label = isShared ? i18n('value_shared') : i18n('action_share');
+
     if (!showShareButton) return null;
 
     return (
         <div className={b()}>
             <Button
+                aria-label={label}
+                title={label}
+                disabled={iconOnly && !queryId}
                 onClick={handleToggleShareQuery}
                 view={isShared ? 'flat-info' : 'flat'}
                 pin={isShared ? 'round-brick' : undefined}
                 selected={isShared}
                 loading={sending}
             >
-                <Icon data={ArrowShapeTurnUpRightIcon} width={16} />{' '}
-                {isShared ? i18n('value_shared') : i18n('action_share')}
+                <Icon data={ArrowShapeTurnUpRightIcon} width={16} />
+                {!iconOnly && ` ${label}`}
             </Button>
             {isShared && (
                 <DropdownMenu

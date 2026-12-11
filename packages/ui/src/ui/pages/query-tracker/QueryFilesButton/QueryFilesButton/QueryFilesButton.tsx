@@ -28,10 +28,11 @@ import i18n from './i18n';
 const b = cn('query-files-popup');
 
 type Props = {
+    toolbar?: boolean;
     popupClassName?: string;
 };
 
-export const QueryFilesButton: FC<Props> = ({popupClassName}) => {
+export const QueryFilesButton: FC<Props> = ({popupClassName, toolbar}) => {
     const dispatch = useDispatch();
     const {files, deletedFiles, addFormOpen, addFormType, showTabs} = useSelector(
         selectQueryFilesButtonConfig,
@@ -105,17 +106,21 @@ export const QueryFilesButton: FC<Props> = ({popupClassName}) => {
         [filesMap],
     );
 
+    const outlinedView = open ? 'outlined-info' : 'outlined';
+
     return (
         <>
             <Button
                 ref={btnRef}
                 onClick={handleTogglePopup}
-                view={open ? 'outlined-info' : 'outlined'}
+                view={toolbar ? 'flat' : outlinedView}
                 selected={open}
-                size="l"
+                size={toolbar ? 'm' : 'l'}
+                title={i18n('title_attachments')}
+                aria-label={i18n('title_attachments')}
             >
                 <Icon data={clipIcon} size={16} />
-                {files.length > 0 ? ` ${files.length}` : undefined}
+                {!toolbar && files.length > 0 ? ` ${files.length}` : undefined}
             </Button>
             <PopupWithCloseButton
                 anchorRef={btnRef}
