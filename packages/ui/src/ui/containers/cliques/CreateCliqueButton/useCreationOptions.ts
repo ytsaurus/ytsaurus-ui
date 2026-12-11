@@ -35,7 +35,6 @@ export function useCreationOptions(cluster: string, isAdmin: boolean, family: Cl
             const options = await wrapApiPromiseByToaster(
                 loadCreationOptions(
                     cluster,
-                    isAdmin,
                     requests.cancelHelper.removeAllAndGenerateNextToken(),
                     family,
                 ),

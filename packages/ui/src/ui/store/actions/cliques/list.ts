@@ -7,7 +7,6 @@ import {type RootState} from '../../reducers';
 import {type CliqueListAction} from '../../reducers/cliques/list';
 import {CLIQUE_LIST} from '../../../constants/clique-page';
 import CancelHelper, {isCancelled} from '../../../utils/cancel-helper';
-import {selectIsAdmin} from '../../selectors/global/is-developer';
 import {selectCliqueListVisibleColumns} from '../../selectors/cliques';
 
 import {
@@ -42,7 +41,6 @@ export function cliqueLoadList(family: CliqueFamily, cluster: string): CliqueLis
         const api = getCliqueApi(family);
         const dispatchFamily = cliqueDispatch<CliqueListAction>(dispatch, family);
         const state = getState();
-        const isAdmin = selectIsAdmin(state);
         const columns = selectCliqueListVisibleColumns(state, family);
 
         dispatchFamily({type: CLIQUE_LIST.REQUEST});
@@ -67,7 +65,7 @@ export function cliqueLoadList(family: CliqueFamily, cluster: string): CliqueLis
             'list',
             cluster,
             {attributes: [...new Set(attributes)]},
-            {isAdmin, cancelToken: cancelHelper.removeAllAndGenerateNextToken()},
+            {cancelToken: cancelHelper.removeAllAndGenerateNextToken()},
         )
             .then((data) => {
                 const items = data?.result?.map(({$value, $attributes = {}}) => {
@@ -105,12 +103,10 @@ export function cliqueListAction<
     params: ApiItem['params'],
     {skipLoadList}: {skipLoadList?: boolean} = {},
 ): CliqueListThunkAction<ApiItem['response']> {
-    return (dispatch, getState) => {
+    return (dispatch) => {
         const api = getCliqueApi(family);
-        const state = getState();
-        const isAdmin = selectIsAdmin(state);
 
-        return api(action, cluster, params, {isAdmin}).then((d) => {
+        return api(action, cluster, params, {}).then((d) => {
             if (!skipLoadList) {
                 dispatch(refreshCliqueList(cluster, family));
             }
