@@ -14,6 +14,28 @@ import {
 
 import {restoreMonacoHoverDelegate} from './restoreMonacoHoverDelegate';
 
+const DIFF_EDITOR_OPTIONS: monaco.editor.IStandaloneDiffEditorConstructionOptions = {
+    readOnly: true,
+    domReadOnly: true,
+    automaticLayout: true,
+    renderSideBySide: false,
+    renderIndicators: false,
+    renderLineHighlight: 'none',
+    lineDecorationsWidth: 0,
+    glyphMargin: false,
+    renderMarginRevertIcon: false,
+    renderGutterMenu: false,
+    renderOverviewRuler: false,
+    overviewRulerLanes: 0,
+    overviewRulerBorder: false,
+    hideCursorInOverviewRuler: true,
+    lineNumbers: 'off',
+    minimap: {enabled: false},
+    folding: false,
+    scrollBeyondLastLine: false,
+    scrollbar: {alwaysConsumeMouseWheel: false},
+};
+
 type Props = {base: unknown; patch: FlowDynamicSpecPatch; settings: UnipikaSettings};
 
 export default function DynamicSpecPatchDiff({base, patch, settings}: Props) {
@@ -52,26 +74,8 @@ export default function DynamicSpecPatchDiff({base, patch, settings}: Props) {
             return;
         }
         const editor = monaco.editor.createDiffEditor(container, {
+            ...DIFF_EDITOR_OPTIONS,
             ...options,
-            readOnly: true,
-            domReadOnly: true,
-            automaticLayout: true,
-            renderSideBySide: false,
-            renderIndicators: false,
-            renderLineHighlight: 'none',
-            lineDecorationsWidth: 0,
-            glyphMargin: false,
-            renderMarginRevertIcon: false,
-            renderGutterMenu: false,
-            renderOverviewRuler: false,
-            overviewRulerLanes: 0,
-            overviewRulerBorder: false,
-            hideCursorInOverviewRuler: true,
-            lineNumbers: 'off',
-            minimap: {enabled: false},
-            folding: false,
-            scrollBeyondLastLine: false,
-            scrollbar: {alwaysConsumeMouseWheel: false},
         });
         editor.getOriginalEditor().updateOptions({tabIndex: -1});
         restoreMonacoHoverDelegate();
