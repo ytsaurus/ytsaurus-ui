@@ -7,7 +7,6 @@ import {CLIQUE_DETAILS} from '../../../constants/clique-page';
 import {type RootState} from '../../reducers';
 import {type CliqueAction} from '../../reducers/cliques/clique';
 import {selectCluster} from '../../selectors/global';
-import {selectIsAdmin} from '../../selectors/global/is-developer';
 import CancelHelper, {isCancelled} from '../../../utils/cancel-helper';
 
 type CliqueThunkAction<T = void> = ThunkAction<T, RootState, unknown, CliqueAction>;
@@ -22,13 +21,11 @@ export function cliqueLoad(alias: string, routeCluster?: string): CliqueThunkAct
         dispatchFamily({type: CLIQUE_DETAILS.REQUEST, data: {currentClique: alias}});
         const state = getState();
         const cluster = routeCluster ?? selectCluster(state);
-        const isAdmin = selectIsAdmin(state);
         return api(
             'get_brief_info',
             cluster,
             {alias},
             {
-                isAdmin,
                 cancelToken: cancelHelper.removeAllAndGenerateNextToken(),
                 skipErrorToast: true,
             },

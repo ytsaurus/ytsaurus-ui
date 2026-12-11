@@ -157,10 +157,10 @@ function CliqueAliasSuggest({
     const {family} = useCliquePageDefinition();
 
     React.useEffect(() => {
-        getCliqueApi(family)('list', cluster, {}, {isAdmin}).then((data) => {
+        getCliqueApi(family)('list', cluster, {}, {}).then((data) => {
             setItems(data.result.map((item) => ypath.getValue(item)));
         });
-    }, [isAdmin]);
+    }, [cluster, family, isAdmin]);
 
     return (
         <Suggest

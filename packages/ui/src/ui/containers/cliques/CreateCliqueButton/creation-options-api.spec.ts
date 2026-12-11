@@ -40,13 +40,12 @@ it('requests controller defaults without alias and preserves configured values',
             },
         ],
     });
-    const options = await loadCreationOptions('test-cluster', true, cancelToken, 'chyt');
+    const options = await loadCreationOptions('test-cluster', cancelToken, 'chyt');
     expect(api).toHaveBeenCalledWith(
         'describe_default_options',
         'test-cluster',
         {},
         {
-            isAdmin: true,
             cancelToken,
             skipErrorToast: true,
         },
@@ -63,7 +62,7 @@ it('requests controller defaults without alias and preserves configured values',
 it('does not request creation options when describe does not advertise the command', async () => {
     api.mockResolvedValueOnce({commands: [{name: 'describe_options'}], clusters: []});
     await expect(
-        loadCreationOptions('old-cluster', false, axios.CancelToken.source().token, 'chyt'),
+        loadCreationOptions('old-cluster', axios.CancelToken.source().token, 'chyt'),
     ).resolves.toEqual({});
     expect(api).toHaveBeenCalledTimes(1);
     expect(api.mock.calls[0][0]).toBe('describe');
@@ -73,7 +72,7 @@ it('propagates request errors', async () => {
     const error = new Error('Controller request failed');
     api.mockRejectedValueOnce(error);
     await expect(
-        loadCreationOptions('test-cluster', false, axios.CancelToken.source().token, 'chyt'),
+        loadCreationOptions('test-cluster', axios.CancelToken.source().token, 'chyt'),
     ).rejects.toBe(error);
 });
 
@@ -81,7 +80,7 @@ it('propagates request cancellation', async () => {
     const source = axios.CancelToken.source();
     source.cancel();
     api.mockRejectedValue(source.token.reason);
-    await expect(loadCreationOptions('test-cluster', false, source.token, 'chyt')).rejects.toBe(
+    await expect(loadCreationOptions('test-cluster', source.token, 'chyt')).rejects.toBe(
         source.token.reason,
     );
 });

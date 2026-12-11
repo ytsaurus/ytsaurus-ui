@@ -1,5 +1,4 @@
 import {type BatchResultsItem} from './../../../../../shared/yt-types.d';
-import {type BaseQueryApi} from '@reduxjs/toolkit/query';
 
 import map_ from 'lodash/map';
 import filter_ from 'lodash/filter';
@@ -7,9 +6,6 @@ import find_ from 'lodash/find';
 
 import format from '../../../../common/hammer/format';
 import ypath from '../../../../common/thor/ypath';
-
-import {type RootState} from '../../../../store/reducers';
-import {selectIsAdmin} from '../../../../store/selectors/global/is-developer';
 
 import {YTApiId, ytApiV3Id} from '../../../../rum/rum-wrap-api';
 import {
@@ -161,7 +157,7 @@ async function fetchBundles(items: ServicesItem[], cluster: string) {
     return bundlesInfo;
 }
 
-async function fetchChyt(items: ServicesItem[], cluster: string, isAdmin: boolean) {
+async function fetchChyt(items: ServicesItem[], cluster: string) {
     if (!items?.length) {
         return [];
     }
@@ -179,7 +175,7 @@ async function fetchChyt(items: ServicesItem[], cluster: string, isAdmin: boolea
                 ...defaultColumns,
             ],
         },
-        {isAdmin},
+        {},
     );
 
     const cliquesResponses = cliquesList.result
@@ -232,12 +228,9 @@ type FetchServicesArgs = {
     favouriteBundles: Array<{item: string; path: string}>;
 };
 
-export async function fetchServices(args: FetchServicesArgs, api: BaseQueryApi) {
+export async function fetchServices(args: FetchServicesArgs) {
     try {
         const {type, cluster, customItems, favouriteCliques, favouriteBundles} = args;
-
-        const state = api.getState() as RootState;
-        const isAdmin = selectIsAdmin(state);
 
         let items: ServicesItem[] = [];
 
@@ -253,7 +246,7 @@ export async function fetchServices(args: FetchServicesArgs, api: BaseQueryApi) 
         const requestedCliques = filter_(items, ({service}) => service === 'chyt');
         const requestedBundles = filter_(items, ({service}) => service === 'bundle');
 
-        const cliques = await fetchChyt(requestedCliques, cluster, isAdmin);
+        const cliques = await fetchChyt(requestedCliques, cluster);
         const bundles = await fetchBundles(requestedBundles, cluster);
 
         return {

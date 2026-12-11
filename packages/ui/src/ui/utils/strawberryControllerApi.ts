@@ -129,7 +129,6 @@ export type StrawberryApiType = <
         cancelToken?: CancelToken;
         skipErrorToast?: boolean;
         successTitle?: string;
-        isAdmin?: boolean;
     },
 ) => Promise<ApiItem['response']>;
 
@@ -137,13 +136,12 @@ const strawberryApi: StrawberryApiType = (
     action,
     cluster,
     params,
-    {type, cancelToken, skipErrorToast, successTitle, isAdmin} = {},
+    {type, cancelToken, skipErrorToast, successTitle} = {},
 ) => {
-    const query = isAdmin ? '?isDeveloper=true' : '';
     return wrapApiPromiseByToaster(
         axios.request({
             method: 'POST',
-            url: `/api/strawberry/${type}/${cluster}/${action}${query}`,
+            url: `/api/strawberry/${type}/${cluster}/${action}`,
             data: {
                 params: {...params},
             },

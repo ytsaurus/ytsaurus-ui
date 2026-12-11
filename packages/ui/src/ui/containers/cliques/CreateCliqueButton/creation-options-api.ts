@@ -13,12 +13,11 @@ const creationResources: Record<CliqueFamily, CreationResourceNames> = {
 
 export async function loadCreationOptions(
     cluster: string,
-    isAdmin: boolean,
     cancelToken: CancelToken,
     family: CliqueFamily,
 ): Promise<CreationOptions> {
     const api = getCliqueApi(family);
-    const requestOptions = {isAdmin, cancelToken, skipErrorToast: true};
+    const requestOptions = {cancelToken, skipErrorToast: true};
     const {commands} = await api('describe', cluster, {}, requestOptions);
     if (!commands.some(({name}) => name === 'describe_default_options')) {
         return {};
