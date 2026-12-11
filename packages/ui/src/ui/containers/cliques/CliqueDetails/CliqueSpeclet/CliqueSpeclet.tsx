@@ -2,6 +2,7 @@ import {useCliquePageDefinition} from '../../clique-context';
 import React from 'react';
 import {useDispatch, useSelector} from '../../../../store/redux-hooks';
 import reduce_ from 'lodash/reduce';
+import isEqual_ from 'lodash/isEqual';
 import cn from 'bem-cn-lite';
 
 import Button from '../../../../components/Button/Button';
@@ -242,7 +243,7 @@ function CliqueSpecletEditDialog({
                             const {converter} = fieldTypeByName[key];
                             const oldV = converter.fromFieldValue(oldValue);
                             const v = converter.fromFieldValue(value, oldV);
-                            if (v !== oldV) {
+                            if (!isEqual_(v, oldV)) {
                                 if (v !== null && v !== undefined && v !== '') {
                                     acc[key] = v;
                                 } else {
