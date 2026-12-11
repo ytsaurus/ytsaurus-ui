@@ -8,7 +8,6 @@ import {wrapApiPromiseByToaster} from '../../../utils/utils';
 import {type CliqueOptionsAction} from '../../reducers/cliques/options';
 import {type RootState} from '../../reducers';
 import {selectCluster} from '../../selectors/global';
-import {selectIsAdmin} from '../../selectors/global/is-developer';
 
 import {CLIQUE_OPTIONS} from '../../../constants/clique-page';
 import {cliqueLoad} from './clique';
@@ -28,7 +27,6 @@ export function cliqueLoadCliqueOptions(
         const dispatchFamily = cliqueDispatch<CliqueOptionsAction>(dispatch, family);
         const state = getState();
         const cluster = selectCluster(state);
-        const isAdmin = selectIsAdmin(state);
         dispatchFamily({type: CLIQUE_OPTIONS.REQUEST, data: {dataAlias: alias}});
 
         return wrapApiPromiseByToaster(
@@ -37,7 +35,6 @@ export function cliqueLoadCliqueOptions(
                 cluster,
                 {alias},
                 {
-                    isAdmin,
                     cancelToken: cancelHelper.removeAllAndGenerateNextToken(),
                     skipErrorToast: true,
                 },
@@ -71,7 +68,6 @@ export function cliqueEditOptions(
         const api = getCliqueApi(family);
         const state = getState();
         const cluster = selectCluster(state);
-        const isAdmin = selectIsAdmin(state);
 
         const options_to_remove: Array<string> = [];
         const options_to_set: typeof options = {};
@@ -85,15 +81,12 @@ export function cliqueEditOptions(
             }
         });
 
-        return api(
-            'edit_options',
-            cluster,
-            {alias, options_to_set, options_to_remove},
-            {isAdmin},
-        ).then(() => {
-            dispatch(cliqueLoadCliqueOptions(alias));
-            dispatch(cliqueLoad(alias));
-            dispatch(cliqueLoadCliqueSpeclet(alias));
-        });
+        return api('edit_options', cluster, {alias, options_to_set, options_to_remove}, {}).then(
+            () => {
+                dispatch(cliqueLoadCliqueOptions(alias));
+                dispatch(cliqueLoad(alias));
+                dispatch(cliqueLoadCliqueSpeclet(alias));
+            },
+        );
     };
 }

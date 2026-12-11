@@ -6,7 +6,6 @@ import {type RootState} from '../../reducers';
 import {type CliqueListAction} from '../../reducers/cliques/list';
 import {CLIQUE_LIST} from '../../../constants/clique-page';
 import CancelHelper, {isCancelled} from '../../../utils/cancel-helper';
-import {selectIsAdmin} from '../../selectors/global/is-developer';
 import {selectCliqueListVisibleColumns} from '../../selectors/cliques';
 
 import {
@@ -27,7 +26,6 @@ export function cliqueLoadList(cluster: string): CliqueListThunkAction<void> {
         const api = getCliqueApi(family);
         const dispatchFamily = cliqueDispatch<CliqueListAction>(dispatch, family);
         const state = getState();
-        const isAdmin = selectIsAdmin(state);
         const columns = selectCliqueListVisibleColumns(state);
 
         dispatchFamily({type: CLIQUE_LIST.REQUEST});
@@ -48,7 +46,7 @@ export function cliqueLoadList(cluster: string): CliqueListThunkAction<void> {
             'list',
             cluster,
             {attributes: [...attributesSet]},
-            {isAdmin, cancelToken: cancelHelper.removeAllAndGenerateNextToken()},
+            {cancelToken: cancelHelper.removeAllAndGenerateNextToken()},
         )
             .then((data) => {
                 const items = data?.result?.map(({$value, $attributes = {}}) => {
@@ -94,10 +92,8 @@ export function cliqueListAction<
     return (dispatch, getState) => {
         const family = requestedFamily ?? selectCliqueFamily(getState());
         const api = getCliqueApi(family);
-        const state = getState();
-        const isAdmin = selectIsAdmin(state);
 
-        return api(action, cluster, params, {isAdmin}).then((d) => {
+        return api(action, cluster, params, {}).then((d) => {
             if (!skipLoadList) {
                 dispatch(refreshCliqueList(cluster, family));
             }

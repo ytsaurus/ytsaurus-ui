@@ -7,7 +7,6 @@ import CancelHelper, {isCancelled} from '../../../utils/cancel-helper';
 import {type CliqueSpecletAction} from '../../reducers/cliques/speclet';
 import {type RootState} from '../../reducers';
 import {selectCluster} from '../../selectors/global';
-import {selectIsAdmin} from '../../selectors/global/is-developer';
 
 import {CLIQUE_SPECLET} from '../../../constants/clique-page';
 
@@ -22,14 +21,12 @@ export function cliqueLoadCliqueSpeclet(alias: string): OptionsThunkAction {
         const dispatchFamily = cliqueDispatch<CliqueSpecletAction>(dispatch, family);
         const state = getState();
         const cluster = selectCluster(state);
-        const isAdmin = selectIsAdmin(state);
 
         return api(
             'get_speclet',
             cluster,
             {alias},
             {
-                isAdmin,
                 cancelToken: cancelHelper.removeAllAndGenerateNextToken(),
                 skipErrorToast: true,
             },

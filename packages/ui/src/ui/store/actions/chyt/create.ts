@@ -2,7 +2,6 @@ import {type ThunkAction} from 'redux-thunk';
 import {type RootState} from '../../reducers';
 import {type CliqueListAction} from '../../reducers/cliques/list';
 import {selectCluster} from '../../selectors/global';
-import {selectIsAdmin} from '../../selectors/global/is-developer';
 import {chytApiAction} from '../../../utils/strawberryControllerApi';
 import {refreshCliqueList} from '../cliques/list';
 import i18n from '../cliques/i18n';
@@ -21,7 +20,6 @@ export function chytCliqueCreate(params: {
     return (dispatch, getState) => {
         const state = getState();
         const cluster = params.cluster ?? selectCluster(state);
-        const isAdmin = selectIsAdmin(state);
 
         const {alias, runAfterCreation, pool, instance_count, instance_cpu, instance_total_memory} =
             params;
@@ -38,7 +36,7 @@ export function chytCliqueCreate(params: {
                     ...(pool ? {pool} : undefined),
                 },
             },
-            {isAdmin, successTitle: i18n('alert_clique-created', {alias})},
+            {successTitle: i18n('alert_clique-created', {alias})},
         ).finally(() => {
             dispatch(refreshCliqueList(cluster, 'chyt'));
         });
