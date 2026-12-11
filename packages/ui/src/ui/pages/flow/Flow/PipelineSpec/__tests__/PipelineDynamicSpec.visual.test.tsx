@@ -316,13 +316,10 @@ test('PipelineDynamicSpec: changing the theme preserves the diff scroll position
     await page.getByRole('radio', {name: 'Patches', exact: true}).click();
     await page.getByRole('button', {name: 'Show diff'}).first().click();
     const diff = page.getByTestId('dynamic-spec-patch-diff');
+    const longLine = diff.locator('.modified .view-line').filter({hasText: 'option_23'});
+    await longLine.hover({position: {x: 5, y: 5}});
+    await page.mouse.wheel(400, 0);
     const slider = diff.locator('.modified .scrollbar.horizontal .slider');
-    await slider.scrollIntoViewIfNeeded();
-    const box = await slider.evaluate((node) => node.getBoundingClientRect().toJSON());
-    await page.mouse.move(box.x + 5, box.y + box.height / 2);
-    await page.mouse.down();
-    await page.mouse.move(box.x + 75, box.y + box.height / 2, {steps: 4});
-    await page.mouse.up();
     const sliderLeft = () => slider.evaluate((node: HTMLElement) => node.offsetLeft);
     await expect.poll(sliderLeft).toBeGreaterThan(0);
     const before = await sliderLeft();
@@ -558,7 +555,10 @@ for (const theme of ['light', 'dark'] as const) {
         ).toHaveCount(1);
         const horizontalSlider = diff.locator('.editor.modified .scrollbar.horizontal .slider');
         await expect(horizontalSlider).toBeVisible();
-        await expectScreenshot({themes: [theme]});
+        await expectScreenshot({
+            themes: [theme],
+            style: '.monaco-diff-editor .scrollbar.horizontal { visibility: hidden; }',
+        });
         await page.setViewportSize({width: 900, height: 900});
         expect(await commentHeader.evaluate(cellWidth)).toBe(200);
         await expect
