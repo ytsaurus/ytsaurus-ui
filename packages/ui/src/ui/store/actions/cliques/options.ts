@@ -10,7 +10,6 @@ import {wrapApiPromiseByToaster} from '../../../utils/utils';
 import {type CliqueOptionsAction} from '../../reducers/cliques/options';
 import {type RootState} from '../../reducers';
 import {selectCluster} from '../../selectors/global';
-import {selectIsAdmin} from '../../selectors/global/is-developer';
 
 import {CLIQUE_OPTIONS} from '../../../constants/clique-page';
 import {cliqueLoad} from './clique';
@@ -54,7 +53,6 @@ export function cliqueLoadCliqueOptions(
         const dispatchFamily = cliqueDispatch<CliqueOptionsAction>(dispatch, family);
         const state = getState();
         const cluster = selectCluster(state);
-        const isAdmin = selectIsAdmin(state);
         dispatchFamily({type: CLIQUE_OPTIONS.REQUEST, data: {dataAlias: alias}});
 
         const cancelToken = cancelHelper.removeAllAndGenerateNextToken();
@@ -64,7 +62,6 @@ export function cliqueLoadCliqueOptions(
                 cluster,
                 {alias},
                 {
-                    isAdmin,
                     cancelToken,
                     skipErrorToast: true,
                 },
@@ -78,7 +75,7 @@ export function cliqueLoadCliqueOptions(
                     'get_speclet',
                     cluster,
                     {alias},
-                    {isAdmin, cancelToken, skipErrorToast: true},
+                    {cancelToken, skipErrorToast: true},
                 );
                 return {
                     ...data,
@@ -114,7 +111,6 @@ export function cliqueEditOptions(
         const api = getCliqueApi(family);
         const state = getState();
         const cluster = selectCluster(state);
-        const isAdmin = selectIsAdmin(state);
 
         const prepareOptionChanges = optionAdapters[family]?.prepareOptionChanges;
         const options = prepareOptionChanges
@@ -133,15 +129,12 @@ export function cliqueEditOptions(
             }
         });
 
-        return api(
-            'edit_options',
-            cluster,
-            {alias, options_to_set, options_to_remove},
-            {isAdmin},
-        ).then(() => {
-            dispatch(cliqueLoadCliqueOptions(family, alias));
-            dispatch(cliqueLoad(family, alias));
-            dispatch(cliqueLoadCliqueSpeclet(family, alias));
-        });
+        return api('edit_options', cluster, {alias, options_to_set, options_to_remove}, {}).then(
+            () => {
+                dispatch(cliqueLoadCliqueOptions(family, alias));
+                dispatch(cliqueLoad(family, alias));
+                dispatch(cliqueLoadCliqueSpeclet(family, alias));
+            },
+        );
     };
 }

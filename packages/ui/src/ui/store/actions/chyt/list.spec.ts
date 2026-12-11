@@ -8,7 +8,6 @@ jest.mock('../../../utils/cancel-helper', () => ({
     isCancelled: jest.fn(),
 }));
 jest.mock('../../../store/selectors/global', () => ({selectCluster: () => 'test-cluster'}));
-jest.mock('../../../store/selectors/global/is-developer', () => ({selectIsAdmin: () => false}));
 jest.mock('../../../store/selectors/cliques', () => ({selectCliqueListVisibleColumns: () => []}));
 jest.mock('../settings', () => ({setSettingByKey: jest.fn()}));
 jest.mock('../cliques/i18n', () => ({__esModule: true, default: () => 'Clique created'}));
