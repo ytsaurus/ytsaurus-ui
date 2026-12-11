@@ -27,7 +27,7 @@ import {
 
 const block = cn('yt-query-selector-by-engine');
 
-export const QuerySelectorsByEngine: FC = () => {
+export const QuerySelectorsByEngine: FC<{toolbar?: boolean}> = ({toolbar}) => {
     const dispatch = useDispatch();
     const cliqueMap = useSelector(selectCliqueMap);
     const cliqueLoading = useSelector(selectCliqueLoading);
@@ -75,7 +75,8 @@ export const QuerySelectorsByEngine: FC = () => {
         return (
             <Select
                 className={block('version')}
-                size="l"
+                size={toolbar ? 'm' : 'l'}
+                view={toolbar ? 'clear' : undefined}
                 options={options}
                 value={effectiveYqlVersion ? [effectiveYqlVersion] : undefined}
                 onUpdate={handleYqlVersionChange}
@@ -88,6 +89,7 @@ export const QuerySelectorsByEngine: FC = () => {
 
         return (
             <QueryCliqueSelector
+                toolbar={toolbar}
                 loading={cliqueLoading}
                 cliqueList={cliqueList}
                 value={settings.discovery_group}
@@ -107,6 +109,7 @@ export const QuerySelectorsByEngine: FC = () => {
 
         return (
             <QueryCliqueSelector
+                toolbar={toolbar}
                 loading={cliqueLoading}
                 cliqueList={cliqueList}
                 value={cliqueToDisplay}

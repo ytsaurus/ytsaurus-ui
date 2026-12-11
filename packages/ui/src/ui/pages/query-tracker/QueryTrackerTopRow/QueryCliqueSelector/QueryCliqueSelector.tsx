@@ -1,10 +1,12 @@
 import React, {type FC, useMemo} from 'react';
 import {QueryCliqueItem} from './QueryCliqueItem';
+import i18n from '../i18n';
 import {QuerySelector} from '../QuerySelector';
 import {Flex, Select} from '@gravity-ui/uikit';
 import {type CliqueInfo} from '../../../../store/reducers/cliques/list';
 
 type Props = {
+    toolbar?: boolean;
     loading: boolean;
     cliqueList: CliqueInfo[];
     value: string | undefined;
@@ -14,6 +16,7 @@ type Props = {
 };
 
 export const QueryCliqueSelector: FC<Props> = ({
+    toolbar,
     cliqueList,
     value,
     placeholder = 'Clique alias',
@@ -37,8 +40,11 @@ export const QueryCliqueSelector: FC<Props> = ({
 
     return (
         <QuerySelector
-            size="l"
-            placeholder={placeholder}
+            size={toolbar ? 'm' : 'l'}
+            view={toolbar ? 'clear' : undefined}
+            label={toolbar && showStatus ? i18n('field_clique') : undefined}
+            renderSelectedOption={toolbar ? (option) => <>{option.value}</> : undefined}
+            placeholder={toolbar && showStatus ? undefined : placeholder}
             filterPlaceholder="Search"
             hasClear
             items={listItems}

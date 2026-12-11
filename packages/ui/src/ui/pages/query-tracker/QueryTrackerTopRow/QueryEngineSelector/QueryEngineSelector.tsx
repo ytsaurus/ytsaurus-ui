@@ -31,13 +31,11 @@ type Props = {
     tablePath?: string;
 };
 
-export const QueryEngineSelector: FC<Props> = ({
-    isDesktop,
-    className,
+export const useQueryEngineSelector = ({
     onChange,
     tableCluster,
     tablePath,
-}) => {
+}: Pick<Props, 'onChange' | 'tableCluster' | 'tablePath'>) => {
     const dispatch = useDispatch();
     const engine = useSelector(selectQueryEngine);
     const options = useSelector(selectSupportedEnginesOptions);
@@ -113,6 +111,31 @@ export const QueryEngineSelector: FC<Props> = ({
         }
     }, [selectedEngine, handleChangeEngine]);
 
+    const confirmation = (
+        <Modal
+            title={i18n('title_switching-engine')}
+            content={i18n('confirm_switching-engine')}
+            visible={modalVisibility}
+            onCancel={handleClose}
+            onConfirm={handleConfirm}
+        />
+    );
+
+    return {engine, options, loading, handleOnChange, confirmation};
+};
+
+export const QueryEngineSelector: FC<Props> = ({
+    isDesktop,
+    className,
+    onChange,
+    tableCluster,
+    tablePath,
+}) => {
+    const {engine, options, loading, handleOnChange, confirmation} = useQueryEngineSelector({
+        onChange,
+        tableCluster,
+        tablePath,
+    });
     return (
         <>
             <div className={block()}>
@@ -136,13 +159,7 @@ export const QueryEngineSelector: FC<Props> = ({
                     />
                 )}
             </div>
-            <Modal
-                title={i18n('title_switching-engine')}
-                content={i18n('confirm_switching-engine')}
-                visible={modalVisibility}
-                onCancel={handleClose}
-                onConfirm={handleConfirm}
-            />
+            {confirmation}
         </>
     );
 };

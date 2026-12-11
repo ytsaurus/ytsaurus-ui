@@ -3,6 +3,7 @@ import type * as monaco from 'monaco-editor';
 import {useMonaco} from '../../hooks/useMonaco';
 import {useDispatch, useSelector} from '../../../../store/redux-hooks';
 import {
+    selectCurrentQuery,
     selectIsQueryButtonActive,
     selectQueryDraftCluster,
     selectQueryEngine,
@@ -10,7 +11,11 @@ import {
     selectShouldPollCliqueWhenInactive,
 } from '../../../../store/selectors/query-tracker/query';
 import {selectIsSupportedQtACO} from '../../../../store/selectors/query-tracker/queryAco';
-import {loadCliqueByCluster, runQuery} from '../../../../store/actions/query-tracker/query';
+import {
+    abortCurrentQuery,
+    loadCliqueByCluster,
+    runQuery,
+} from '../../../../store/actions/query-tracker/query';
 import {Flex, Icon} from '@gravity-ui/uikit';
 import Button from '../../../../components/Button/Button';
 import playIcon from '../../../../assets/img/svg/play.svg';
@@ -20,11 +25,14 @@ import cn from 'bem-cn-lite';
 import '../QueryEditorView.scss';
 import {QueryEditorMonaco} from '../QueryEditorMonaco';
 import i18n from './i18n';
+import {QueryEditorToolbar} from './QueryEditorToolbar';
+import {isAbortable} from '../../utils/query';
 import {CliqueDisabledBlock} from './CliqueDisabledBlock';
 
 const b = cn('yt-qt-query-editor-view');
 
 type Props = {
+    showToolbar?: boolean;
     onStartQuery?: (queryId: string) => boolean | void;
     pathNavigation?: boolean;
     hideAco?: boolean;
@@ -33,6 +41,7 @@ type Props = {
 const INACTIVE_CLIQUE_REFRESH_INTERVAL = 5000;
 
 export const QueryEditorView = memo<Props>(function QueryEditorView({
+    showToolbar,
     onStartQuery,
     pathNavigation,
     hideAco,
@@ -47,6 +56,8 @@ export const QueryEditorView = memo<Props>(function QueryEditorView({
     const isRunButtonActive = useSelector(selectIsQueryButtonActive);
     const dispatch = useDispatch();
 
+    const query = useSelector(selectCurrentQuery);
+    const showStop = Boolean(showToolbar && query && isAbortable(query));
     const runButtonDisabled = !isRunButtonActive;
 
     useEffect(() => {
@@ -74,7 +85,7 @@ export const QueryEditorView = memo<Props>(function QueryEditorView({
 
     useEffect(() => {
         const runQueryByKey = (e: KeyboardEvent) => {
-            if (!isRunButtonActive) return;
+            if (!isRunButtonActive || showStop) return;
             const isCtrlOrMetaPressed = e.ctrlKey || e.metaKey;
             const isEnterOrEKeyPressed = e.key === 'Enter' || e.key === 'e';
             const isF8KeyPressed = e.key === 'F8';
@@ -90,7 +101,7 @@ export const QueryEditorView = memo<Props>(function QueryEditorView({
         return () => {
             document.removeEventListener('keydown', runQueryByKey, true);
         };
-    }, [isRunButtonActive, runQueryCallback]);
+    }, [isRunButtonActive, runQueryCallback, showStop]);
 
     const validateQueryCallback = useCallback(
         function () {
@@ -106,9 +117,28 @@ export const QueryEditorView = memo<Props>(function QueryEditorView({
         [dispatch, onStartQuery],
     );
 
+    const showAccess = isRunButtonActive && isACOSupported && !hideAco;
+    const editor = <QueryEditorMonaco pathNavigation={pathNavigation} />;
+
+    if (showToolbar) {
+        return (
+            <div className={b({toolbar: true})}>
+                <QueryEditorToolbar
+                    canRun={isRunButtonActive}
+                    showAccess={showAccess}
+                    onRun={runQueryCallback}
+                    onStop={showStop ? () => dispatch(abortCurrentQuery()) : undefined}
+                    onValidate={validateQueryCallback}
+                    onExplain={explainQueryCallback}
+                />
+                {editor}
+            </div>
+        );
+    }
+
     return (
         <div className={b()}>
-            <QueryEditorMonaco pathNavigation={pathNavigation} />
+            {editor}
             <div className={b('actions')}>
                 <div className="query-run-action">
                     <Flex gap={2} alignItems="center">
@@ -125,30 +155,17 @@ export const QueryEditorView = memo<Props>(function QueryEditorView({
 
                         {runButtonDisabled && <CliqueDisabledBlock />}
                     </Flex>
-
-                    {isRunButtonActive && (
+                    {isRunButtonActive && engine === QueryEngine.YQL && (
                         <>
-                            {engine === QueryEngine.YQL ? (
-                                <>
-                                    <Button
-                                        qa="qt-validate"
-                                        view="normal"
-                                        onClick={validateQueryCallback}
-                                    >
-                                        {i18n('action_validate')}
-                                    </Button>
-                                    <Button
-                                        qa="qt-explain"
-                                        view="normal"
-                                        onClick={explainQueryCallback}
-                                    >
-                                        {i18n('action_explain')}
-                                    </Button>
-                                </>
-                            ) : null}
-                            {isACOSupported && !hideAco && <QueryACOSelect />}
+                            <Button qa="qt-validate" view="normal" onClick={validateQueryCallback}>
+                                {i18n('action_validate')}
+                            </Button>
+                            <Button qa="qt-explain" view="normal" onClick={explainQueryCallback}>
+                                {i18n('action_explain')}
+                            </Button>
                         </>
                     )}
+                    {showAccess && <QueryACOSelect />}
                 </div>
             </div>
         </div>

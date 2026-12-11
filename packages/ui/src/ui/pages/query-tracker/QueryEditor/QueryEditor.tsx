@@ -18,6 +18,7 @@ import {QueryEditorView} from './QueryEditorView';
 const b = block('query-container');
 
 type Props = {
+    showToolbar?: boolean;
     onStartQuery?: (queryId: string) => boolean | void;
     showStatusInTitle?: boolean;
     pathNavigation?: boolean;
@@ -27,6 +28,7 @@ type Props = {
 export type ResultMode = 'full' | 'minimized' | 'split';
 
 export const QueryEditor: FC<Props> = ({
+    showToolbar,
     onStartQuery,
     showStatusInTitle,
     pathNavigation,
@@ -81,6 +83,7 @@ export const QueryEditor: FC<Props> = ({
             >
                 {resultViewMode !== 'full' && (
                     <QueryEditorView
+                        showToolbar={showToolbar}
                         onStartQuery={onStartQuery}
                         pathNavigation={pathNavigation}
                         hideAco={hideAco}

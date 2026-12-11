@@ -11,26 +11,19 @@ import {
     selectClusterLoading,
     selectQueryDraft,
 } from '../../../../store/selectors/query-tracker/query';
+import {selectCluster} from '../../../../store/selectors/global/cluster';
 import {selectClusterList} from '../../../../store/selectors/slideoutMenu';
 import {setQueryCluster} from '../../../../store/actions/query-tracker/query';
 
 type Props = {
     className?: string;
+    toolbarLabel?: string;
 };
 
-export const QueryClusterSelector: FC<Props> = ({className}) => {
-    const dispatch = useDispatch();
+const useQueryClusters = () => {
     const infoClusters = useSelector(selectQueryTrackerInfoClusters);
-    const loading = useSelector(selectClusterLoading);
     const clusters = useSelector(selectClusterList);
-    const {settings} = useSelector(selectQueryDraft);
-    const isMultiCluster = isMultiClusterInstallation();
-
-    const handleOnChange = (clusterId: string) => {
-        dispatch(setQueryCluster(clusterId));
-    };
-
-    const values = React.useMemo((): Array<Pick<ClusterConfig, 'id' | 'name' | 'environment'>> => {
+    return React.useMemo((): Array<Pick<ClusterConfig, 'id' | 'name' | 'environment'>> => {
         if (!infoClusters?.length) {
             return clusters;
         }
@@ -48,21 +41,50 @@ export const QueryClusterSelector: FC<Props> = ({className}) => {
             return knownClusters.has(item.id);
         });
     }, [clusters, infoClusters]);
+};
 
+export const QueryClusterSelector: FC<Props> = ({className, toolbarLabel}) => {
+    const dispatch = useDispatch();
+    const values = useQueryClusters();
+    const loading = useSelector(selectClusterLoading);
+    const {settings} = useSelector(selectQueryDraft);
+    const cluster = useSelector(selectCluster);
+    const isMultiCluster = isMultiClusterInstallation();
+
+    const handleOnChange = (clusterId: string) => {
+        dispatch(setQueryCluster(clusterId));
+    };
+
+    const value = settings?.cluster ?? (toolbarLabel ? cluster : undefined);
     if (!isMultiCluster) {
-        return null;
+        if (!toolbarLabel) return null;
+
+        return (
+            <Select
+                className={className}
+                view="clear"
+                label={`${toolbarLabel}:`}
+                aria-label={toolbarLabel}
+                options={[{value: settings?.cluster ?? cluster}]}
+                value={[settings?.cluster ?? cluster]}
+                disabled
+            />
+        );
     }
 
     return (
         <QuerySelector
-            size="l"
+            size={toolbarLabel ? 'm' : 'l'}
+            view={toolbarLabel ? 'clear' : 'normal'}
+            label={toolbarLabel && `${toolbarLabel}:`}
+            aria-label={toolbarLabel}
             className={className}
-            disabled={loading}
+            disabled={loading || (Boolean(toolbarLabel) && !values.length)}
             placeholder="Cluster"
             filterPlaceholder="Search"
             items={values}
             onChange={handleOnChange}
-            value={settings?.cluster}
+            value={value}
             getOptionHeight={() => 52}
             qa="query-cluster-selector"
             popupWidth={200}
@@ -75,7 +97,7 @@ export const QueryClusterSelector: FC<Props> = ({className}) => {
         >
             {(items) =>
                 items.map(({id, name, environment}) => (
-                    <Select.Option key={id} value={id}>
+                    <Select.Option key={id} value={id} text={`${name} ${id}`}>
                         <QueryClusterItem id={id} name={name} environment={environment} />
                     </Select.Option>
                 ))

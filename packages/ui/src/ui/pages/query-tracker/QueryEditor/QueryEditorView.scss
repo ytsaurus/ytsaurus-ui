@@ -7,6 +7,11 @@ $action-panel-height: 40px;
     height: 100%;
     overflow: visible;
 
+    &_toolbar {
+        grid-template-rows: auto minmax(0, 1fr);
+        grid-template-columns: minmax(0, 1fr);
+    }
+
     &__actions {
         height: #{$action-panel-height};
         padding: 6px 20px;
@@ -21,5 +26,42 @@ $action-panel-height: 40px;
             gap: 0 8px;
             margin-right: 12px;
         }
+    }
+}
+
+.yt-query-editor-toolbar {
+    min-height: 36px;
+    padding-inline: var(--g-spacing-2);
+    overflow-x: auto;
+    background: var(--main-background);
+
+    .qp-query-editor-toolbar {
+        flex: 1;
+        flex-wrap: nowrap;
+        gap: var(--g-spacing-1);
+        padding: 0;
+        border: 0;
+    }
+
+    .qp-query-editor-toolbar__selectors {
+        flex-wrap: nowrap;
+        gap: var(--g-spacing-1);
+    }
+
+    .qp-query-editor-toolbar__select {
+        flex-shrink: 0;
+    }
+
+    .yt-query-selector-control {
+        flex-shrink: 0;
+        max-width: 180px;
+        width: auto;
+    }
+
+    & &__cluster {
+        flex-shrink: 0;
+        width: auto;
+        min-width: 120px;
+        max-width: 240px;
     }
 }

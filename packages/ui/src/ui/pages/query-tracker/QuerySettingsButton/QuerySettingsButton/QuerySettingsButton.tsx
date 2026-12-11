@@ -17,6 +17,7 @@ import {selectAvailableSpytConnect} from '../../../../store/selectors/query-trac
 const block = cn('query-settings-popup');
 
 type Props = {
+    toolbar?: boolean;
     className?: string;
     popupClassName?: string;
     onChange: (settings: DraftQuery['settings']) => void;
@@ -28,6 +29,7 @@ export const QuerySettingsButton: FC<Props> = ({
     settings,
     engine,
     className,
+    toolbar,
     popupClassName,
     onChange,
 }) => {
@@ -47,15 +49,19 @@ export const QuerySettingsButton: FC<Props> = ({
 
     const showJsonSettingsModal = isSpyt && availableSpytConnect;
 
+    const outlinedView = opened ? 'outlined-info' : 'outlined';
+
     return (
         <>
             <Button
                 className={className}
                 onClick={toggleOpened}
                 ref={ref}
-                view={opened ? 'outlined-info' : 'outlined'}
+                view={toolbar ? 'flat' : outlinedView}
                 selected={opened}
-                size="l"
+                size={toolbar ? 'm' : 'l'}
+                title={i18n('title_settings')}
+                aria-label={i18n('title_settings')}
             >
                 <Icon data={count ? GearDotIcon : GearIcon} size={16} />
             </Button>

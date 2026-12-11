@@ -6,6 +6,7 @@ import {FileEditor} from '../FileEditor';
 const EDITOR_INITIAL_SIZE = [50, 50];
 
 type Props = {
+    showToolbar?: boolean;
     fileEditorFullWidth: boolean;
     fileEditorVisible: boolean;
     onStartQuery: (queryId: string) => void;
@@ -14,6 +15,7 @@ type Props = {
 export const QueryEditorSplit: FC<Props> = ({
     fileEditorFullWidth,
     fileEditorVisible,
+    showToolbar,
     onStartQuery,
 }) => {
     const [sizes, setSize] = useState(EDITOR_INITIAL_SIZE);
@@ -25,7 +27,13 @@ export const QueryEditorSplit: FC<Props> = ({
             onResizeEnd={setSize}
             getInitialSizes={() => sizes}
         >
-            {hideQueryEditor && <QueryEditor onStartQuery={onStartQuery} showStatusInTitle />}
+            {hideQueryEditor && (
+                <QueryEditor
+                    showToolbar={showToolbar}
+                    onStartQuery={onStartQuery}
+                    showStatusInTitle
+                />
+            )}
             {fileEditorVisible && <FileEditor />}
         </FlexSplitPane>
     );
