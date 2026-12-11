@@ -1,11 +1,17 @@
 import React from 'react';
 import cn from 'bem-cn-lite';
 
-import {Button, DropdownMenu, type DropdownMenuItem} from '@gravity-ui/uikit';
+import ArrowsRotateRightIcon from '@gravity-ui/icons/svgs/arrows-rotate-right.svg';
+import {Button, DropdownMenu, type DropdownMenuItem, Icon as GravityIcon} from '@gravity-ui/uikit';
 
 import Icon from '../../../components/Icon/Icon';
 
-import {CliqueConfirmation} from '../CliqueConfirmation/CliqueConfirmation';
+import {type StrawberryCliqueStateType} from '../../../utils/strawberryControllerApi';
+import {type ChytRestartCapability} from './use-chyt-restart-capability';
+import {
+    CliqueConfirmation,
+    type CliqueConfirmationProps,
+} from '../CliqueConfirmation/CliqueConfirmation';
 
 import './CliqueActions.scss';
 
@@ -16,6 +22,8 @@ const block = cn('clique-clique-actions');
 export function CliqueActions({
     alias,
     pool,
+    state,
+    restartCapability,
     showAllButtons,
     allButtonsClassName,
     onAction,
@@ -26,12 +34,14 @@ export function CliqueActions({
     allButtonsClassName?: string;
     alias: string;
     pool?: string;
+    state?: StrawberryCliqueStateType;
+    restartCapability?: ChytRestartCapability;
     onSqlClick: (alias: string) => void;
-    onAction?: (action: 'remove' | 'start' | 'stop') => void;
+    onAction?: CliqueConfirmationProps['onAction'];
     color?: 'secondary';
 }) {
     const [visibleConfirmation, setVisibleConirmation] = React.useState<
-        undefined | 'remove' | 'start' | 'stop'
+        CliqueConfirmationProps['action'] | undefined
     >();
 
     const start = {
@@ -56,7 +66,16 @@ export function CliqueActions({
         },
     };
 
-    const menuItems: Array<Array<DropdownMenuItem>> = [[start, stop], [remove]];
+    const canRestart = Boolean(restartCapability && (state === 'active' || state === 'untracked'));
+    const restart = {
+        icon: <GravityIcon data={ArrowsRotateRightIcon} size="1em" />,
+        text: i18n('action_restart'),
+        action: () => setVisibleConirmation('restart'),
+    };
+    const menuItems: Array<Array<DropdownMenuItem>> = [
+        [start, stop, ...(canRestart ? [restart] : [])],
+        [remove],
+    ];
 
     const sqlButton = (
         <Button
@@ -74,6 +93,7 @@ export function CliqueActions({
                     alias={alias}
                     pool={pool}
                     action={visibleConfirmation}
+                    allowForceRestart={state === 'untracked' && restartCapability?.force}
                     onClose={() => setVisibleConirmation(undefined)}
                     onAction={onAction}
                 />
@@ -105,6 +125,14 @@ export function CliqueActions({
                             <Icon awesome="stop-circle" />
                         </Button>
                     </span>
+
+                    {canRestart && (
+                        <span className={block('item')}>
+                            <Button title={restart.text} view="outlined" onClick={restart.action}>
+                                {restart.icon}
+                            </Button>
+                        </span>
+                    )}
 
                     <Button
                         title={i18n('action_remove')}
