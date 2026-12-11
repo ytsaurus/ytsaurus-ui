@@ -1,5 +1,38 @@
 # Changelog
 
+## [3.38.0](https://github.com/ytsaurus/ytsaurus-ui/compare/ui-v3.37.0...ui-v3.38.0) (2026-12-11)
+
+
+### Features
+
+* **DQ:** support DQ cliques [YTFRONT-6150] ([320c3c0](https://github.com/ytsaurus/ytsaurus-ui/commit/320c3c0ed8172ad57bfc451e933ff9909d87bce5))
+* **Flow:** add outlined toggles for patch previews and diffs [YTFRONT-6179] ([f8604db](https://github.com/ytsaurus/ytsaurus-ui/commit/f8604db5f5c18bdc90cf86b43b5b48e611b97085))
+* **Flow:** show dynamic spec patch authors and revisions [YTFRONT-6091] ([3e5b830](https://github.com/ytsaurus/ytsaurus-ui/commit/3e5b8309817c0f00cc980de57cb8611b3be8afd1))
+* **Flow:** show dynamic spec patches as inline YSON diffs [YTFRONT-6179] ([40e109f](https://github.com/ytsaurus/ytsaurus-ui/commit/40e109f59552d3b08443f0fc79f3ae92be00b006))
+* **Flow:** show only author and comment in patch blame [YTFRONT-6091] ([c55cfca](https://github.com/ytsaurus/ytsaurus-ui/commit/c55cfca6d413642dc80ed183eaa74cbeb3f64005))
+* **Flow:** show patch previews with collapsible diffs [YTFRONT-6179] ([a6ddae4](https://github.com/ytsaurus/ytsaurus-ui/commit/a6ddae482f84ea71f406894385bc9d54c8405703))
+* **Flow:** show the patch build commit above its revision [YTFRONT-6091] ([88102be](https://github.com/ytsaurus/ytsaurus-ui/commit/88102becf45fcffd86e750090372732b5433dfef))
+* **Queries:** add the active query tab to the redesigned view [YTFRONT-5935] ([5450175](https://github.com/ytsaurus/ytsaurus-ui/commit/54501754975178b44a3475f0ec0737c73cca5c5f))
+* **Queries:** hide the cluster header in the redesigned view [YTFRONT-5935] ([965384e](https://github.com/ytsaurus/ytsaurus-ui/commit/965384eddf9daaadba6b6d7d5b949d6008fc3951))
+* **QueryTracker:** integrate querieskit result tab [YTFRONT-5935] ([a61e817](https://github.com/ytsaurus/ytsaurus-ui/commit/a61e817cc29710b4218a1c0def587ed3da21a00e))
+
+
+### Bug Fixes
+
+* **Cliques:** decouple shared UI from CHYT [YTFRONT-6150] ([5795a4d](https://github.com/ytsaurus/ytsaurus-ui/commit/5795a4de636eb0b27d2cda66293c8a6329b23f5d))
+* **Flow:** align patch table values with column headers [YTFRONT-6091] ([6a37fba](https://github.com/ytsaurus/ytsaurus-ui/commit/6a37fbaf23eee4551a9030a46d294673b704c761))
+* **Flow:** cap the patch column width [YTFRONT-6179] ([c1c3968](https://github.com/ytsaurus/ytsaurus-ui/commit/c1c3968e38c520a04f1f37bb1763d4321e24c06e))
+* **Flow:** hide the diff for zero-diff patches [YTFRONT-6179] ([688d272](https://github.com/ytsaurus/ytsaurus-ui/commit/688d272f1cd62b5d9ec6079a8c179d3afb308886))
+* **Flow:** keep Monaco hover available after patch rows close [YTFRONT-6179] ([8df2bfe](https://github.com/ytsaurus/ytsaurus-ui/commit/8df2bfe603f4419be56391edc04e0d007548033a))
+* **Flow:** load the patch base when a diff is opened [YTFRONT-6179] ([e0ae974](https://github.com/ytsaurus/ytsaurus-ui/commit/e0ae974276c0a9782e846d381f1cf241e0fb4e43))
+* **Flow:** preserve patch values and diff editors on refresh [YTFRONT-6179] ([d592355](https://github.com/ytsaurus/ytsaurus-ui/commit/d59235582e195c8bf0d091fd2fc2ee15be3ff01b))
+* **Flow:** preserve revision links supplied by the backend [YTFRONT-6091] ([260ce7c](https://github.com/ytsaurus/ytsaurus-ui/commit/260ce7cd81daed99dff39b09a0a32cac7d6cad7c))
+* **Flow:** read patch revisions from server URLs [YTFRONT-6091] ([adaa291](https://github.com/ytsaurus/ytsaurus-ui/commit/adaa291de5cc1a886034b0998bdd800fcc1c82f8))
+* **Flow:** rename the patch build column to Revision [YTFRONT-6091] ([8739f58](https://github.com/ytsaurus/ytsaurus-ui/commit/8739f58b176e594ab3e1647acccef3b8fa9db0e5))
+* **Flow:** restore the grouped patch preview [YTFRONT-6179] ([7975aa6](https://github.com/ytsaurus/ytsaurus-ui/commit/7975aa629df15a8faffe02255e29529253e69686))
+* **Flow:** validate dynamic spec patch build links [YTFRONT-6091] ([a2ac293](https://github.com/ytsaurus/ytsaurus-ui/commit/a2ac2934ffc3e56da2a4f5fa1609dfecb3500ecf))
+* **Job:** match the operation abort icon [YTFRONT-6184] ([818366e](https://github.com/ytsaurus/ytsaurus-ui/commit/818366e4148e086f7a6d2f6a174b1869f9cdc1fb))
+
 ## [3.37.0](https://github.com/ytsaurus/ytsaurus-ui/compare/ui-v3.36.1...ui-v3.37.0) (2026-12-09)
 
 
