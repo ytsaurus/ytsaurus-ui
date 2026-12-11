@@ -114,6 +114,7 @@ export async function generateQueryFromTable(
         engine,
         supportedEngines: {
             spyt: false,
+            flyt: false,
             chyt: false,
             yql: true,
             ql: true,

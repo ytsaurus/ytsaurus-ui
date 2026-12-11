@@ -7,6 +7,8 @@ export const getLanguageByEngine = (engine: QueryEngine): MonacoLanguage => {
             return MonacoLanguage.CHYT;
         case QueryEngine.SPYT:
             return MonacoLanguage.SPYT;
+        case QueryEngine.FLYT:
+            return MonacoLanguage.FLYT;
         case QueryEngine.YT_QL:
             return MonacoLanguage.YTQL;
         default:

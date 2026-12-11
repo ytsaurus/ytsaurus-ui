@@ -178,6 +178,7 @@ async function getCliqueControllerSupportByCluster(
     if (!cluster) {
         return {
             spyt: false,
+            flyt: false,
             chyt: false,
             yql: true,
             ql: true,
@@ -194,6 +195,7 @@ async function getCliqueControllerSupportByCluster(
         yql: true,
         chyt: Boolean(uiConfigOutput.chyt_controller_base_url),
         spyt: Boolean(uiConfigOutput.livy_controller_base_url),
+        flyt: true,
         ql: true,
     };
 }

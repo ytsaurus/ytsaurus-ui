@@ -655,6 +655,7 @@ export type GetQueryTrackerInfoResponse = {
     engines_info?: {
         yql?: YqlEnginesInfo;
         spyt?: SpytEnginesInfo;
+        flyt?: Record<string, unknown>;
     };
 };
 

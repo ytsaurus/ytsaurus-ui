@@ -50,6 +50,7 @@ const initialQueryDraftState: QueryState['draft'] = {
         yql: true,
         chyt: true,
         spyt: true,
+        flyt: true,
         ql: true,
     },
     query: '',
