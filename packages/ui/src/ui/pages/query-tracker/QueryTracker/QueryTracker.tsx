@@ -144,6 +144,7 @@ export default function QueryTracker({match}: Props) {
 
     const editor = (
         <QueryEditorSplit
+            showToolbar={useNewView}
             fileEditorFullWidth={fileEditor.isFullWidth}
             fileEditorVisible={fileEditor.isOpen}
             onStartQuery={goToCreatedQuery}
