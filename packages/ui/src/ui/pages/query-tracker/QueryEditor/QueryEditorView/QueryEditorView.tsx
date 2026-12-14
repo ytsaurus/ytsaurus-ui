@@ -27,10 +27,12 @@ import cn from 'bem-cn-lite';
 import '../QueryEditorView.scss';
 import {QueryEditorMonaco} from '../QueryEditorMonaco';
 import i18n from './i18n';
-import {QueryEditorToolbar} from './QueryEditorToolbar';
+import {type EditorPanel, QueryEditorToolbar} from './QueryEditorToolbar';
 import {isAbortable} from '../../utils/query';
 import NotRenderUntilFirstVisible from '../../NotRenderUntilFirstVisible/NotRenderUntilFirstVisible';
 import {QuerySidePanel} from '../../querieskit/QuerySidePanel/QuerySidePanel';
+import filesI18n from '../../QueryFilesButton/QueryFilesButton/i18n';
+import {QueryAttachments} from '../../querieskit/QueryAttachments/QueryAttachments';
 import {QuerySettings} from '../../querieskit/QuerySettings/QuerySettings';
 import settingsI18n from '../../QuerySettingsButton/QuerySettingsButton/i18n';
 import {CliqueDisabledBlock} from './CliqueDisabledBlock';
@@ -52,7 +54,7 @@ export const QueryEditorView = memo<Props>(function QueryEditorView({
     pathNavigation,
     hideAco,
 }) {
-    const [activePanel, setActivePanel] = useState<'settings' | null>(null);
+    const [activePanel, setActivePanel] = useState<EditorPanel | null>(null);
     const [panelSizes, setPanelSizes] = useState([70, 30]);
     const panelId = useId();
     const session = useSelector(selectQuerySessionRevision);
@@ -131,13 +133,19 @@ export const QueryEditorView = memo<Props>(function QueryEditorView({
     const editor = <QueryEditorMonaco pathNavigation={pathNavigation} />;
 
     if (showToolbar) {
-        const settingsOpen = activePanel === 'settings';
+        const panelTitle =
+            activePanel === 'attachments'
+                ? filesI18n('title_attachments')
+                : settingsI18n('title_settings');
+        const togglePanel = (panel: EditorPanel) => {
+            setActivePanel((current) => (current === panel ? null : panel));
+        };
         const closePanel = () => setActivePanel(null);
 
         return (
             <FlexSplitPane
                 direction={FlexSplitPane.HORIZONTAL}
-                hideSecondPane={!settingsOpen}
+                hideSecondPane={activePanel === null}
                 minSize={240}
                 getInitialSizes={() => panelSizes}
                 onResizeEnd={setPanelSizes}
@@ -146,8 +154,8 @@ export const QueryEditorView = memo<Props>(function QueryEditorView({
                     <QueryEditorToolbar
                         canRun={isRunButtonActive}
                         panelId={panelId}
-                        settingsOpen={settingsOpen}
-                        onToggleSettings={() => setActivePanel(settingsOpen ? null : 'settings')}
+                        activePanel={activePanel}
+                        onTogglePanel={togglePanel}
                         onRun={runQueryCallback}
                         onStop={showStop ? () => dispatch(abortCurrentQuery()) : undefined}
                         onValidate={validateQueryCallback}
@@ -155,14 +163,13 @@ export const QueryEditorView = memo<Props>(function QueryEditorView({
                     />
                     {editor}
                 </div>
-                <QuerySidePanel
-                    id={panelId}
-                    title={settingsI18n('title_settings')}
-                    onClose={closePanel}
-                >
-                    <NotRenderUntilFirstVisible key={session} hide={!settingsOpen}>
+                <QuerySidePanel key={session} id={panelId} title={panelTitle} onClose={closePanel}>
+                    <NotRenderUntilFirstVisible hide={activePanel !== 'settings'}>
                         <QuerySettings showAccess={showAccess} onClose={closePanel} />
                     </NotRenderUntilFirstVisible>
+                    <div hidden={activePanel !== 'attachments'} className={b('attachments')}>
+                        <QueryAttachments onClose={closePanel} />
+                    </div>
                 </QuerySidePanel>
             </FlexSplitPane>
         );
