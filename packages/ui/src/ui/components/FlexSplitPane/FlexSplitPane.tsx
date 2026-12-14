@@ -19,6 +19,8 @@ interface FlexSplitPaneProps {
     onUnSplit?: () => void;
     id?: string;
     forceSplit?: boolean;
+    /** Keep the second pane mounted while giving the first pane all available space. */
+    hideSecondPane?: boolean;
 }
 
 interface FlexSplitPaneState {
@@ -70,6 +72,11 @@ class FlexSplitPane extends React.Component<FlexSplitPaneProps, FlexSplitPaneSta
     };
 
     checkSplit() {
+        if (this.props.hideSecondPane) {
+            this.destroySplit();
+            return;
+        }
+
         const {forceSplit} = this.props;
         if (
             (this.paneFirst &&
@@ -228,7 +235,12 @@ class FlexSplitPane extends React.Component<FlexSplitPaneProps, FlexSplitPaneSta
                 <div ref={this._refFirst} className={b('pane', paneClassNames[0])}>
                     {firstChild}
                 </div>
-                <div className={b('pane', paneClassNames[1])} ref={this._refSecond} id={id}>
+                <div
+                    className={b('pane', paneClassNames[1])}
+                    ref={this._refSecond}
+                    id={id}
+                    hidden={this.props.hideSecondPane}
+                >
                     {restChildren}
                 </div>
             </div>
