@@ -15,13 +15,13 @@
         justify-content: center;
     }
 
-    &_minimized .flex-split__pane:nth-child(3) {
+    &_minimized > .flex-split__pane:nth-child(3) {
         flex: initial;
         /* In order to override flex basis from split component */
         flex-basis: initial !important;
     }
 
-    &_full .flex-split__pane:nth-child(1) {
+    &_full > .flex-split__pane:nth-child(1) {
         /* In order to override flex basis from split component */
         flex-basis: initial !important;
     }
