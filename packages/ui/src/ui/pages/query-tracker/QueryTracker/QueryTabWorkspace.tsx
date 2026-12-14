@@ -4,6 +4,9 @@ import noop_ from 'lodash/noop';
 import {Flex} from '@gravity-ui/uikit';
 import {QueryTabs} from '@gravity-ui/querieskit/modules/QueryTabs';
 
+import {YT} from '../../../config/yt-config';
+import {ChatToggleButton} from '../../../containers/AiChat/ChatToggleButton';
+import {selectAiChatConfigured} from '../../../store/selectors/ai/chat';
 import {useDispatch, useSelector} from '../../../store/redux-hooks';
 import {resetQueryTracker} from '../../../store/actions/query-tracker/query';
 import {
@@ -26,6 +29,7 @@ const TAB_ID = 'current-query';
 export const QueryTabWorkspace = ({children}: PropsWithChildren) => {
     const dispatch = useDispatch();
     const panelId = useId();
+    const showChat = useSelector(selectAiChatConfigured) && !YT.isLocalCluster;
     const title =
         useSelector((state) => selectQueryDraft(state).annotations?.title) || i18n('field_no-name');
     const status = useSelector((state) => selectCurrentQuery(state)?.state);
@@ -36,6 +40,7 @@ export const QueryTabWorkspace = ({children}: PropsWithChildren) => {
         <Flex direction="column" grow={1} className={block()}>
             <QueryTabs
                 startActions={<QueriesListSidebarToggleButton size="m" view="flat-secondary" />}
+                actions={showChat ? <ChatToggleButton compact /> : null}
                 items={[
                     {
                         type: 'query',
