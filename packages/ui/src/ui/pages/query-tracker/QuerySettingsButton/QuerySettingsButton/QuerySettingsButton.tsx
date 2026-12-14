@@ -17,7 +17,6 @@ import {selectAvailableSpytConnect} from '../../../../store/selectors/query-trac
 const block = cn('query-settings-popup');
 
 type Props = {
-    toolbar?: boolean;
     className?: string;
     popupClassName?: string;
     onChange: (settings: DraftQuery['settings']) => void;
@@ -29,7 +28,6 @@ export const QuerySettingsButton: FC<Props> = ({
     settings,
     engine,
     className,
-    toolbar,
     popupClassName,
     onChange,
 }) => {
@@ -57,9 +55,9 @@ export const QuerySettingsButton: FC<Props> = ({
                 className={className}
                 onClick={toggleOpened}
                 ref={ref}
-                view={toolbar ? 'flat' : outlinedView}
+                view={outlinedView}
                 selected={opened}
-                size={toolbar ? 'm' : 'l'}
+                size="l"
                 title={i18n('title_settings')}
                 aria-label={i18n('title_settings')}
             >
