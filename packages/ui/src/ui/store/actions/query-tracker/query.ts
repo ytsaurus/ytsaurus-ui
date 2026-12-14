@@ -75,6 +75,7 @@ import {
     selectLastUserChoiceQueryChytClique,
     selectLastUserChoiceQueryDiscoveryPath,
     selectLastUserChoiceQueryEngine,
+    selectSettingsQueryTrackerNewQueriesView,
 } from '../../selectors/settings/settings-queries';
 
 import {getClusterParams, prepareClusterUiConfig} from '../cluster-params';
@@ -89,6 +90,7 @@ import {
     type ResetQueryTabsAction,
     resetQueryTabs,
 } from '../../reducers/query-tracker/queryTabsSlice';
+import {resetQueryFilesForm} from '../../reducers/query-tracker/queryFilesFormSlice';
 import {updateQueryTabs} from './queryTabs/queryTabs';
 import {
     selectAvailableSpytConnect,
@@ -337,6 +339,21 @@ export const loadCliqueByCluster =
             });
     };
 
+function setQuery(initialQuery: QueryItem): AsyncAction {
+    return (dispatch, getState) => {
+        const session = selectQuerySessionRevision(getState());
+        dispatch({type: SET_QUERY, data: {initialQuery}});
+
+        const state = getState();
+        if (
+            session !== selectQuerySessionRevision(state) &&
+            selectSettingsQueryTrackerNewQueriesView(state)
+        ) {
+            dispatch(resetQueryFilesForm());
+        }
+    };
+}
+
 export function loadQuery(
     queryId: string,
     config?: {dontReplaceQueryText?: boolean},
@@ -371,12 +388,7 @@ export function loadQuery(
             }
 
             UIFactory.getInlineSuggestionsApi()?.onQueryLoad();
-            dispatch({
-                type: SET_QUERY,
-                data: {
-                    initialQuery: queryItem,
-                },
-            });
+            dispatch(setQuery(queryItem));
             dispatch(loadVisualization());
         } catch (e: unknown) {
             dispatch(createEmptyQuery());
@@ -457,12 +469,7 @@ export function createQueryFromTablePath(
                     });
                     dispatch({type: SET_QUERY_READY});
                 } else {
-                    dispatch({
-                        type: SET_QUERY,
-                        data: {
-                            initialQuery: draft as QueryItem,
-                        },
-                    });
+                    dispatch(setQuery(draft as QueryItem));
                 }
                 if (engine === QueryEngine.SPYT) {
                     dispatch(mergeSpytDefaultSettingsIntoDraft());
@@ -494,16 +501,13 @@ export function createEmptyQuery(
         const querySettings = {...(isSpyt ? defaultSpytSettings : {}), ...(settings || {})};
 
         UIFactory.getInlineSuggestionsApi()?.onQueryCreate();
-        dispatch({
-            type: SET_QUERY,
-            data: {
-                initialQuery: {
-                    query: query || '',
-                    engine: initialEngine,
-                    settings: querySettings,
-                } as QueryItem,
-            },
-        });
+        dispatch(
+            setQuery({
+                query: query || '',
+                engine: initialEngine,
+                settings: querySettings,
+            } as QueryItem),
+        );
         dispatch(setCurrentClusterToQuery());
         dispatch(setUserLastChoice());
         dispatch(resetQueryTabs());

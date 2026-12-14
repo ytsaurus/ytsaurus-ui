@@ -1,4 +1,5 @@
 import React from 'react';
+import PaperclipIcon from '@gravity-ui/icons/svgs/paperclip.svg';
 import GearIcon from '@gravity-ui/icons/svgs/gear.svg';
 import GearDotIcon from '@gravity-ui/icons/svgs/gear-dot.svg';
 import {Button, Flex, Icon} from '@gravity-ui/uikit';
@@ -12,16 +13,18 @@ import {useQueryConfiguration} from '../../QueryTrackerTopRow/QueryConfiguration
 import {QuerySelectorsByEngine} from '../../QueryTrackerTopRow/QuerySelectorsByEngine';
 import settingsI18n from '../../QuerySettingsButton/QuerySettingsButton/i18n';
 import {ShareButton} from '../../QueryResults/ShareButton';
-import {QueryFilesButton} from '../../QueryFilesButton';
+import filesI18n from '../../QueryFilesButton/QueryFilesButton/i18n';
 import {LazyQueryTokenButton} from '../../QueryToken/lazy';
 import {CliqueDisabledBlock} from './CliqueDisabledBlock';
 import i18n from './i18n';
 
+export type EditorPanel = 'settings' | 'attachments';
+
 type Props = {
     canRun: boolean;
     panelId: string;
-    settingsOpen: boolean;
-    onToggleSettings: () => void;
+    activePanel: EditorPanel | null;
+    onTogglePanel: (panel: EditorPanel) => void;
     onRun: () => void;
     onStop?: () => void;
     onValidate: () => void;
@@ -31,8 +34,8 @@ type Props = {
 export const QueryEditorToolbar = ({
     canRun,
     panelId,
-    settingsOpen,
-    onToggleSettings,
+    activePanel,
+    onTogglePanel,
     onRun,
     onStop,
     onValidate,
@@ -43,7 +46,10 @@ export const QueryEditorToolbar = ({
         onChange: handleChangeEngine,
     });
     const settingsTitle = settingsI18n('title_settings');
+    const attachmentsTitle = filesI18n('title_attachments');
     const hasSettings = Boolean(settings && Object.keys(settings).length);
+    const settingsOpen = activePanel === 'settings';
+    const attachmentsOpen = activePanel === 'attachments';
     const canValidate = canRun && !onStop && engine === QueryEngine.YQL;
     const actionStates = {
         run: {disabled: !canRun, qa: 'qt-run'},
@@ -81,7 +87,17 @@ export const QueryEditorToolbar = ({
                 rightActionsSlot={
                     <>
                         <ShareButton iconOnly />
-                        <QueryFilesButton toolbar />
+                        <Button
+                            view="flat"
+                            selected={attachmentsOpen}
+                            aria-expanded={attachmentsOpen}
+                            aria-controls={panelId}
+                            aria-label={attachmentsTitle}
+                            title={attachmentsTitle}
+                            onClick={() => onTogglePanel('attachments')}
+                        >
+                            <Icon data={PaperclipIcon} size={16} />
+                        </Button>
                         <LazyQueryTokenButton toolbar />
                         <Button
                             view="flat"
@@ -90,7 +106,7 @@ export const QueryEditorToolbar = ({
                             aria-controls={panelId}
                             aria-label={settingsTitle}
                             title={settingsTitle}
-                            onClick={onToggleSettings}
+                            onClick={() => onTogglePanel('settings')}
                         >
                             <Icon data={hasSettings ? GearDotIcon : GearIcon} size={16} />
                         </Button>
