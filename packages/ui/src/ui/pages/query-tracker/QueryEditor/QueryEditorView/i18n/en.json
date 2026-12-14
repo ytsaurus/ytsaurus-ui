@@ -1,5 +1,6 @@
 {
   "action_run": "Run",
   "action_validate": "Validate",
-  "action_explain": "Explain"
+  "action_explain": "Explain",
+  "action_close": "Close"
 }

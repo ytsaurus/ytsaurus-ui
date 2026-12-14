@@ -1,0 +1,19 @@
+.yt-query-side-panel {
+    min-height: 0;
+    min-width: 0;
+    width: 100%;
+    background: var(--main-background);
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+
+    &__header {
+        min-height: 36px;
+        padding-inline: var(--g-spacing-4) var(--g-spacing-2);
+        border-bottom: 1px solid var(--g-color-line-generic);
+    }
+
+    &__content {
+        overflow: auto;
+        padding: var(--g-spacing-4);
+    }
+}
