@@ -1,5 +1,7 @@
 import React from 'react';
-import {Flex} from '@gravity-ui/uikit';
+import GearIcon from '@gravity-ui/icons/svgs/gear.svg';
+import GearDotIcon from '@gravity-ui/icons/svgs/gear-dot.svg';
+import {Button, Flex, Icon} from '@gravity-ui/uikit';
 import {QueryEditorToolbar as QueriesKitToolbar} from '@gravity-ui/querieskit/modules/QueryEditorToolbar';
 import queryEditorI18n from '@gravity-ui/querieskit/build/esm/modules/QueryEditorToolbar/i18n/index.js';
 
@@ -8,17 +10,18 @@ import {QueryClusterSelector} from '../../QueryTrackerTopRow/QueryClusterSelecto
 import {useQueryEngineSelector} from '../../QueryTrackerTopRow/QueryEngineSelector/QueryEngineSelector';
 import {useQueryConfiguration} from '../../QueryTrackerTopRow/QueryConfigurationControls';
 import {QuerySelectorsByEngine} from '../../QueryTrackerTopRow/QuerySelectorsByEngine';
-import {QueryACOSelect} from '../../QueryACO/QueryACOSelect';
+import settingsI18n from '../../QuerySettingsButton/QuerySettingsButton/i18n';
 import {ShareButton} from '../../QueryResults/ShareButton';
 import {QueryFilesButton} from '../../QueryFilesButton';
-import {QuerySettingsButton} from '../../QuerySettingsButton';
 import {LazyQueryTokenButton} from '../../QueryToken/lazy';
 import {CliqueDisabledBlock} from './CliqueDisabledBlock';
 import i18n from './i18n';
 
 type Props = {
     canRun: boolean;
-    showAccess: boolean;
+    panelId: string;
+    settingsOpen: boolean;
+    onToggleSettings: () => void;
     onRun: () => void;
     onStop?: () => void;
     onValidate: () => void;
@@ -27,16 +30,20 @@ type Props = {
 
 export const QueryEditorToolbar = ({
     canRun,
-    showAccess,
+    panelId,
+    settingsOpen,
+    onToggleSettings,
     onRun,
     onStop,
     onValidate,
     onExplain,
 }: Props) => {
-    const {settings, engine, handleChangeEngine, handleSettingsChange} = useQueryConfiguration();
+    const {settings, engine, handleChangeEngine} = useQueryConfiguration();
     const {options, loading, handleOnChange, confirmation} = useQueryEngineSelector({
         onChange: handleChangeEngine,
     });
+    const settingsTitle = settingsI18n('title_settings');
+    const hasSettings = Boolean(settings && Object.keys(settings).length);
     const canValidate = canRun && !onStop && engine === QueryEngine.YQL;
     const actionStates = {
         run: {disabled: !canRun, qa: 'qt-run'},
@@ -69,22 +76,24 @@ export const QueryEditorToolbar = ({
                 engineId={engine}
                 onEngineChange={handleOnChange}
                 afterEngineSelector={
-                    <>
-                        <QuerySelectorsByEngine toolbar />
-                        {showAccess && <QueryACOSelect iconOnly />}
-                    </>
+                    engine !== QueryEngine.YQL && <QuerySelectorsByEngine toolbar />
                 }
                 rightActionsSlot={
                     <>
                         <ShareButton iconOnly />
                         <QueryFilesButton toolbar />
                         <LazyQueryTokenButton toolbar />
-                        <QuerySettingsButton
-                            toolbar
-                            engine={engine}
-                            settings={settings}
-                            onChange={handleSettingsChange}
-                        />
+                        <Button
+                            view="flat"
+                            selected={settingsOpen}
+                            aria-expanded={settingsOpen}
+                            aria-controls={panelId}
+                            aria-label={settingsTitle}
+                            title={settingsTitle}
+                            onClick={onToggleSettings}
+                        >
+                            <Icon data={hasSettings ? GearDotIcon : GearIcon} size={16} />
+                        </Button>
                     </>
                 }
             />

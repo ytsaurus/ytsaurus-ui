@@ -2,5 +2,8 @@
   "action_run": "Run",
   "action_validate": "Validate",
   "action_explain": "Explain",
-  "action_close": "Close"
+  "action_close": "Close",
+  "action_apply": "Apply",
+  "action_cancel": "Cancel",
+  "field_yql-version": "YQL version"
 }

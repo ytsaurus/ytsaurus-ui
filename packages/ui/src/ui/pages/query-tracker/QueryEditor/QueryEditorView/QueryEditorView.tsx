@@ -1,4 +1,4 @@
-import React, {memo, useCallback, useEffect, useRef} from 'react';
+import React, {memo, useCallback, useEffect, useId, useRef, useState} from 'react';
 import type * as monaco from 'monaco-editor';
 import {useMonaco} from '../../hooks/useMonaco';
 import {useDispatch, useSelector} from '../../../../store/redux-hooks';
@@ -8,6 +8,7 @@ import {
     selectQueryDraftCluster,
     selectQueryEngine,
     selectQueryId,
+    selectQuerySessionRevision,
     selectShouldPollCliqueWhenInactive,
 } from '../../../../store/selectors/query-tracker/query';
 import {selectIsSupportedQtACO} from '../../../../store/selectors/query-tracker/queryAco';
@@ -18,6 +19,7 @@ import {
 } from '../../../../store/actions/query-tracker/query';
 import {Flex, Icon} from '@gravity-ui/uikit';
 import Button from '../../../../components/Button/Button';
+import FlexSplitPane from '../../../../components/FlexSplitPane/FlexSplitPane';
 import playIcon from '../../../../assets/img/svg/play.svg';
 import {QueryEngine} from '../../../../../shared/constants/engines';
 import {QueryACOSelect} from '../../QueryACO/QueryACOSelect';
@@ -27,6 +29,10 @@ import {QueryEditorMonaco} from '../QueryEditorMonaco';
 import i18n from './i18n';
 import {QueryEditorToolbar} from './QueryEditorToolbar';
 import {isAbortable} from '../../utils/query';
+import NotRenderUntilFirstVisible from '../../NotRenderUntilFirstVisible/NotRenderUntilFirstVisible';
+import {QuerySidePanel} from '../../querieskit/QuerySidePanel/QuerySidePanel';
+import {QuerySettings} from '../../querieskit/QuerySettings/QuerySettings';
+import settingsI18n from '../../QuerySettingsButton/QuerySettingsButton/i18n';
 import {CliqueDisabledBlock} from './CliqueDisabledBlock';
 
 const b = cn('yt-qt-query-editor-view');
@@ -46,6 +52,10 @@ export const QueryEditorView = memo<Props>(function QueryEditorView({
     pathNavigation,
     hideAco,
 }) {
+    const [activePanel, setActivePanel] = useState<'settings' | null>(null);
+    const [panelSizes, setPanelSizes] = useState([70, 30]);
+    const panelId = useId();
+    const session = useSelector(selectQuerySessionRevision);
     const editorRef = useRef<monaco.editor.IStandaloneCodeEditor>();
     const {setEditor} = useMonaco();
     const id = useSelector(selectQueryId);
@@ -121,18 +131,40 @@ export const QueryEditorView = memo<Props>(function QueryEditorView({
     const editor = <QueryEditorMonaco pathNavigation={pathNavigation} />;
 
     if (showToolbar) {
+        const settingsOpen = activePanel === 'settings';
+        const closePanel = () => setActivePanel(null);
+
         return (
-            <div className={b({toolbar: true})}>
-                <QueryEditorToolbar
-                    canRun={isRunButtonActive}
-                    showAccess={showAccess}
-                    onRun={runQueryCallback}
-                    onStop={showStop ? () => dispatch(abortCurrentQuery()) : undefined}
-                    onValidate={validateQueryCallback}
-                    onExplain={explainQueryCallback}
-                />
-                {editor}
-            </div>
+            <FlexSplitPane
+                direction={FlexSplitPane.HORIZONTAL}
+                hideSecondPane={!settingsOpen}
+                minSize={240}
+                getInitialSizes={() => panelSizes}
+                onResizeEnd={setPanelSizes}
+            >
+                <div className={b({toolbar: true})}>
+                    <QueryEditorToolbar
+                        canRun={isRunButtonActive}
+                        panelId={panelId}
+                        settingsOpen={settingsOpen}
+                        onToggleSettings={() => setActivePanel(settingsOpen ? null : 'settings')}
+                        onRun={runQueryCallback}
+                        onStop={showStop ? () => dispatch(abortCurrentQuery()) : undefined}
+                        onValidate={validateQueryCallback}
+                        onExplain={explainQueryCallback}
+                    />
+                    {editor}
+                </div>
+                <QuerySidePanel
+                    id={panelId}
+                    title={settingsI18n('title_settings')}
+                    onClose={closePanel}
+                >
+                    <NotRenderUntilFirstVisible key={session} hide={!settingsOpen}>
+                        <QuerySettings showAccess={showAccess} onClose={closePanel} />
+                    </NotRenderUntilFirstVisible>
+                </QuerySidePanel>
+            </FlexSplitPane>
         );
     }
 
