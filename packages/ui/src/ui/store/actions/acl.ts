@@ -129,6 +129,7 @@ export function loadAclData(
                         userPermissions: prepareUserPermissions(userPermissions, idmKind),
                         readApprovers: responsible.readApprovers,
                         disableAclInheritance: responsible.disableAclInheritance,
+                        denyAgentAccess: responsible.denyAgentAccess,
                         bossApproval: responsible.bossApproval,
                         disableInheritanceResponsible: responsible.disableInheritanceResponsible,
                     },
