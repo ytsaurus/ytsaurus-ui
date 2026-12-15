@@ -1,5 +1,6 @@
 import find_ from 'lodash/find';
 import indexOf_ from 'lodash/indexOf';
+import isEmpty_ from 'lodash/isEmpty';
 import map_ from 'lodash/map';
 import reduce_ from 'lodash/reduce';
 
@@ -115,7 +116,7 @@ function prepareValueDetails(pool: PoolTreeNode | undefined, path: string) {
         return {};
     }
 
-    const value = Number(ypath.getValue(pool, path));
+    const value = Number(getPoolResourceValue(pool, path));
     const childrenSum = prepareMinGuaranteed(pool, path);
 
     return {
@@ -128,7 +129,7 @@ function prepareMinGuaranteed(pool?: PoolTreeNode, path = '') {
     const res = reduce_(
         pool?.children,
         (sum, item) => {
-            const tmp = Number(ypath.getValue(item, path) || 0);
+            const tmp = Number(getPoolResourceValue(item, path) || 0);
             return isNaN(tmp) ? sum : tmp + firstValidNumber(sum, 0)!;
         },
         NaN,
@@ -207,9 +208,24 @@ export type PoolIntegralResourceType = keyof typeof POOL_INTEGRAL_GUARANTEE_FIEL
 export type PoolGeneralResourceType = keyof typeof POOL_GENERAL_TYPE_TO_ATTRIBUTE;
 export type PoolResourceType = keyof typeof POOL_RESOURCE_TYPE_TO_ATTRIBUTE;
 
+function getPoolResourceValue(pool: PoolTreeNode, path: string): number | undefined {
+    // Listing the parent in Cypress may require read permissions the pool editor lacks.
+    if (isEmpty_(pool.cypressAttributes)) {
+        switch (path) {
+            case POOL_STRONG_RESOURCE_TYPE_TO_ATTRIBUTE.gpuStrong:
+                return pool.resources?.gpu?.min;
+            case POOL_STRONG_RESOURCE_TYPE_TO_ATTRIBUTE.cpuStrong:
+                return pool.resources?.cpu?.min;
+            case POOL_STRONG_RESOURCE_TYPE_TO_ATTRIBUTE.memoryStrong:
+                return pool.resources?.user_memory?.min;
+        }
+    }
+
+    return ypath.getValue(pool.cypressAttributes, '/' + path);
+}
+
 export function getPoolResourceInfo(pool: PoolTreeNode, type: PoolResourceType) {
-    const path = '/cypressAttributes/' + POOL_RESOURCE_TYPE_TO_ATTRIBUTE[type];
-    return prepareValueDetails(pool, path);
+    return prepareValueDetails(pool, POOL_RESOURCE_TYPE_TO_ATTRIBUTE[type]);
 }
 
 export interface InitialPoolResourceInfo {
