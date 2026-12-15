@@ -97,6 +97,9 @@ export type SingleProgress = {
     yql_progress?: Progress;
     spyt_progress?: number;
     total_progress?: CHYTProgress;
+    // the operation of the query
+    operation_id?: string;
+    operation_state?: string;
 };
 
 export type CHYTMultiProgress = {
