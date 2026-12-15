@@ -104,6 +104,7 @@ export interface GetResponsibleV2Response {
     // version
     version: string;
     disable_acl_inheritance: Role;
+    deny_agent_access?: Role;
 }
 
 export interface GroupACL {
@@ -173,6 +174,7 @@ export interface GetResponsibleParams extends AclRequestParams {
 export interface ACLResponsible {
     version?: string;
     disableAclInheritance?: boolean | PreparedRole;
+    denyAgentAccess?: PreparedRole;
     bossApproval?: PreparedRole;
     disableInheritanceResponsible?: PreparedRole;
 
