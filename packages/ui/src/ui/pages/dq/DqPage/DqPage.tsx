@@ -5,7 +5,7 @@ import {CliqueTopRow} from '../../../containers/cliques/CliqueTopRow/CliqueTopRo
 import {
     CliquePageContext,
     type CliquePageDefinition,
-} from '../../../containers/cliques/clique-context';
+} from '../../../containers/cliques/cliqueContext';
 import {CreateDqCliqueButton} from '../CreateDqCliqueButton/CreateDqCliqueButton';
 import {useDqSqlAction} from '../hooks/useDqSqlAction';
 import i18n from './i18n';
@@ -19,6 +19,7 @@ const definition: CliquePageDefinition = {
         return i18n('title_clique');
     },
     CreateButton: CreateDqCliqueButton,
+    getOptionCaption: ({title}) => title,
     useOnSqlAction: useDqSqlAction,
     getMonitoring() {
         return UIFactory.getMonitoringComponentForDq();

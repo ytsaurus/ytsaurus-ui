@@ -1,4 +1,4 @@
-import {useCliquePageDefinition} from '../../clique-context';
+import {useCliquePageDefinition} from '../../cliqueContext';
 import React, {useEffect, useState} from 'react';
 import {Redirect, Route, Switch, useRouteMatch} from 'react-router';
 import {useSelector} from '../../../../store/redux-hooks';

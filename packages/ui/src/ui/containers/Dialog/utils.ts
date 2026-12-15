@@ -22,6 +22,7 @@ export type OptionDescription =
 
 export type Option<TypeName extends string, T> = {
     name: string;
+    title?: string;
     type: TypeName;
     current_value?: T | null;
     default_value?: T;
@@ -77,11 +78,11 @@ export function descriptionToDialogField<T = unknown>(
 ): DialogField<T> & {initialValue?: unknown; converter: Converter};
 export function descriptionToDialogField<T = unknown>(
     item: OptionDescription,
-    {unipikaSettings, allowEdit, defaultPoolTree}: MakeDialogFieldsOptions,
+    {unipikaSettings, allowEdit, defaultPoolTree, getOptionCaption}: MakeDialogFieldsOptions,
 ): DialogField<T> & {initialValue?: unknown; converter: Converter} {
     const common = {
         name: item.name,
-        caption: format.ReadableField(item.name),
+        caption: getOptionCaption?.(item) || format.ReadableField(item.name),
         tooltip: item.description,
         converter: makeConverter<any>(),
     };
@@ -212,6 +213,7 @@ function makeDialogField<FormValues = any>(
 }
 
 type MakeDialogFieldsOptions = {
+    getOptionCaption?: (option: OptionDescription) => string | undefined;
     allowEdit: boolean;
     unipikaSettings: UnipikaSettings;
     defaultPoolTree: string;
