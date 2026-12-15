@@ -2,7 +2,7 @@ import React, {useState} from 'react';
 import {MemoryRouter} from 'react-router';
 
 import {type CliqueFamily} from '../../../utils/strawberryControllerApi';
-import {CliquePageContext, type CliquePageDefinition} from '../clique-context';
+import {CliquePageContext, type CliquePageDefinition} from '../cliqueContext';
 import CliqueListToolbar from '../CliqueList/CliqueListToolbar/CliqueListToolbar';
 import {CliqueConfirmation} from '../CliqueConfirmation/CliqueConfirmation';
 

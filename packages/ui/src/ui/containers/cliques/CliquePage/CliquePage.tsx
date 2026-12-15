@@ -1,7 +1,7 @@
 import React from 'react';
 import {Route, Switch} from 'react-router';
 
-import {useCliquePageDefinition} from '../clique-context';
+import {useCliquePageDefinition} from '../cliqueContext';
 
 import ErrorBoundary from '../../../containers/ErrorBoundary/ErrorBoundary';
 

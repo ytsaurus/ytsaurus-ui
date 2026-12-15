@@ -1,7 +1,4 @@
-import {
-    type OptionDescription,
-    type OptionsGroup,
-} from '../../../containers/Dialog/df-dialog-utils';
+import {type OptionDescription, type OptionsGroup} from '../../../containers/Dialog/utils';
 
 export type CreationResourceNames = {cpu: string; memory: string};
 

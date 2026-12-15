@@ -1,4 +1,4 @@
-import {useCliquePageDefinition} from '../../clique-context';
+import {useCliquePageDefinition} from '../../cliqueContext';
 import React from 'react';
 import {useDispatch, useSelector} from '../../../../store/redux-hooks';
 import reduce_ from 'lodash/reduce';
@@ -14,7 +14,7 @@ import {type UnipikaSettings} from '../../../../components/Yson/StructuredYson/S
 import {
     linkPoolWithPoolTree,
     makeTabbedDialogFieldsFromDescription,
-} from '../../../../containers/Dialog/df-dialog-utils';
+} from '../../../../containers/Dialog/utils';
 
 import {useUpdater} from '../../../../hooks/use-updater';
 
@@ -194,21 +194,24 @@ function CliqueSpecletEditDialog({
     onClose: () => void;
     defaultPoolTree: string;
 }) {
-    const {family} = useCliquePageDefinition();
+    const {family, getOptionCaption} = useCliquePageDefinition();
     const dispatch = useDispatch();
     const [error, setError] = React.useState<YTError | undefined>();
+    // Keep the form and nested patches on the same baseline while options refresh.
+    const [initialOptions] = React.useState(data ?? []);
 
     const {fields, initialValues, fieldTypeByName} = React.useMemo(() => {
-        const groups = makeTabbedDialogFieldsFromDescription(data ?? [], {
+        const groups = makeTabbedDialogFieldsFromDescription(initialOptions, {
             allowEdit,
             unipikaSettings,
             defaultPoolTree,
+            getOptionCaption,
         });
 
         linkPoolWithPoolTree(groups);
 
         return groups;
-    }, [data, allowEdit, unipikaSettings]);
+    }, [initialOptions, allowEdit, unipikaSettings, getOptionCaption]);
 
     return (
         <React.Fragment>
@@ -255,7 +258,7 @@ function CliqueSpecletEditDialog({
                         {restart_on_speclet_change} as Record<string, unknown>,
                     );
 
-                    return dispatch(cliqueEditOptions(family, alias, diff))
+                    return dispatch(cliqueEditOptions(family, alias, diff, initialOptions))
                         .then(() => {
                             setError(undefined);
                         })

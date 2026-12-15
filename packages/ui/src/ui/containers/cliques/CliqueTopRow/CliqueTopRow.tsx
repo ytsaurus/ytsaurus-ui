@@ -1,4 +1,4 @@
-import {useCliquePageDefinition} from '../clique-context';
+import {useCliquePageDefinition} from '../cliqueContext';
 import {makeCliqueUrl} from '../../../utils/app-url/makeCliqueUrl';
 import {getCliqueApi} from '../../../utils/strawberryControllerApi';
 import React, {type Key} from 'react';

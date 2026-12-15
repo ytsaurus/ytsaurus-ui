@@ -4,7 +4,7 @@ import {useSelector} from '../../../../store/redux-hooks';
 import {selectCluster} from '../../../../store/selectors/global';
 import {selectCliqueCurrentAlias} from '../../../../store/selectors/cliques';
 import {NoContent} from '../../../../components/NoContent';
-import {useCliquePageDefinition} from '../../clique-context';
+import {useCliquePageDefinition} from '../../cliqueContext';
 
 export function CliqueMonitoring() {
     const {family} = useCliquePageDefinition();

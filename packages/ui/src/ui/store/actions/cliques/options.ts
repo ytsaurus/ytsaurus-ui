@@ -1,6 +1,7 @@
-import {type OptionsGroup} from '../../../containers/Dialog/df-dialog-utils';
-import {selectCliqueOptionsData} from '../../selectors/cliques/options';
-import {type CliqueFamily} from '../../../utils/strawberryControllerApi';
+import {
+    type CliqueFamily,
+    type StrawberryDescribeOptionsType,
+} from '../../../utils/strawberryControllerApi';
 import {getCliqueApi} from '../../../utils/strawberryControllerApi';
 import {cliqueDispatch} from './family';
 import {type ThunkAction} from 'redux-thunk';
@@ -14,7 +15,7 @@ import {selectCluster} from '../../selectors/global';
 import {CLIQUE_OPTIONS} from '../../../constants/clique-page';
 import {cliqueLoad} from './clique';
 import {cliqueLoadCliqueSpeclet} from './speclet';
-import {makeDqOptionChanges, makeDqOptionGroups} from './dq/options';
+import {makeDqOptionChanges} from './dq/options';
 
 type OptionsThunkAction = ThunkAction<Promise<void>, RootState, unknown, CliqueOptionsAction>;
 
@@ -23,23 +24,8 @@ const cancelHelpers: Record<CliqueFamily, CancelHelper> = {
     dq: new CancelHelper(),
 };
 
-type CliqueOptionsAdapter = {
-    prepareOptions: (groups: OptionsGroup[], speclet: unknown) => Promise<OptionsGroup[]>;
-    prepareOptionChanges: (
-        changes: Record<string, unknown>,
-        initialOptions: OptionsGroup[],
-    ) => Promise<Record<string, unknown>>;
-};
-
-const optionAdapters: Partial<Record<CliqueFamily, CliqueOptionsAdapter>> = {
-    dq: {
-        async prepareOptions(groups, speclet) {
-            return makeDqOptionGroups(groups, speclet);
-        },
-        async prepareOptionChanges(changes, initialOptions) {
-            return makeDqOptionChanges(changes, initialOptions);
-        },
-    },
+const optionChangesAdapters: Partial<Record<CliqueFamily, typeof makeDqOptionChanges>> = {
+    dq: makeDqOptionChanges,
 };
 
 export function cliqueLoadCliqueOptions(
@@ -65,23 +51,7 @@ export function cliqueLoadCliqueOptions(
                     cancelToken,
                     skipErrorToast: true,
                 },
-            ).then(async (data) => {
-                const prepareOptions = optionAdapters[family]?.prepareOptions;
-                if (!prepareOptions) {
-                    return data;
-                }
-
-                const speclet = await api(
-                    'get_speclet',
-                    cluster,
-                    {alias},
-                    {cancelToken, skipErrorToast: true},
-                );
-                return {
-                    ...data,
-                    result: await cancelHelper.wrap(prepareOptions(data.result, speclet.result)),
-                };
-            }),
+            ),
             {
                 toasterName: `${family}LoadCliqueOptions_` + alias,
                 skipSuccessToast: true,
@@ -106,16 +76,15 @@ export function cliqueEditOptions(
     family: CliqueFamily,
     alias: string,
     changes: Record<string, unknown>,
+    initialOptions: StrawberryDescribeOptionsType,
 ): OptionsThunkAction {
     return async (dispatch, getState) => {
         const api = getCliqueApi(family);
         const state = getState();
         const cluster = selectCluster(state);
 
-        const prepareOptionChanges = optionAdapters[family]?.prepareOptionChanges;
-        const options = prepareOptionChanges
-            ? await prepareOptionChanges(changes, selectCliqueOptionsData(state, family) ?? [])
-            : changes;
+        const adaptChanges = optionChangesAdapters[family];
+        const options = adaptChanges ? adaptChanges(changes, initialOptions) : changes;
 
         const options_to_remove: Array<string> = [];
         const options_to_set: typeof options = {};

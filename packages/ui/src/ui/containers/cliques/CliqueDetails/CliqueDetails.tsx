@@ -1,4 +1,4 @@
-import {useCliqueOnSqlAction, useCliquePageDefinition} from '../clique-context';
+import {useCliqueOnSqlAction, useCliquePageDefinition} from '../cliqueContext';
 import {makeCliqueUrl} from '../../../utils/app-url/makeCliqueUrl';
 import React from 'react';
 import {useDispatch, useSelector} from '../../../store/redux-hooks';

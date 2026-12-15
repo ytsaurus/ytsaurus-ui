@@ -5,7 +5,7 @@ import {CliqueTopRow} from '../../../containers/cliques/CliqueTopRow/CliqueTopRo
 import {
     CliquePageContext,
     type CliquePageDefinition,
-} from '../../../containers/cliques/clique-context';
+} from '../../../containers/cliques/cliqueContext';
 import {CreateChytCliqueButton} from '../CreateChytCliqueButton/CreateChytCliqueButton';
 import {useChytSqlAction} from '../hooks/useChytSqlAction';
 import {formatByParams} from '../../../../shared/utils/format';

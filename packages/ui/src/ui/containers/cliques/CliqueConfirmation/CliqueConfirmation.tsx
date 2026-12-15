@@ -1,4 +1,4 @@
-import {useCliquePageDefinition} from '../clique-context';
+import {useCliquePageDefinition} from '../cliqueContext';
 import React from 'react';
 import {useClusterFromLocation} from '../../../hooks/use-cluster';
 import cn from 'bem-cn-lite';

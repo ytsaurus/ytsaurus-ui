@@ -7,6 +7,7 @@ export type CliquePageDefinition = {
     title: string;
     cliqueTitle: string;
     CreateButton: ComponentType;
+    getOptionCaption?: (option: {name: string; title?: string}) => string | undefined;
     useOnSqlAction: (openWidget: () => void) => (alias: string) => void;
     getMonitoring: (props: CliqueMonitoringProps) =>
         | undefined

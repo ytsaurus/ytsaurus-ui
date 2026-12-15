@@ -1,4 +1,4 @@
-import {useCliquePageDefinition} from '../clique-context';
+import {useCliquePageDefinition} from '../cliqueContext';
 import React from 'react';
 import {useDispatch} from '../../../store/redux-hooks';
 

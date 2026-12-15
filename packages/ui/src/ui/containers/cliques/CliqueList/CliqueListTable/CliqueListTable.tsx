@@ -1,5 +1,5 @@
 import {makeCliqueUrl} from '../../../../utils/app-url/makeCliqueUrl';
-import {useCliqueOnSqlAction, useCliquePageDefinition} from '../../clique-context';
+import {useCliqueOnSqlAction, useCliquePageDefinition} from '../../cliqueContext';
 import React from 'react';
 import {useDispatch, useSelector} from '../../../../store/redux-hooks';
 import cn from 'bem-cn-lite';
