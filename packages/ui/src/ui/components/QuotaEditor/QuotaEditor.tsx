@@ -94,12 +94,13 @@ export default class QuotaEditor extends React.Component<QuotaEditorProps> {
                         {limitInputTitle || i18n('title_new-quota-limit')}
                     </div>
                     <NumberInputWithError
+                        key={sourceAccount}
                         onChange={this.onBytesChange}
                         value={{value: this.getLimit(), error}}
                         format={format}
                         showHint={showHint}
                         min={this.getMinLimit()}
-                        max={this.getMaxLimit()}
+                        max={this.getMaxLimit(sourceAccount)}
                         onEnterKeyDown={this.onEnterKeyDown}
                         decimalPlaces={decimalPlaces}
                         qa="quota-editor-new-limit"
@@ -124,11 +125,16 @@ export default class QuotaEditor extends React.Component<QuotaEditorProps> {
     };
 
     private onAccountChange = (source?: string) => {
-        const {onChange, limit, error} = this.props;
+        const {onChange, limit, format, decimalPlaces} = this.props;
+        const inputError = NumberInputWithError.errorFromValue(
+            {value: limit},
+            {onChange: this.onBytesChange, format, decimalPlaces, min: this.getMinLimit()},
+        );
+
         onChange({
             limit,
             source,
-            error: error || this.checkForError(limit, source),
+            error: inputError || this.checkForError(limit, source),
         });
     };
 
@@ -137,8 +143,7 @@ export default class QuotaEditor extends React.Component<QuotaEditorProps> {
         return limit !== undefined ? limit : prevLimit;
     }
 
-    private getFreeImpl() {
-        const {sourceAccount} = this.props;
+    private getFreeAndMaxLimit(sourceAccount: string | undefined) {
         const info = this.calcLimitTotal(sourceAccount);
         const {limit, total, allowChildrenOverCommit, totalChildrenLimit = 0} = info;
         if (limit === undefined || total === undefined) {
@@ -162,10 +167,6 @@ export default class QuotaEditor extends React.Component<QuotaEditorProps> {
         }
     }
 
-    private getFree() {
-        return this.getFreeImpl().free!;
-    }
-
     private calcLimitTotal(account = '') {
         return this.props.getInfoByName(account);
     }
@@ -183,12 +184,12 @@ export default class QuotaEditor extends React.Component<QuotaEditorProps> {
         return res;
     }
 
-    private getMaxLimit() {
+    private getMaxLimit(sourceAccount: string | undefined) {
         const {max} = this.props;
         if (max !== undefined) {
             return max;
         }
-        return this.getFreeImpl().maxValue!;
+        return this.getFreeAndMaxLimit(sourceAccount).maxValue;
     }
 
     private getFreeFormatted() {
@@ -196,7 +197,13 @@ export default class QuotaEditor extends React.Component<QuotaEditorProps> {
         if (!sourceAccount) {
             return hammer.format.NO_VALUE;
         }
-        return NumberInput.format(Number(this.getFree()), this.props.format);
+        const {free} = this.getFreeAndMaxLimit(sourceAccount);
+
+        if (free === undefined) {
+            return hammer.format.NO_VALUE;
+        }
+
+        return NumberInput.format(free, this.props.format);
     }
 
     private checkForError(newLimit?: number, srcAccount?: string) {
@@ -217,7 +224,7 @@ export default class QuotaEditor extends React.Component<QuotaEditorProps> {
             return undefined;
         }
 
-        const maxLimit = this.getMaxLimit();
+        const maxLimit = this.getMaxLimit(srcAccount);
 
         if (srcAccount && (maxLimit === undefined || newLimit > maxLimit)) {
             return i18n('error_value-too-big');
