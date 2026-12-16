@@ -5,16 +5,17 @@ import isEqual_ from 'lodash/isEqual';
 import {YTApiId, ytApiV4Id} from '../../../rum/rum-wrap-api';
 import {
     selectEffectiveApiStage,
+    selectQueryEngine,
     selectQueryId,
     selectQueryTrackerRequestOptions,
 } from '../../selectors/query-tracker/query';
 import {showErrorPopup} from '../../../utils/utils';
 import {QUERY_ACO_LOADING, type QueryACOActions} from '../../reducers/query-tracker/queryAco';
 import {type RootState} from '../../reducers';
-import {selectSpytDefaultSettings} from '../../selectors/query-tracker/queryTrackerEnginesInfo';
+import {selectEngineDefaultSettings} from '../../selectors/query-tracker/queryTrackerEnginesInfo';
 import {setSettingByKey} from '../settings';
 import {toaster} from '../../../utils/toaster';
-import {mergeSpytDefaultSettingsIntoDraft} from './query';
+import {mergeDefaultSettingsIntoDraft} from './query';
 import {createErrorFromData} from '../../../../shared/utils/error';
 
 type QueryTrackerInfoResponse = Awaited<ReturnType<typeof ytApiV4Id.getQueryTrackerInfo>>;
@@ -55,7 +56,8 @@ export const getQueryTrackerInfo = (): ThunkAction<
             })
             .then((data) => {
                 const stateBefore = getState();
-                const prevDefaults = selectSpytDefaultSettings(stateBefore);
+                const engine = selectQueryEngine(stateBefore);
+                const prevDefaults = selectEngineDefaultSettings(stateBefore, engine);
                 const prevKeyCount = Object.keys(prevDefaults).length;
 
                 dispatch({
@@ -63,7 +65,7 @@ export const getQueryTrackerInfo = (): ThunkAction<
                     data: {data},
                 });
 
-                const nextDefaults = data?.engines_info?.spyt?.default_settings || {};
+                const nextDefaults = selectEngineDefaultSettings(getState(), engine);
                 const nextKeyCount = Object.keys(nextDefaults).length;
                 const defaultsChanged =
                     nextKeyCount > 0 &&
@@ -71,7 +73,7 @@ export const getQueryTrackerInfo = (): ThunkAction<
 
                 const isNewDraft = !selectQueryId(getState());
                 if (defaultsChanged && isNewDraft) {
-                    dispatch(mergeSpytDefaultSettingsIntoDraft());
+                    dispatch(mergeDefaultSettingsIntoDraft());
                 }
 
                 return data;

@@ -1,6 +1,7 @@
 import {createSelector} from 'reselect';
 
 import {type RootState} from '../../reducers';
+import {QueryEngine} from '../../../../shared/constants/engines';
 
 export const selectQueryTrackerInfo = (state: RootState) => state.queryTracker.aco.data;
 
@@ -25,6 +26,10 @@ export const selectFlytEnginesInfo = (state: RootState) => {
     return selectQueryTrackerInfo(state)?.engines_info?.flyt;
 };
 
+export const selectFlytDefaultSettings = (state: RootState) => {
+    return selectFlytEnginesInfo(state)?.default_settings ?? {};
+};
+
 export const selectQueryTrackerInfoLoaded = (state: RootState) => state.queryTracker.aco.loaded;
 
 export const selectSpytDefaultSettings = createSelector(
@@ -40,3 +45,14 @@ export const selectSpytDefaultSettings = createSelector(
         return defaultSettings;
     },
 );
+
+// The settings a new query of the engine starts with.
+export const selectEngineDefaultSettings = (state: RootState, engine?: QueryEngine) => {
+    if (engine === QueryEngine.SPYT) {
+        return selectSpytDefaultSettings(state);
+    }
+    if (engine === QueryEngine.FLYT) {
+        return selectFlytDefaultSettings(state);
+    }
+    return {};
+};
