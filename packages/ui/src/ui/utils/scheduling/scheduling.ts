@@ -111,18 +111,10 @@ function getResourceLimit(pool: PoolTreeNode | undefined, limitKey: string): num
     return isNaN(value) ? '' : value;
 }
 
-function prepareValueDetails(pool: PoolTreeNode | undefined, path: string) {
-    if (!pool) {
-        return {};
-    }
-
+function getPoolResourceLimit(pool: PoolTreeNode, path: string) {
     const value = Number(getPoolResourceValue(pool, path));
-    const childrenSum = prepareMinGuaranteed(pool, path);
 
-    return {
-        value: isNaN(value) ? undefined : value,
-        childrenSum: isNaN(childrenSum!) ? undefined : childrenSum,
-    };
+    return isNaN(value) ? undefined : value;
 }
 
 function prepareMinGuaranteed(pool?: PoolTreeNode, path = '') {
@@ -225,7 +217,17 @@ function getPoolResourceValue(pool: PoolTreeNode, path: string): number | undefi
 }
 
 export function getPoolResourceInfo(pool: PoolTreeNode, type: PoolResourceType) {
-    return prepareValueDetails(pool, POOL_RESOURCE_TYPE_TO_ATTRIBUTE[type]);
+    const path = POOL_RESOURCE_TYPE_TO_ATTRIBUTE[type];
+
+    // Orchid reports the full guarantee, including quota assigned to unloaded children.
+    if (isEmpty_(pool.cypressAttributes) && pool.children.some((child) => child.incomplete)) {
+        return {value: undefined, childrenSum: undefined};
+    }
+
+    return {
+        value: getPoolResourceLimit(pool, path),
+        childrenSum: prepareMinGuaranteed(pool, path),
+    };
 }
 
 export interface InitialPoolResourceInfo {
@@ -241,9 +243,9 @@ export function getPoolResourceInitialValue(
     if (!pool) {
         return {};
     }
-    const {value} = getPoolResourceInfo(pool, type);
+
     return {
-        limit: value,
+        limit: getPoolResourceLimit(pool, POOL_RESOURCE_TYPE_TO_ATTRIBUTE[type]),
         source: allowSource ? pool.parent : undefined,
     };
 }
