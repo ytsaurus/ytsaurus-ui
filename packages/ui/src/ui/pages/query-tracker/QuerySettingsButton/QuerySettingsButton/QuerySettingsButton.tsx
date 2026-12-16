@@ -45,8 +45,7 @@ export const QuerySettingsButton: FC<Props> = ({
         toggleOpened();
     };
 
-    // FLYT settings are nested (flink_conf), the key-value form cannot edit them.
-    const showJsonSettingsModal = (isSpyt && availableSpytConnect) || engine === QueryEngine.FLYT;
+    const showJsonSettingsModal = isSpyt && availableSpytConnect;
 
     return (
         <>
