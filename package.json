@@ -21,6 +21,7 @@
     "postinstall": "node scripts/local-packages.mjs setup packages/ui",
     "test": "lerna run test",
     "deps:install": "npm ci",
+    "deps:ci": "CHECK_LOCAL_DEPS=1 npm run deps:install",
     "deps:ytsaurus": "node scripts/local-packages.mjs install packages/ui"
   },
   "nano-staged": {

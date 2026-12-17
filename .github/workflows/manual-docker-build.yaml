@@ -24,9 +24,9 @@ jobs:
         with:
           node-version: 24
           registry-url: "https://registry.npmjs.org"
-      - name: npm ci
+      - name: Install Packages
         run: |
-          npm ci
+          npm run deps:ci
 
       - name: "Docker: build & push"
         run: |
