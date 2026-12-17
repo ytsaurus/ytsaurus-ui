@@ -17,8 +17,10 @@ export const makePathByQueryEngine = ({
         case QueryEngine.YT_QL:
             return '`' + path + '`';
         case QueryEngine.CHYT:
-        case QueryEngine.FLYT:
             return '`' + path + '`';
+        case QueryEngine.FLYT:
+            // FLYT has no catalog of YT tables yet: the path goes into the 'path' option of a table
+            return path;
         default:
             return 'yt.`ytTable:' + path + '`';
     }
