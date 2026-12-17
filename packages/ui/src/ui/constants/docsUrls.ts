@@ -37,6 +37,7 @@ export const docsUrls = {
     'operations:remote_copy': `${baseUrl}/user-guide/data-processing/operations/remote-copy`,
     'overview:quickstart': `${baseUrl}/overview/try-yt`,
     'problems:jobstatistics': `${baseUrl}/user-guide/problems/jobstatistics`,
+    'query-tracker:about': `${baseUrl}/user-guide/query-tracker/about`,
     'scheduler:integral_guarantees': `${baseUrl}/user-guide/data-processing/scheduler/integral-guarantees`,
     'scheduler:pool_settings': `${baseUrl}/user-guide/data-processing/scheduler/pool-settings#pools`,
     'scheduler:scheduler_and_pools': `${baseUrl}/user-guide/data-processing/scheduler/scheduler-and-pools`,
