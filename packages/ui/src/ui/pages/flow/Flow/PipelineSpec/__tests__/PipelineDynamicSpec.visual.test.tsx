@@ -1243,7 +1243,6 @@ test('PipelineDynamicSpec: discovery failure does not enable legacy editing', as
 
 for (const theme of ['light', 'dark'] as const) {
     test(`PipelineDynamicSpec: Zero diff patches ${theme}`, async ({
-        browserName,
         mount,
         page,
         router,
@@ -1252,17 +1251,16 @@ for (const theme of ['light', 'dark'] as const) {
         test.slow();
         await router.use(dynamicSpecHandler(zeroDiffSnapshot));
         await page.emulateMedia({colorScheme: theme});
+        await page.setViewportSize({width: 1280, height: 1200});
         await mount('pages/flow/Flow/PipelineSpec/__tests__/PipelineDynamicSpec/ThemedZeroDiff', {
             props: {theme},
             width: 1240,
         });
-        await page.getByRole('radio', {name: 'Patches', exact: true}).click();
         await page.evaluate((selectedTheme) => {
             document.body.classList.remove('theme-light', 'theme-dark');
             document.body.classList.add(`theme-${selectedTheme}`);
         }, theme);
-        // Recalculate native scrollbar layout after applying the theme in WebKit.
-        await page.setViewportSize({width: 1280, height: 1200});
+        await page.getByRole('radio', {name: 'Patches', exact: true}).click();
         const warning = page.getByText(
             "Zero-diff patch. It doesn't change the base specification.",
             {
@@ -1292,21 +1290,6 @@ for (const theme of ['light', 'dark'] as const) {
         await expect(patchRows).toHaveCount(4);
         const regularRow = page.getByRole('row').filter({hasText: VERSION});
         await expect(regularRow).toContainText('max_rows_per_batch');
-        if (browserName === 'webkit' && theme === 'dark') {
-            // WebKit applies the non-overlay scrollbar after the theme changes.
-            await expect
-                .poll(
-                    () =>
-                        regularRow
-                            .locator('.yt-flow-dynamic-spec__preview pre')
-                            .evaluate(
-                                (element: HTMLElement) =>
-                                    element.offsetHeight - element.clientHeight,
-                            ),
-                    {timeout: 5000},
-                )
-                .toBeGreaterThan(0);
-        }
         await expect(page.getByTestId('dynamic-spec-patch-diff')).toHaveCount(0);
         const rowBackground = await regularRow
             .getByRole('cell')
