@@ -1,5 +1,6 @@
 import React, {type FC, useEffect, useMemo} from 'react';
 import {QueryEngine} from '../../../../shared/constants/engines';
+import i18n from '../QueryEditor/QueryEditorView/i18n';
 import {QueryCliqueSelector} from './QueryCliqueSelector';
 import {useDispatch, useSelector} from '../../../store/redux-hooks';
 import {
@@ -94,7 +95,7 @@ export const QuerySelectorsByEngine: FC<{toolbar?: boolean}> = ({toolbar}) => {
                 cliqueList={cliqueList}
                 value={settings.discovery_group}
                 onChange={handlePathChange}
-                placeholder="Discovery path"
+                placeholder={toolbar ? i18n('field_discovery-path') : 'Discovery path'}
             />
         );
     }

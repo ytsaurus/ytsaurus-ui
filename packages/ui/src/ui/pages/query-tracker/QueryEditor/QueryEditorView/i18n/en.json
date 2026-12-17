@@ -5,5 +5,7 @@
   "action_close": "Close",
   "action_apply": "Apply",
   "action_cancel": "Cancel",
+  "field_cluster": "Cluster",
+  "field_discovery-path": "Discovery path",
   "field_yql-version": "YQL version"
 }

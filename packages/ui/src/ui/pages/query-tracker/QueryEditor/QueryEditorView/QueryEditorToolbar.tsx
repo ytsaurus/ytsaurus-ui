@@ -1,24 +1,37 @@
-import React from 'react';
-import PaperclipIcon from '@gravity-ui/icons/svgs/paperclip.svg';
-import GearIcon from '@gravity-ui/icons/svgs/gear.svg';
+import React, {type ReactNode, cloneElement, isValidElement} from 'react';
+import cn from 'bem-cn-lite';
 import GearDotIcon from '@gravity-ui/icons/svgs/gear-dot.svg';
-import {Button, Flex, Icon} from '@gravity-ui/uikit';
+import BulbIcon from '@gravity-ui/icons/svgs/bulb.svg';
+import ShareIcon from '@gravity-ui/icons/svgs/arrow-shape-turn-up-right.svg';
+import isEqual_ from 'lodash/isEqual';
+import {type ButtonProps, Flex} from '@gravity-ui/uikit';
 import {QueryEditorToolbar as QueriesKitToolbar} from '@gravity-ui/querieskit/modules/QueryEditorToolbar';
-import queryEditorI18n from '@gravity-ui/querieskit/build/esm/modules/QueryEditorToolbar/i18n/index.js';
 
+import {useSelector} from '../../../../store/redux-hooks';
+import {selectCluster} from '../../../../store/selectors/global';
+import {
+    selectDefaultYqlVersion,
+    selectSpytDefaultSettings,
+} from '../../../../store/selectors/query-tracker/queryTrackerEnginesInfo';
 import {QueryEngine} from '../../../../../shared/constants/engines';
 import {QueryClusterSelector} from '../../QueryTrackerTopRow/QueryClusterSelector/QueryClusterSelector';
 import {useQueryEngineSelector} from '../../QueryTrackerTopRow/QueryEngineSelector/QueryEngineSelector';
 import {useQueryConfiguration} from '../../QueryTrackerTopRow/QueryConfigurationControls';
 import {QuerySelectorsByEngine} from '../../QueryTrackerTopRow/QuerySelectorsByEngine';
-import settingsI18n from '../../QuerySettingsButton/QuerySettingsButton/i18n';
-import {ShareButton} from '../../QueryResults/ShareButton';
-import filesI18n from '../../QueryFilesButton/QueryFilesButton/i18n';
-import {LazyQueryTokenButton} from '../../QueryToken/lazy';
+import {ShareButtonControl, useQueryShare} from '../../QueryResults/ShareButton';
+import shareI18n from '../../QueryResults/ShareButton/i18n';
+
 import {CliqueDisabledBlock} from './CliqueDisabledBlock';
 import i18n from './i18n';
 
+const b = cn('yt-query-editor-toolbar');
+
 export type EditorPanel = 'settings' | 'attachments';
+
+function withQa(qa: string) {
+    return (button: ReactNode) =>
+        isValidElement<ButtonProps>(button) ? cloneElement(button, {qa}) : button;
+}
 
 type Props = {
     canRun: boolean;
@@ -42,36 +55,91 @@ export const QueryEditorToolbar = ({
     onExplain,
 }: Props) => {
     const {settings, engine, handleChangeEngine} = useQueryConfiguration();
+    const defaultCluster = useSelector(selectCluster);
+    const defaultYqlVersion = useSelector(selectDefaultYqlVersion);
+    const spytDefaults = useSelector(selectSpytDefaultSettings);
     const {options, loading, handleOnChange, confirmation} = useQueryEngineSelector({
         onChange: handleChangeEngine,
     });
-    const settingsTitle = settingsI18n('title_settings');
-    const attachmentsTitle = filesI18n('title_attachments');
-    const hasSettings = Boolean(settings && Object.keys(settings).length);
-    const settingsOpen = activePanel === 'settings';
-    const attachmentsOpen = activePanel === 'attachments';
+    const share = useQueryShare();
+    const shareDisabled = !share.queryId || share.sending;
+    // The built-in Share action does not support a disabled state in More.
+    const disabledShare = {
+        id: 'share',
+        title: share.label,
+        icon: ShareIcon,
+        disabled: true,
+        loading: share.sending,
+        onClick: share.handleToggleShareQuery,
+    };
+
+    const {execution_mode: _executionMode, ...editableSettings} = settings ?? {};
+    const defaultSettings: Record<string, unknown> = {
+        ...(engine === QueryEngine.SPYT ? spytDefaults : {}),
+        cluster: defaultCluster,
+        yql_version: engine === QueryEngine.YQL ? defaultYqlVersion : undefined,
+    };
+    const hasSettings = Object.entries(editableSettings).some(
+        ([key, value]) => value !== undefined && !isEqual_(value, defaultSettings[key]),
+    );
     const canValidate = canRun && !onStop && engine === QueryEngine.YQL;
-    const actionStates = {
-        run: {disabled: !canRun, qa: 'qt-run'},
-        validate: {disabled: !canValidate, qa: 'qt-validate'},
+    const explain = {
+        id: 'explain',
+        title: i18n('action_explain'),
+        icon: BulbIcon,
+        onClick: onExplain,
+    };
+    const unpublish = {
+        id: 'unpublish',
+        title: shareI18n('action_unpublish-query'),
+        onClick: share.handleToggleQuery,
+        disabled: share.sending,
     };
 
     return (
-        <Flex className="yt-query-editor-toolbar" alignItems="center" gap={1}>
+        <Flex className={b()} alignItems="center" gap={1}>
             <QueriesKitToolbar
+                responsive
                 onRun={onRun}
                 onStop={onStop}
                 onValidate={canValidate ? onValidate : undefined}
-                actionStates={actionStates}
+                actionStates={{run: {disabled: !canRun}}}
+                extraPrimaryActions={canValidate ? [explain] : undefined}
                 additionalActions={
-                    canValidate
-                        ? [{id: 'explain', title: i18n('action_explain'), onClick: onExplain}]
+                    share.showShareButton && share.isShared ? [unpublish] : undefined
+                }
+                rightActionsView="icons"
+                onShareClick={
+                    share.showShareButton && !shareDisabled
+                        ? share.handleToggleShareQuery
                         : undefined
                 }
+                rightActions={share.showShareButton && shareDisabled ? [disabledShare] : undefined}
+                actionOverrides={{
+                    run: {renderButton: withQa('qt-run')},
+                    validate: {renderButton: withQa('qt-validate')},
+                    share: {
+                        title: share.label,
+                        renderButton: () => <ShareButtonControl share={share} toolbar />,
+                    },
+                    settings: hasSettings ? {icon: GearDotIcon} : undefined,
+                }}
+                hiddenPanels={['parameters']}
+                panels={{
+                    activePanel,
+                    attachmentsId: panelId,
+                    settingsId: panelId,
+                    parametersId: panelId,
+                    onPanelToggle: (panel) => {
+                        if (panel !== 'parameters') {
+                            onTogglePanel(panel);
+                        }
+                    },
+                }}
                 clusterSelector={
                     <QueryClusterSelector
-                        className="yt-query-editor-toolbar__cluster"
-                        toolbarLabel={queryEditorI18n('field_cluster')}
+                        className={b('cluster')}
+                        toolbarLabel={i18n('field_cluster')}
                     />
                 }
                 engines={options.map(({value, text}) => ({
@@ -83,34 +151,6 @@ export const QueryEditorToolbar = ({
                 onEngineChange={handleOnChange}
                 afterEngineSelector={
                     engine !== QueryEngine.YQL && <QuerySelectorsByEngine toolbar />
-                }
-                rightActionsSlot={
-                    <>
-                        <ShareButton iconOnly />
-                        <Button
-                            view="flat"
-                            selected={attachmentsOpen}
-                            aria-expanded={attachmentsOpen}
-                            aria-controls={panelId}
-                            aria-label={attachmentsTitle}
-                            title={attachmentsTitle}
-                            onClick={() => onTogglePanel('attachments')}
-                        >
-                            <Icon data={PaperclipIcon} size={16} />
-                        </Button>
-                        <LazyQueryTokenButton toolbar />
-                        <Button
-                            view="flat"
-                            selected={settingsOpen}
-                            aria-expanded={settingsOpen}
-                            aria-controls={panelId}
-                            aria-label={settingsTitle}
-                            title={settingsTitle}
-                            onClick={() => onTogglePanel('settings')}
-                        >
-                            <Icon data={hasSettings ? GearDotIcon : GearIcon} size={16} />
-                        </Button>
-                    </>
                 }
             />
             {!canRun && !onStop && <CliqueDisabledBlock />}
