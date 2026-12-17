@@ -7,6 +7,11 @@
       "hoist": false
     }
   },
-  "packages": ["packages/*"],
+  "packages": [
+    "packages/components",
+    "packages/interface-helpers",
+    "packages/javascript-wrapper",
+    "packages/ui"
+  ],
   "useNx": true
 }
