@@ -17,9 +17,10 @@
 **/*.orig
 .idea
 
-# Arcadia dev copies private installation configs into the OSS checkout.
-packages/ui/src/server/configs/yateam
-packages/ui/src/server/configs/oss
+packages/ui/src/server/configs/*
+!packages/ui/src/server/configs/common.ts
+!packages/ui/src/server/configs/local.ts
+!packages/ui/src/server/configs/e2e/
 **/python.venv
 
 # Keep tests, documentation and workstation nginx config out of the image.
@@ -29,6 +30,6 @@ packages/ui/docs
 **/*.spec.*
 **/*.md
 **/*.asciidoc
-packages/ui/deploy/nginx/includes/dev-locations.conf
-packages/ui/deploy/nginx/farm-preview.example
-packages/ui/deploy/nginx/yt.dataui.conf.example
+packages/ui/deploy/nginx/*
+!packages/ui/deploy/nginx/nginx.conf
+!packages/ui/deploy/nginx/sites-enabled/
