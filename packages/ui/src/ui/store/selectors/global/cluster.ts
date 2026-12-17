@@ -1,5 +1,5 @@
 import {createSelector} from 'reselect';
-import {type QueryEngine} from '../../../../shared/constants/engines';
+import {QueryEngine} from '../../../../shared/constants/engines';
 import {mergeUiSettings} from '../../../../shared/utils/merge-ui-settings';
 import {type ClusterConfig, type ClusterUiConfig} from '../../../../shared/yt-types';
 import {getConfigData, uiSettings} from '../../../config/ui-settings';
@@ -8,6 +8,7 @@ import {type RootState} from '../../../store/reducers';
 import {getClusterConfig} from '../../../utils';
 import {
     selectFlytEnginesInfo,
+    selectQueryTrackerInfoLoaded,
     selectSpytEnginesInfo,
 } from '../query-tracker/queryTrackerEnginesInfo';
 import {selectIsAdmin} from './is-developer';
@@ -49,15 +50,30 @@ export function getClusterProxy(clusterConfig: ClusterConfig): string {
 }
 
 export const selectClusterSupportedEngines = createSelector(
-    [selectSpytEnginesInfo, selectFlytEnginesInfo, selectClusterUiConfig, selectCluster],
-    (spytEngine, flytEngine, {chyt_controller_base_url}, cluster): Record<QueryEngine, boolean> => {
+    [
+        selectSpytEnginesInfo,
+        selectFlytEnginesInfo,
+        selectClusterUiConfig,
+        selectCluster,
+        // the engine of the query stays in the list while the info is loading again
+        (state: RootState) =>
+            !selectQueryTrackerInfoLoaded(state) &&
+            state.queryTracker.query.draft.engine === QueryEngine.FLYT,
+    ],
+    (
+        spytEngine,
+        flytEngine,
+        {chyt_controller_base_url},
+        cluster,
+        flytPending,
+    ): Record<QueryEngine, boolean> => {
         const clusters = spytEngine?.clusters;
 
         return {
             yql: true,
             chyt: Boolean(chyt_controller_base_url),
             spyt: clusters ? clusters.includes(cluster) : true,
-            flyt: Boolean(flytEngine),
+            flyt: Boolean(flytEngine) || flytPending,
             ql: true,
         };
     },
