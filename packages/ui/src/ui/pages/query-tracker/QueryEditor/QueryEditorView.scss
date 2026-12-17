@@ -35,10 +35,19 @@ $action-panel-height: 40px;
 }
 
 .yt-query-editor-toolbar {
+    min-width: 0;
     min-height: 36px;
     padding-inline: var(--g-spacing-2);
     overflow-x: auto;
     background: var(--main-background);
+
+    container-type: inline-size;
+
+    @container (width < 1200px) {
+        .query-share-button__label {
+            display: none;
+        }
+    }
 
     .qp-query-editor-toolbar {
         flex: 1;
@@ -46,6 +55,11 @@ $action-panel-height: 40px;
         gap: var(--g-spacing-1);
         padding: 0;
         border: 0;
+    }
+
+    .qp-query-editor-toolbar__divider {
+        align-self: center;
+        height: 18px;
     }
 
     .qp-query-editor-toolbar__selectors {

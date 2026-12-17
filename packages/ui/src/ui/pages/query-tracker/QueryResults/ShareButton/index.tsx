@@ -20,10 +20,9 @@ import {selectCluster} from '../../../../store/selectors/global/cluster';
 
 const b = cn('query-share-button');
 
-export const ShareButton: FC<{iconOnly?: boolean}> = ({iconOnly}) => {
+export function useQueryShare() {
     const dispatch = useDispatch();
     const [sending, setSending] = useState(false);
-    const [open, toggleDropdown] = useToggle(false);
     const showShareButton = useSelector(selectIsSupportedShareQuery);
     const cluster = useSelector(selectCluster);
     const queryId = useSelector(selectQueryId);
@@ -63,7 +62,33 @@ export const ShareButton: FC<{iconOnly?: boolean}> = ({iconOnly}) => {
         });
     }, [cluster, handleToggleQuery, isShared, queryId]);
 
-    const label = isShared ? i18n('value_shared') : i18n('action_share');
+    return {
+        label: isShared ? i18n('value_shared') : i18n('action_share'),
+        showShareButton,
+        queryId,
+        isShared,
+        sending,
+        handleToggleQuery,
+        handleToggleShareQuery,
+    };
+}
+
+type ShareButtonControlProps = {
+    share: ReturnType<typeof useQueryShare>;
+    toolbar?: boolean;
+};
+
+export const ShareButtonControl: FC<ShareButtonControlProps> = ({share, toolbar}) => {
+    const [open, toggleDropdown] = useToggle(false);
+    const {
+        label,
+        showShareButton,
+        queryId,
+        isShared,
+        sending,
+        handleToggleQuery,
+        handleToggleShareQuery,
+    } = share;
 
     if (!showShareButton) return null;
 
@@ -72,15 +97,15 @@ export const ShareButton: FC<{iconOnly?: boolean}> = ({iconOnly}) => {
             <Button
                 aria-label={label}
                 title={label}
-                disabled={iconOnly && !queryId}
+                disabled={toolbar && !queryId}
                 onClick={handleToggleShareQuery}
-                view={isShared ? 'flat-info' : 'flat'}
+                view={isShared && !toolbar ? 'flat-info' : 'flat'}
                 pin={isShared ? 'round-brick' : undefined}
                 selected={isShared}
                 loading={sending}
             >
                 <Icon data={ArrowShapeTurnUpRightIcon} width={16} />
-                {!iconOnly && ` ${label}`}
+                {toolbar ? <span className={b('label')}>{` ${label}`}</span> : ` ${label}`}
             </Button>
             {isShared && (
                 <DropdownMenu
@@ -101,3 +126,8 @@ export const ShareButton: FC<{iconOnly?: boolean}> = ({iconOnly}) => {
         </div>
     );
 };
+
+export function ShareButton() {
+    const share = useQueryShare();
+    return <ShareButtonControl share={share} />;
+}
