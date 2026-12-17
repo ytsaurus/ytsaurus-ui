@@ -1,7 +1,6 @@
 import React from 'react';
 import {connect} from 'react-redux';
 import {useSelector} from '../../../../../store/redux-hooks';
-import unipika from '../../../../../common/thor/unipika';
 import PropTypes from 'prop-types';
 
 import keys_ from 'lodash/keys';
@@ -31,6 +30,7 @@ import UIFactory from '../../../../../UIFactory';
 import {UI_COLLAPSIBLE_SIZE} from '../../../../../constants/global';
 import {YsonDownloadButton} from '../../../../../components/DownloadAttributesButton';
 import {selectIsCumulativeSpecPatchSupported} from '../../../../../store/selectors/global/supported-features';
+import {selectYsonSettingsDisableDecode} from '../../../../../store/selectors/thor/unipika';
 
 const block = cn('operation-specification');
 
@@ -44,6 +44,7 @@ const onResize = throttle_(
 
 function Specification({operation, operationId, isCumulativeSpecPatchSupported}) {
     const helpUrl = UIFactory.docsUrls['operations:operations_options'];
+    const settings = useSelector(selectYsonSettingsDisableDecode);
 
     const providedSpec = operation.typedProvidedSpec || operation.typedSpec;
 
@@ -97,11 +98,11 @@ function Specification({operation, operationId, isCumulativeSpecPatchSupported})
                 >
                     <YsonWithScroll
                         value={providedSpec}
-                        settings={unipika.prepareSettings()}
+                        settings={settings}
                         extraTools={
                             <YsonDownloadButton
                                 value={providedSpec}
-                                settings={unipika.prepareSettings()}
+                                settings={settings}
                                 name={`provider_specification_${operationId}`}
                             />
                         }
@@ -120,11 +121,11 @@ function Specification({operation, operationId, isCumulativeSpecPatchSupported})
                     >
                         <YsonWithScroll
                             value={unrecognizedSpec}
-                            settings={unipika.prepareSettings()}
+                            settings={settings}
                             extraTools={
                                 <YsonDownloadButton
                                     value={unrecognizedSpec}
-                                    settings={unipika.prepareSettings()}
+                                    settings={settings}
                                     name={`unrecognized_specification_${operationId}`}
                                 />
                             }
@@ -142,11 +143,11 @@ function Specification({operation, operationId, isCumulativeSpecPatchSupported})
                     >
                         <YsonWithScroll
                             value={fullSpec}
-                            settings={unipika.prepareSettings()}
+                            settings={settings}
                             extraTools={
                                 <YsonDownloadButton
                                     value={fullSpec}
-                                    settings={unipika.prepareSettings()}
+                                    settings={settings}
                                     name={`resulting_specification_${operationId}`}
                                 />
                             }
@@ -164,11 +165,11 @@ function Specification({operation, operationId, isCumulativeSpecPatchSupported})
                     >
                         <YsonWithScroll
                             value={cumulativeSpecPatch}
-                            settings={unipika.prepareSettings()}
+                            settings={settings}
                             extraTools={
                                 <YsonDownloadButton
                                     value={cumulativeSpecPatch}
-                                    settings={unipika.prepareSettings()}
+                                    settings={settings}
                                     name={`specification_patch_${operationId}`}
                                 />
                             }
