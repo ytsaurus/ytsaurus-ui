@@ -1,4 +1,5 @@
 import React, {useMemo} from 'react';
+import cn from 'bem-cn-lite';
 import {QueryResults} from '@gravity-ui/querieskit/modules/QueryResults';
 
 import {useDispatch, useSelector} from '../../../../../store/redux-hooks';
@@ -25,6 +26,8 @@ import {ResultTabActions} from './ResultTabActions';
 import {adaptResultColumns} from './adapters';
 
 import './ResultTab.scss';
+
+const b = cn('querieskit-result-tab');
 
 type Props = ResultsTableProps & {engine: QueryEngine};
 
@@ -64,10 +67,14 @@ export const ResultTab = ({queryId, resultIndex, result, engine, onShowPreview}:
     return (
         <>
             {!isSchema && full_result && (
-                <QueryFullResultList engine={engine} fullResult={full_result} />
+                <QueryFullResultList
+                    engine={engine}
+                    fullResult={full_result}
+                    className={b('full-result')}
+                />
             )}
             <QueryResults
-                className="querieskit-result-tab"
+                className={b()}
                 columns={visibleTableColumns}
                 rows={rows}
                 totalRows={data_statistics.row_count}
@@ -82,7 +89,7 @@ export const ResultTab = ({queryId, resultIndex, result, engine, onShowPreview}:
                         }),
                     )
                 }
-                renderSchema={() => <YQLSchemeTable result={result} />}
+                renderSchema={() => <YQLSchemeTable result={result} showHeading={false} />}
                 toolbarContent={!isSchema && is_truncated && i18n('context_rows-truncated')}
                 actions={
                     <ResultTabActions queryId={queryId} resultIndex={resultIndex} result={result} />

@@ -1,6 +1,6 @@
 import React, {useState} from 'react';
 import {NavigationMeta} from '@gravity-ui/querieskit/modules/NavigationMeta';
-import {Button} from '@gravity-ui/uikit';
+import {Button, Flex} from '@gravity-ui/uikit';
 import {ClipboardButton} from '@ytsaurus/components';
 
 import {type QueryItem} from '../../../../../types/query-tracker/api';
@@ -21,6 +21,7 @@ export function MetaTab({query}: MetaTabProps) {
         if (value !== null && typeof value === 'object') {
             return (
                 <Button
+                    size="s"
                     view="outlined"
                     onClick={() => {
                         setSelectedOption(value);
@@ -32,13 +33,17 @@ export function MetaTab({query}: MetaTabProps) {
             );
         }
 
+        if (key === 'id') {
+            return (
+                <Flex as="span" alignItems="center" gap={2}>
+                    <span>{query.id}</span>
+                    <ClipboardButton size="s" view="flat-secondary" text={query.id} />
+                </Flex>
+            );
+        }
+
         // Keep empty values blank instead of NavigationMeta's empty-value placeholder.
-        return (
-            <>
-                {typeof value === 'boolean' ? String(value) : value}
-                {key === 'id' && <ClipboardButton size="s" text={query.id} inlineMargins={true} />}
-            </>
-        );
+        return <>{typeof value === 'boolean' ? String(value) : value}</>;
     });
 
     return (
