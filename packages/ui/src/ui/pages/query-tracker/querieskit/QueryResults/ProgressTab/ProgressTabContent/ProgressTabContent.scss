@@ -1,4 +1,3 @@
-.yt-querieskit-progress-tab {
-    // QueryProgress supplies its own inset inside the padded custom tab.
-    margin-inline: calc(-1 * var(--g-spacing-4));
+.yt-querieskit-progress-tab__popup {
+    --g-text-subheader-font-weight: 600;
 }
