@@ -1,3 +1,5 @@
 {
-  "field_filter-by-name": "Filter by name"
+  "field_filter-by-name": "Filter by name",
+  "alert_navigation-title": "Error",
+  "alert_navigation-error": "Could not load directory contents"
 }

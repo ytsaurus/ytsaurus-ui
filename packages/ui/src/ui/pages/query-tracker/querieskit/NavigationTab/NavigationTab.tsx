@@ -1,6 +1,6 @@
 import React, {useEffect, useState} from 'react';
 import block from 'bem-cn-lite';
-import {Avatar} from '@gravity-ui/uikit';
+import {Avatar, Flex} from '@gravity-ui/uikit';
 import {QueriesNavigation} from '@gravity-ui/querieskit/modules/QueriesNavigation';
 import type {
     LoadPathSuggestions,
@@ -14,6 +14,7 @@ import {
     selectIsQueryNavigationLoading,
     selectNavigationCluster,
     selectNavigationClusterConfig,
+    selectNavigationError,
     selectNavigationFilter,
     selectNavigationNodeType,
     selectNavigationPath,
@@ -32,9 +33,12 @@ import {loadSuggestions} from '../../../../utils/navigation/path-editor';
 import {makeNavigationLink} from '../../../../utils/app-url';
 import {getCssColor} from '../../../../utils/get-css-color';
 import {getClusterAppearance} from '../../../../appearance';
+import {YTErrorBlock} from '../../../../containers/Block/Block';
+import {getPermissionDeniedError} from '../../../../utils/errors';
+import {RequestPermission} from '../../../navigation/Navigation/NavigationError/RequestPermission';
 import {MapNodeIcon} from '../../../../components/MapNodeIcon/MapNodeIcon';
 import {HeaderActions} from '../../Navigation/NavigationHeader/HeaderActions';
-import {NavigationError} from '../../Navigation/NavigationBody/NavigationError';
+import i18n from '../../Navigation/NavigationHeader/i18n';
 import {NavigationTable} from '../../Navigation/NavigationTable';
 import {normalizePath} from '../../Navigation/helpers/normalizePath';
 import {NavigationRow} from './NavigationRow/NavigationRow';
@@ -65,6 +69,7 @@ export function NavigationTab() {
     const nodeType = useSelector(selectNavigationNodeType);
     const loading = useSelector(selectIsQueryNavigationLoading);
     const filter = useSelector(selectNavigationFilter);
+    const navigationError = useSelector(selectNavigationError);
     const clusters = useSelector(selectClustersByFilter);
     const nodes = useSelector(selectNodeListByFilter);
     const [sort, setSort] = useState<NavigationSortOrder>('asc');
@@ -121,6 +126,26 @@ export function NavigationTab() {
         };
     });
 
+    let error;
+    if (nodeType === BodyType.Error) {
+        const denied = navigationError && getPermissionDeniedError(navigationError);
+        error = (
+            <Flex direction="column" gap={2}>
+                <YTErrorBlock
+                    className={b('error')}
+                    header={i18n('alert_navigation-title')}
+                    error={navigationError}
+                    view={navigationError ? 'compact' : undefined}
+                    message={navigationError ? undefined : i18n('alert_navigation-error')}
+                    disableLogger
+                />
+                {denied && cluster && (
+                    <RequestPermission cluster={cluster} path={path} error={denied} />
+                )}
+            </Flex>
+        );
+    }
+
     return (
         <div className={b()} data-qa="querieskit-navigation">
             <QueriesNavigation
@@ -144,10 +169,7 @@ export function NavigationTab() {
                     }
                     return <NavigationRow key={`${cluster}:${item.path}`} item={item} />;
                 }}
-                listState={{
-                    loading,
-                    error: nodeType === BodyType.Error ? <NavigationError /> : undefined,
-                }}
+                listState={{loading, error}}
                 detail={{
                     openedItem:
                         nodeType === BodyType.Table
