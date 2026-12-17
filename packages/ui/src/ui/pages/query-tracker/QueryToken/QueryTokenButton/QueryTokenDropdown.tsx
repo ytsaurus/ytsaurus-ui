@@ -12,7 +12,7 @@ import i18n from './i18n';
 
 const block = cn('yt-qt-token-dropdown');
 
-export const QueryTokenDropdown: FC = () => {
+export const QueryTokenDropdown: FC<{inline?: boolean}> = ({inline}) => {
     const dispatch = useDispatch();
     const tokens = useSelector(selectQueryTokens);
     const secretIds = useSelector(selectCurrentSecretIds);
@@ -34,14 +34,15 @@ export const QueryTokenDropdown: FC = () => {
     };
 
     return (
-        <Flex direction="column" className={block()} gap={3}>
+        <Flex direction="column" className={block({inline})} gap={inline ? 1 : 3}>
             <Flex alignItems="center" gap={1}>
-                <Text variant="subheader-3">{i18n('title_tokens')}</Text>
+                <Text variant={inline ? 'body-1' : 'subheader-3'}>{i18n('title_tokens')}</Text>
                 <Tooltip content={i18n('context_add-token-info')}>
                     <Icon className={block('icon')} data={CircleQuestionIcon} size={16} />
                 </Tooltip>
             </Flex>
             <Select
+                aria-label={inline ? i18n('title_tokens') : undefined}
                 options={options}
                 value={secretIds}
                 multiple
