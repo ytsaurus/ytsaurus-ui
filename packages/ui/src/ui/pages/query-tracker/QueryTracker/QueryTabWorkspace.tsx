@@ -39,7 +39,13 @@ export const QueryTabWorkspace = ({children}: PropsWithChildren) => {
     return (
         <Flex direction="column" grow={1} className={block()}>
             <QueryTabs
-                startActions={<QueriesListSidebarToggleButton size="m" view="flat-secondary" />}
+                startActions={
+                    <QueriesListSidebarToggleButton
+                        size="m"
+                        view="flat-secondary"
+                        highlightWhenOpen
+                    />
+                }
                 actions={showChat ? <ChatToggleButton compact /> : null}
                 items={[
                     {
