@@ -111,7 +111,16 @@ export function selectQueriesListFilterParams(state: RootState): QueriesListPara
         ...selectQueriesFilters(state),
         ...(QueriesListFilterPresets[listMode] || {}),
     };
-    const {is_tutorial, from, to, state: queryState, ...filter} = filterParams;
+    const {
+        is_tutorial,
+        from,
+        to,
+        state: queryState,
+        states: _states,
+        engines: _engines,
+        executionModes: _executionModes,
+        ...filter
+    } = filterParams;
 
     let user = filter.user;
     if (filter.user === 'my') {

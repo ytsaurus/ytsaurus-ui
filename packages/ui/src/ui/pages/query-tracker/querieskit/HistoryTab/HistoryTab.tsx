@@ -12,7 +12,7 @@ import {
 } from '../../../../store/selectors/query-tracker/queriesList';
 import {selectQuery} from '../../../../store/selectors/query-tracker/query';
 import {applyFilter} from '../../../../store/actions/query-tracker/queriesList';
-import {HistoryFilterForm} from '../../QueriesList/QueriesListFilter/HistoryFilterForm/HistoryFilterForm';
+import {HistoryFilters} from './HistoryFilters';
 import {
     DefaultQueriesListFilter,
     type QueriesListFilter,
@@ -36,6 +36,9 @@ const defaultHistoryFilters: QueriesListFilter = {
     from: undefined,
     to: undefined,
     state: undefined,
+    states: undefined,
+    engines: undefined,
+    executionModes: undefined,
 };
 
 const b = block('yt-querieskit-history-tab');
@@ -50,16 +53,36 @@ export function HistoryTab() {
     const filter = useSelector(selectQueriesFilters);
     const customFilterChanged = useSelector(selectHasCustomHistoryFilters);
     const visibleFields = useHistoryVisibleFields();
-    const {items, loading, error, onRetry, hasMore, onLoadMore} = useHistoryList(filter.filter);
+    const {items, loading, error, onRetry, hasMore, isPaused, onLoadMore} = useHistoryList(
+        filter.filter,
+    );
     const search = useHistorySearch(filter.filter ?? '');
     const {editing, getRowActions} = useHistoryEditing();
+
+    let listMessage;
+    if (error) {
+        listMessage = (
+            <Flex direction="column" gap={2}>
+                <YTErrorBlock error={error} header={i18n('alert_load-error')} view="compact" />
+                <Button onClick={onRetry} loading={loading}>
+                    {i18n('action_retry')}
+                </Button>
+            </Flex>
+        );
+    } else if (isPaused) {
+        // QueriesHistory uses this slot for both empty and partially loaded lists.
+        listMessage = <Button onClick={onLoadMore}>{i18n('action_search-older')}</Button>;
+    }
 
     return (
         <Flex direction="column" className={b()}>
             <QueriesHistory<HistoryItem>
                 className={b('list')}
+                rowMinWidth={320}
                 title={tabsI18n('tab_history')}
                 filter={createHistoryFilter({
+                    popupWidth: 'min(640px, calc(100vw - 24px))',
+                    popupClassName: b('filter'),
                     initialValues: defaultHistoryFilters,
                     values: {
                         user: filter.user,
@@ -67,16 +90,36 @@ export function HistoryTab() {
                         from: filter.from,
                         to: filter.to,
                         state: filter.state,
+                        states: filter.states ?? (filter.state ? [filter.state] : undefined),
+                        engines: filter.engines ?? (filter.engine ? [filter.engine] : undefined),
+                        executionModes: filter.executionModes,
                     },
-                    isChanged: customFilterChanged || Boolean(filter.engine),
+                    isChanged:
+                        customFilterChanged ||
+                        Boolean(
+                            filter.engine ||
+                            filter.states ||
+                            filter.engines ||
+                            filter.executionModes,
+                        ),
                     renderFields: ({value, onChange}) => (
-                        <HistoryFilterForm
+                        <HistoryFilters
                             value={value}
                             onChange={(patch) => onChange({...value, ...patch})}
-                            includeQuickFilters
                         />
                     ),
-                    onApply: (values) => dispatch(applyFilter(values)),
+                    onApply: ({states, engines, ...values}) => {
+                        // Keep single selections in the fields shared with the legacy UI and API.
+                        dispatch(
+                            applyFilter({
+                                ...values,
+                                engine: engines?.length === 1 ? engines[0] : undefined,
+                                state: states?.length === 1 ? states[0] : undefined,
+                                engines: engines?.length === 1 ? undefined : engines,
+                                states: states?.length === 1 ? undefined : states,
+                            }),
+                        );
+                    },
                     onReset: () => dispatch(applyFilter(defaultHistoryFilters)),
                 })}
                 search={search}
@@ -84,20 +127,7 @@ export function HistoryTab() {
                 selectedRowId={selectedId}
                 visibleFields={visibleFields}
                 loading={loading}
-                error={
-                    error ? (
-                        <Flex direction="column" gap={2}>
-                            <YTErrorBlock
-                                error={error}
-                                header={i18n('alert_load-error')}
-                                view="compact"
-                            />
-                            <Button onClick={onRetry} loading={loading}>
-                                {i18n('action_retry')}
-                            </Button>
-                        </Flex>
-                    ) : undefined
-                }
+                error={listMessage}
                 hasMore={hasMore}
                 onLoadMore={onLoadMore}
                 renderLink={renderLink}
