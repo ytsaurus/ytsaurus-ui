@@ -437,6 +437,12 @@ export function createQueryFromTablePath(
 
         try {
             const state = getState();
+            // Flink SQL has no SELECT by a path: a table is declared with CREATE TABLE
+            if (engine === QueryEngine.FLYT) {
+                const known = cluster in selectClusterConfigs(state);
+                dispatch(createEmptyQuery(engine, undefined, known ? {cluster} : undefined));
+                return;
+            }
             const defaultQueryACO = selectDefaultQueryACO(state);
             const draft = await wrapApiPromiseByToaster(
                 generateQueryFromTable(engine, {cluster, path, defaultQueryACO}),
