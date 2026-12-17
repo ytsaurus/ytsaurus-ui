@@ -1,0 +1,14 @@
+.yt-query-attachments__description {
+    text-align: center;
+}
+
+.yt-query-side-panel__content:has(> .yt-qt-query-editor-view__attachments:not([hidden])) {
+    padding: 0;
+}
+
+.yt-query-side-panel:has(
+        > .yt-query-side-panel__content > .yt-qt-query-editor-view__attachments:not([hidden])
+    )
+    > .yt-query-side-panel__header {
+    border-bottom: 0;
+}

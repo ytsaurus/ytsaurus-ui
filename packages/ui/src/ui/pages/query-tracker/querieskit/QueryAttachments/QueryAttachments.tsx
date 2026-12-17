@@ -1,7 +1,12 @@
 import React from 'react';
+import cn from 'bem-cn-lite';
+import {ArrowUpFromSquare, ChevronDown, File, Link, Plus, TrashBin} from '@gravity-ui/icons';
+import {Button, DropdownMenu, Flex, Icon, Text} from '@gravity-ui/uikit';
 import {Attachments, type AttachmentsChange} from '@gravity-ui/querieskit/modules/Attachments';
 import {v4 as uuidv4} from 'uuid';
 
+import {docsUrl} from '../../../../config';
+import UIFactory from '../../../../UIFactory';
 import {useDispatch, useSelector} from '../../../../store/redux-hooks';
 import {selectQueryFiles} from '../../../../store/selectors/query-tracker/query';
 import {
@@ -19,7 +24,11 @@ import {
     restoreQueryFile,
 } from '../../../../store/actions/query-tracker/queryFilesForm';
 import {VALIDATOR_ERRORS_TEXT} from '../../QuerySettingsButton/formValidator';
+import i18n from '../../QueryFilesButton/QueryFilesButton/i18n';
 import {type QueryAttachment, toAttachment, toQueryFile} from './adapters';
+import './QueryAttachments.scss';
+
+const b = cn('yt-query-attachments');
 
 type Props = {
     onClose: () => void;
@@ -87,6 +96,53 @@ export const QueryAttachments = ({onClose}: Props) => {
     return (
         <Attachments<QueryAttachment>
             attachments={files.map(toAttachment)}
+            placeholderProps={{
+                description: (
+                    <Text variant="body-1" className={b('description')}>
+                        {i18n('context_attachment-help')}
+                    </Text>
+                ),
+                linkForDoc: docsUrl(UIFactory.docsUrls['query-tracker:about']),
+                linkText: i18n('action_attachment-help'),
+            }}
+            renderActions={({addFile, addLink, upload, removeAll}) => (
+                <Flex gap={2} justifyContent={removeAll ? 'flex-start' : 'center'} wrap="wrap">
+                    <DropdownMenu
+                        size="m"
+                        items={[
+                            {
+                                text: i18n('action_file'),
+                                iconStart: <Icon data={File} size={16} />,
+                                action: addFile,
+                            },
+                            {
+                                text: i18n('action_link'),
+                                iconStart: <Icon data={Link} size={16} />,
+                                action: addLink,
+                            },
+                        ]}
+                        renderSwitcher={(props) => (
+                            <Button {...props} size="m">
+                                <Icon data={Plus} size={16} />
+                                {i18n('action_add')}
+                                <Icon data={ChevronDown} size={16} />
+                            </Button>
+                        )}
+                    />
+                    {upload && (
+                        <Button {...upload} size="m" view="outlined">
+                            <Icon data={ArrowUpFromSquare} size={16} />
+                            {i18n('action_upload')}
+                        </Button>
+                    )}
+                    {removeAll && (
+                        <Button onClick={removeAll} size="m" view="flat">
+                            <Icon data={TrashBin} size={16} />
+                            {i18n('action_remove-all')}
+                        </Button>
+                    )}
+                </Flex>
+            )}
             deletedAttachments={deletedFiles.map(toAttachment)}
             createAttachment={(draft) => ({...draft, content: ''})}
             onSelectFile={async (file) => ({
