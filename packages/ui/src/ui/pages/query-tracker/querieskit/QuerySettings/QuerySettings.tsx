@@ -1,10 +1,11 @@
 import React, {useState} from 'react';
-import {Button, Flex} from '@gravity-ui/uikit';
+import cn from 'bem-cn-lite';
+import {Button, Flex, Text} from '@gravity-ui/uikit';
 import {FormField} from '@gravity-ui/querieskit/components/FormField';
 import {QuerySettings as KitQuerySettings} from '@gravity-ui/querieskit/modules/QuerySettings';
 
 import type {DraftQuery} from '../../../../types/query-tracker/api';
-import {QueryEngine} from '../../../../../shared/constants/engines';
+import {QueryEngine, QueryEnginesNames} from '../../../../../shared/constants/engines';
 import {useDispatch, useSelector} from '../../../../store/redux-hooks';
 import {selectQueryDraft} from '../../../../store/selectors/query-tracker/query';
 import {
@@ -16,8 +17,11 @@ import {setQueryName} from '../../../../store/actions/query-tracker/queryAnnotat
 import {QueryACOSelect} from '../../QueryACO/QueryACOSelect';
 import {QuerySelectorsByEngine} from '../../QueryTrackerTopRow/QuerySelectorsByEngine';
 import {SpytSettings} from '../../QuerySettingsButton/SpytSettings/SpytSettings';
+import {QueryTokenDropdown} from '../../QueryToken/QueryTokenButton/QueryTokenDropdown';
 import i18n from '../../QueryEditor/QueryEditorView/i18n';
 import {getQueryAttributesEditorProps} from './adapters';
+
+const b = cn('yt-query-side-panel');
 
 type Props = {
     showAccess: boolean;
@@ -68,6 +72,8 @@ export const QuerySettings = ({showAccess, onClose}: Props) => {
         ? undefined
         : getQueryAttributesEditorProps(settings, handleSettingsChange);
 
+    // Query name and Tokens are always visible.
+    const generalCount = 2 + Number(showYqlVersion) + Number(showAccess);
     const customFields = (
         <>
             {editedName !== undefined && (
@@ -85,29 +91,46 @@ export const QuerySettings = ({showAccess, onClose}: Props) => {
                     <QuerySelectorsByEngine />
                 </FormField>
             )}
+            <QueryTokenDropdown inline />
             {showAccess && <QueryACOSelect />}
-            {showSpytSettings && (
-                <SpytSettings
-                    settings={settings}
-                    onChange={handleSpytSettingsChange}
-                    onCancel={onClose}
-                />
-            )}
         </>
     );
 
     return (
         <KitQuerySettings
+            className={b('settings')}
             key={engine}
             mode="sections"
             general={{
+                count: generalCount,
                 queryName: {
                     value: editedName ?? queryName,
                     onChange: handleNameChange,
                 },
                 customFields,
             }}
-            attributes={attributes}
+            attributes={attributes && {...attributes, count: attributes.items.length}}
+            sections={
+                showSpytSettings
+                    ? [
+                          {
+                              id: QueryEngine.SPYT,
+                              title: (
+                                  <Text variant="subheader-1">
+                                      {QueryEnginesNames[QueryEngine.SPYT]}
+                                  </Text>
+                              ),
+                              content: (
+                                  <SpytSettings
+                                      settings={settings}
+                                      onChange={handleSpytSettingsChange}
+                                      onCancel={onClose}
+                                  />
+                              ),
+                          },
+                      ]
+                    : undefined
+            }
         />
     );
 };
