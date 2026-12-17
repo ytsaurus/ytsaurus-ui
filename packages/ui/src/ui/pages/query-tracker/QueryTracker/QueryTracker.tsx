@@ -51,7 +51,9 @@ type Props = {
 };
 
 const initialSizes = [20, 80];
-const minSize = 380; // see history list's cells size
+const legacyMinPaneWidth = 380;
+const minPaneWidth = 240;
+const maxPaneWidth = 480;
 
 function QueryPageDraft() {
     const dispatch = useDispatch();
@@ -162,7 +164,8 @@ export default function QueryTracker({match}: Props) {
                     className={b('container')}
                     direction={FlexSplitPane.HORIZONTAL}
                     onResizeEnd={setSize}
-                    minSize={minSize}
+                    minSize={useNewView ? minPaneWidth : legacyMinPaneWidth}
+                    firstPaneMaxSize={useNewView ? maxPaneWidth : undefined}
                     getInitialSizes={getSize}
                 >
                     <>{isQueriesListSidebarVisible && <LazyQueriesList />}</>

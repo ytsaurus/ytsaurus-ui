@@ -4,9 +4,15 @@ import Icon from '../../../components/Icon/Icon';
 import {useQueriesListSidebarToggle} from '../hooks/QueriesList';
 import i18n from './i18n';
 
-type Props = Pick<ButtonProps, 'size' | 'view'>;
+type Props = Pick<ButtonProps, 'size' | 'view'> & {
+    highlightWhenOpen?: boolean;
+};
 
-export function QueriesListSidebarToggleButton({size = 'l', view = 'outlined'}: Props) {
+export function QueriesListSidebarToggleButton({
+    size = 'l',
+    view = 'outlined',
+    highlightWhenOpen,
+}: Props) {
     const {isQueriesListSidebarVisible, toggleQueriesListSideBarToggle} =
         useQueriesListSidebarToggle();
 
@@ -14,6 +20,8 @@ export function QueriesListSidebarToggleButton({size = 'l', view = 'outlined'}: 
         <Button
             view={view}
             size={size}
+            selected={highlightWhenOpen && isQueriesListSidebarVisible}
+            aria-expanded={highlightWhenOpen && isQueriesListSidebarVisible}
             title={
                 isQueriesListSidebarVisible
                     ? i18n('context_hide-queries-list')
