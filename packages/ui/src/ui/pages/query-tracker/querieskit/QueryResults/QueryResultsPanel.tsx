@@ -35,10 +35,12 @@ export const QueryResultsPanel = ({
     return (
         <QueryExecutionPanel
             className={className}
+            loading={tabs.length === 0}
             tabs={tabs.map(({id, title}) => ({
                 id,
                 title,
                 type: 'custom',
+                padding: id === 'progress' || id.startsWith('result/') ? 'none' : 'default',
                 renderContent: ({active}) => renderTabContent(id, active),
             }))}
             activeTab={activeTabId ?? ''}
