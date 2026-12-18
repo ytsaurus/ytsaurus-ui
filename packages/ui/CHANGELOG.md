@@ -1,5 +1,24 @@
 # Changelog
 
+## [3.39.0](https://github.com/ytsaurus/ytsaurus-ui/compare/ui-v3.38.0...ui-v3.39.0) (2026-12-18)
+
+
+### Features
+
+* **ACL:** support custom actions for path permissions [YTFRONT-6193] ([2ef3008](https://github.com/ytsaurus/ytsaurus-ui/commit/2ef3008c06ed57e0a814351a48865bfd444a4a17))
+* **Navigation:** add description browsing and editing [YTFRONT-5836] ([db9c591](https://github.com/ytsaurus/ytsaurus-ui/commit/db9c59127287ee12392b8a9adc5ea1b9cdf1ca52))
+
+
+### Bug Fixes
+
+* **Cliques:** compare edited option values structurally [YTFRONT-6150] ([776f552](https://github.com/ytsaurus/ytsaurus-ui/commit/776f552ac12e9ac8b5bce22d37b514790beba43d))
+* **DQ:** use controller descriptors in the clique editor [YTFRONT-6150] ([19f413d](https://github.com/ytsaurus/ytsaurus-ui/commit/19f413d89f4af9e3f45cf034f6468b09559b8588))
+* **Flow:** preserve specification editor height [YTFRONT-5836] ([704469f](https://github.com/ytsaurus/ytsaurus-ui/commit/704469fc31d86bb616d5fe84c8fe130ae5a5f492))
+* **Operation/Specification:** prevent double UTF-8 decoding [YTFRONT-6203] ([c50dac8](https://github.com/ytsaurus/ytsaurus-ui/commit/c50dac82309fa21403733f9c055aa4ac29c9b84e))
+* **QuotaEditor:** validate the limit against the newly selected source [YTFRONT-6196] ([0992c0f](https://github.com/ytsaurus/ytsaurus-ui/commit/0992c0f85893e8f0087e06b8679160c89c6faa81))
+* **Scheduling:** avoid overstating available quota when child pools are unloaded [YTFRONT-6196] ([cd04693](https://github.com/ytsaurus/ytsaurus-ui/commit/cd04693b73b32ad50a48c2082fd465f1d06a1f1b))
+* **Scheduling:** show strong guarantees when Cypress attributes are unavailable [YTFRONT-6196] ([e078827](https://github.com/ytsaurus/ytsaurus-ui/commit/e078827e1ae86c76e22887c1b8ced594d2866ae4))
+
 ## [3.38.0](https://github.com/ytsaurus/ytsaurus-ui/compare/ui-v3.37.0...ui-v3.38.0) (2026-12-15)
 
 
