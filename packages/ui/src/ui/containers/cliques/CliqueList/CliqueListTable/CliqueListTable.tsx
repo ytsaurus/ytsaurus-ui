@@ -34,12 +34,14 @@ import {useQueryWidgetSidePanel} from '../../../../pages/query-tracker/QueryWidg
 import {CliqueState} from '../../components/CliqueState/CliqueState';
 
 import {CliqueActions} from '../../CliqueActions/CliqueActions';
+import {useChytRestartCapability} from '../../CliqueActions/use-chyt-restart-capability';
 import './CliqueListTable.scss';
 
 const block = cn('clique-page-list-table');
 
 function useCliqueListColumns(cluster: string, onSqlClick: (alias: string) => void) {
     const {family} = useCliquePageDefinition();
+    const restartCapability = useChytRestartCapability(cluster, family);
     const checkedColumns = useSelector((state) => selectCliqueListVisibleColumns(state, family));
 
     const columns: Array<Column<CliqueInfo>> = React.useMemo(() => {
@@ -252,6 +254,8 @@ function useCliqueListColumns(cluster: string, onSqlClick: (alias: string) => vo
                             <CliqueActions
                                 alias={row.alias}
                                 pool={row.pool}
+                                state={row.state}
+                                restartCapability={restartCapability}
                                 onSqlClick={onSqlClick}
                                 color="secondary"
                             />
@@ -262,7 +266,7 @@ function useCliqueListColumns(cluster: string, onSqlClick: (alias: string) => vo
                 width: 60,
             } as Column<CliqueInfo>,
         ];
-    }, [cluster, family, checkedColumns, onSqlClick]);
+    }, [cluster, family, checkedColumns, onSqlClick, restartCapability]);
 
     return columns;
 }
