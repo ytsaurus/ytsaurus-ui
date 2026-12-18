@@ -1,3 +1,10 @@
 {
-  "title_attachments": "Attachments"
+  "title_attachments": "Attachments",
+  "action_add": "Add",
+  "action_file": "File",
+  "action_link": "Link",
+  "action_upload": "Upload",
+  "action_remove-all": "Remove all",
+  "context_attachment-help": "Add an attachment to use in the query",
+  "action_attachment-help": "How to work with attached files"
 }

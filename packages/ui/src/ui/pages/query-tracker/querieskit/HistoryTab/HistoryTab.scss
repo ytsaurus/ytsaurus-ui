@@ -4,4 +4,8 @@
     &__list {
         flex: 1;
     }
+
+    &__filter {
+        --qp-history-filter-fields-padding: 20px 20px 0;
+    }
 }

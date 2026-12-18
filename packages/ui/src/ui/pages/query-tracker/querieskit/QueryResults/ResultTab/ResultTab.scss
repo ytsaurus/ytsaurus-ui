@@ -1,3 +1,13 @@
+.querieskit-result-tab {
+    --qp-query-results-toolbar-padding: var(--g-spacing-2) var(--g-spacing-2) var(--g-spacing-2)
+        var(--g-spacing-4);
+    --qp-query-results-content-padding: 0 var(--g-spacing-4);
+}
+
+.querieskit-result-tab__full-result {
+    padding-inline: var(--g-spacing-4);
+}
+
 .querieskit-result-tab .qp-query-results-table .data-table__table-wrapper {
     min-width: 0;
 }

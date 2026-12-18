@@ -11,6 +11,7 @@ interface FlexSplitPaneProps {
     paneClassNames?: string[];
     direction: 'vertical' | 'horizontal';
     minSize?: number;
+    firstPaneMaxSize?: number;
     children: React.ReactNode;
     getInitialSizes?: () => number[];
     onResize?: (sizes: number[]) => void;
@@ -50,7 +51,11 @@ class FlexSplitPane extends React.Component<FlexSplitPaneProps, FlexSplitPaneSta
         window.addEventListener('resize', this.handleResize);
     }
 
-    override componentDidUpdate() {
+    override componentDidUpdate(prevProps: FlexSplitPaneProps) {
+        // Split.js captures the size limits when the panes are initialized.
+        if (prevProps.firstPaneMaxSize !== this.props.firstPaneMaxSize) {
+            this.destroySplit();
+        }
         this.checkSplit();
     }
 
@@ -178,18 +183,25 @@ class FlexSplitPane extends React.Component<FlexSplitPaneProps, FlexSplitPaneSta
     };
 
     split() {
-        const {direction, minSize, onSplit} = this.props;
+        const {direction, minSize, firstPaneMaxSize, onSplit} = this.props;
 
         if (!this.splitInstance && this.paneFirst && this.paneSecond) {
             this.splitInstance = split([this.paneFirst, this.paneSecond], {
                 direction,
                 sizes: this.getInitialSizes(),
                 minSize,
+                maxSize: firstPaneMaxSize === undefined ? undefined : [firstPaneMaxSize, Infinity],
                 snapOffset: 0,
-                elementStyle(_, size, gutterSize) {
-                    return {
-                        'flex-basis': `calc(${size}% - ${gutterSize}px)`,
-                    };
+                elementStyle(_, size, gutterSize, index) {
+                    const basis = `calc(${size}% - ${gutterSize}px)`;
+                    if (firstPaneMaxSize === undefined) {
+                        return {'flex-basis': basis};
+                    }
+                    const constrainedBasis =
+                        index === 0
+                            ? `min(${basis}, ${firstPaneMaxSize}px)`
+                            : `max(${basis}, calc(100% - ${firstPaneMaxSize + gutterSize * 2}px))`;
+                    return {'flex-basis': constrainedBasis};
                 },
                 gutterStyle(_, gutterSize) {
                     return {

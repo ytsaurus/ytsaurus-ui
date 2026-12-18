@@ -126,6 +126,7 @@ export const QueryResults = memo<Props>(function QueryResults({
                 <ErrorTree
                     key={useNewView ? query.id : undefined}
                     rootError={query.error}
+                    copyButtonSize={useNewView ? 'm' : 'l'}
                     TreeContent={useNewView ? ErrorTab : undefined}
                 />
             );

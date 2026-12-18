@@ -63,15 +63,19 @@ const SchemeTable = React.memo(function SchemeTable({result}: {result: QueryResu
 export function YQLSchemeTable({
     result,
     className,
+    showHeading = true,
 }: {
     result: QueryResultReadyState;
     className?: string;
+    showHeading?: boolean;
 }) {
     return (
         <div className={b(null, className)}>
-            <Text variant="subheader-2" as={'div' as const} className={b('title')}>
-                Scheme
-            </Text>
+            {showHeading && (
+                <Text variant="subheader-2" as="div" className={b('title')}>
+                    Scheme
+                </Text>
+            )}
             <div className={b('table-wrap')}>
                 <SchemeTable result={result} />
             </div>

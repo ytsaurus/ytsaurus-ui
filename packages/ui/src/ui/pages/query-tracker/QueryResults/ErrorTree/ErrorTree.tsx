@@ -9,6 +9,7 @@ import uiFactory from '../../../../UIFactory';
 
 type Props = {
     rootError?: QueryError;
+    copyButtonSize?: 'm' | 'l';
     TreeContent?: React.ComponentType<{
         error: QueryError;
         onErrorClick: (position: ErrorPosition) => void;
@@ -16,7 +17,11 @@ type Props = {
     }>;
 };
 
-export const ErrorTree: FC<Props> = ({rootError, TreeContent = ErrorTreeNode}) => {
+export const ErrorTree: FC<Props> = ({
+    rootError,
+    TreeContent = ErrorTreeNode,
+    copyButtonSize = 'l',
+}) => {
     const {getEditor} = useMonaco();
 
     const handleErrorClick = useCallback(
@@ -46,7 +51,7 @@ export const ErrorTree: FC<Props> = ({rootError, TreeContent = ErrorTreeNode}) =
                         title="Copy error"
                         view="flat-secondary"
                         text={text}
-                        size="l"
+                        size={copyButtonSize}
                     />
                 </div>
                 {AskAiButton ? <AskAiButton type="query-error-tree" /> : null}
