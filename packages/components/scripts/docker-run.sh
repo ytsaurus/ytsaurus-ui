@@ -68,10 +68,10 @@ run_command() {
         --network host \
         -e PW_OPTIONS="${PW_OPTIONS:- }" \
         -e DOCKER_CI=1 \
-        -w /work \
-        -v "$(pwd)":/work \
-        -v "$NODE_MODULES_CACHE_DIR/node_modules:/work/node_modules" \
-        -v "$NODE_MODULES_CACHE_DIR/.cache-playwright:/work/.cache-playwright" \
+        -w /packages/components \
+        -v "$(cd .. && pwd)":/packages \
+        -v "$NODE_MODULES_CACHE_DIR/node_modules:/packages/components/node_modules" \
+        -v "$NODE_MODULES_CACHE_DIR/.cache-playwright:/packages/components/.cache-playwright" \
         $useEnvFile \
         "$IMAGE_NAME:$IMAGE_TAG" \
         /bin/bash -c "umask 0000; $toRun"

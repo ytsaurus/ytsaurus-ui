@@ -60,26 +60,30 @@ mkdir /opt/app
 chown app:app /opt/app
 EOT
 
-FROM base AS builder
+FROM base AS deps
 
-RUN mkdir -p /opt/app
-WORKDIR /opt/app
-
-COPY package.json package-lock.json ./
-RUN npm run deps:install
-
+WORKDIR /opt/repository
+COPY package.json package-lock.json lerna.json nx.json ./
 COPY scripts ./scripts
-COPY deploy ./deploy
-COPY deploy/nginx /etc/nginx
-COPY deploy/supervisor /etc/supervisor
+COPY packages/components/package*.json ./packages/components/
+COPY packages/interface-helpers/package*.json ./packages/interface-helpers/
+COPY packages/javascript-wrapper/package*.json ./packages/javascript-wrapper/
+COPY packages/ui/package*.json ./packages/ui/
+RUN npm ci --ignore-scripts && node scripts/local-packages.mjs dependencies packages/ui
+
+FROM deps AS builder
+
 COPY . .
+RUN node scripts/local-packages.mjs setup-app packages/ui
+WORKDIR /opt/repository/packages/ui
+COPY packages/ui/deploy/nginx /etc/nginx
+COPY packages/ui/deploy/supervisor /etc/supervisor
 ARG ANALYZE_BUNDLE
 RUN ANALYZE_BUNDLE="$ANALYZE_BUNDLE" npm run build
 
-# Export only bundle stats for Statoscope CI via --target statoscope-output.
 FROM scratch AS statoscope-output
 
-COPY --from=builder /opt/app/dist/public/build/stats.json /stats.json
+COPY --from=builder /opt/repository/packages/ui/dist/public/build/stats.json /stats.json
 
 FROM builder AS production
 
@@ -88,13 +92,11 @@ RUN npm run deps:truncate
 FROM base
 
 WORKDIR /opt/app
-
-COPY --from=production /opt/app ./
+COPY --from=production /opt/repository/packages/ui ./
 COPY --from=production /etc/nginx /etc/nginx
 COPY --from=production /etc/supervisor /etc/supervisor
 
 RUN rm -rf /usr/lib/node_modules/npm && rm -f /usr/bin/npm /usr/bin/npx
 
 EXPOSE 80
-
 ENTRYPOINT ["/usr/bin/supervisord", "-c", "/etc/supervisor/supervisord.conf"]

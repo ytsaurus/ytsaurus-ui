@@ -16,7 +16,8 @@
     "deps:install": "npm ci",
     "prepublishOnly": "",
     "lint": "eslint .",
-    "test": "jest 'test/'"
+    "test": "jest 'test/'",
+    "prepare-local": "node ../../scripts/local-packages.mjs pack"
   },
   "dependencies": {
     "axios": "^0.21.4",

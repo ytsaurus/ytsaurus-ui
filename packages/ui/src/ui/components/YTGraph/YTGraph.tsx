@@ -9,7 +9,6 @@ import {
     type TBlockId,
     type TConnection,
 } from '@gravity-ui/graph';
-import {type GraphMouseEvent} from '@gravity-ui/graph/build/graphEvents';
 import {GraphCanvas, useGraph, useGraphEvent} from '@gravity-ui/graph/react';
 import {useThemeValue} from '@gravity-ui/uikit';
 
@@ -21,7 +20,7 @@ import {useAutoGroups, useCustomGroups} from './hooks/useGroups';
 import {Toolbox} from './Toolbox';
 import {ZOOM_PADDING} from './constants';
 import {getGraphStructureKey} from './helpers/getGraphStructureKey';
-import {type YTGraphBlock, type YTGraphProps} from './types';
+import {type GraphMouseEnterEvent, type YTGraphBlock, type YTGraphProps} from './types';
 
 const block = cn('yt-graph');
 const ZOOM_SPEED = 0.5;
@@ -87,7 +86,7 @@ export function YTGraph<B extends YTGraphBlock<string, {}>, C extends TConnectio
     }, [selectedBlocks, hoveredBlockId, graph]);
 
     React.useEffect(() => {
-        const handleMouseEnter = ({detail}: GraphMouseEvent) => {
+        const handleMouseEnter = ({detail}: GraphMouseEnterEvent) => {
             const hoveredBlock = isBlock(detail.target) ? detail.target : undefined;
             setHoveredBlockId(hoveredBlock ? (hoveredBlock.state as {id: TBlockId}).id : null);
         };

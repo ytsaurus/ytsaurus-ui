@@ -22,7 +22,7 @@ jobs:
             node-version: 24
             cache: "npm"
         - name: Install Packages
-          run: npm ci
+          run: npm run deps:ci
         - name: Build artifact
           run: |
             cd packages/ui
@@ -50,7 +50,7 @@ jobs:
             node-version: 24
             cache: "npm"
         - name: Install Packages
-          run: npm ci
+          run: npm run deps:ci
         - name: Build @ytsaurus/components Storybook
           run: |
             cd packages/components
@@ -175,7 +175,7 @@ jobs:
             node-version: 24
             cache: "npm"
         - name: Install Packages
-          run: npm ci
+          run: npm run deps:ci
         - name: Run visual tests
           run: |
             cd packages/components

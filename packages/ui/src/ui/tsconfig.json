@@ -10,9 +10,6 @@
     "isolatedModules": true,
     "outDir": "../../dist/public/build",
     "baseUrl": ".",
-    "paths": {
-      "@gravity-ui/graph/build/*": ["../../node_modules/@gravity-ui/graph/build/*"]
-    },
     "jsx": "react",
     "lib": ["ES2022", "DOM", "DOM.Iterable", "WebWorker"]
   }

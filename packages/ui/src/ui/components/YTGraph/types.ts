@@ -5,8 +5,11 @@ import {
     type TBlock,
     type TConnection,
     type TRect,
+    type UnwrapGraphEventsDetail,
 } from '@gravity-ui/graph';
 import {type HookGraphParams} from '@gravity-ui/graph/react';
+
+export type GraphMouseEnterEvent = CustomEvent<UnwrapGraphEventsDetail<'mouseenter'>>;
 
 export type YTGraphGroupProps = {
     /**

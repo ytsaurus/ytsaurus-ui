@@ -40,10 +40,10 @@ jobs:
           node-version: 24
           registry-url: "https://registry.npmjs.org"
 
-      - name: npm ci
+      - name: Install Packages
         if: ${{ steps.release.outputs.releases_created }}
         run: |
-          npm ci
+          npm run deps:ci
 
       # Release Please has already incremented versions and published tags, so we just
       # need to publish all unpublished versions to NPM here

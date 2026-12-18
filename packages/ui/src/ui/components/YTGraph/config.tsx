@@ -5,9 +5,9 @@ import {
     type CanvasBlock,
     ECameraScaleLevel,
     ECanDrag,
+    type Graph,
     type TBlock,
     type TConnection,
-    type TGraphColors,
 } from '@gravity-ui/graph';
 
 import {type HookGraphParams, type MultipointConnection, useElk} from '@gravity-ui/graph/react';
@@ -15,13 +15,11 @@ import {type HookGraphParams, type MultipointConnection, useElk} from '@gravity-
 import {YTBlockConnection} from './connections/YTBlockConnection';
 import {YTMultipointConnection} from './connections/YTMultipointConnection';
 
-import {type RecursivePartial} from '@gravity-ui/graph/build/utils/types/helpers';
-
 import {getCssColor} from '../../utils/get-css-color';
 import {useMemoizedIfEqual} from '../../hooks';
 import {type YTGraphBlock, type YTGraphData} from './types';
 
-export const getGraphColors = (): RecursivePartial<TGraphColors> => {
+export const getGraphColors = (): Parameters<Graph['setColors']>[0] => {
     const canvasBackground = getCssColor('--g-color-base-background');
 
     return {

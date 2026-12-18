@@ -28,11 +28,15 @@ jobs:
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
-          cp packages/ui/Dockerfile "$RUNNER_TEMP/statoscope.Dockerfile"
-          cp packages/ui/.dockerignore "$RUNNER_TEMP/statoscope.dockerignore"
           git reset --hard "$BASE_SHA"
-          cp "$RUNNER_TEMP/statoscope.Dockerfile" packages/ui/Dockerfile
-          cp "$RUNNER_TEMP/statoscope.dockerignore" packages/ui/.dockerignore
+      - name: Select build context
+        id: context
+        run: |
+          if [ -f scripts/local-packages.mjs ]; then
+            echo 'path=.' >> "$GITHUB_OUTPUT"
+          else
+            echo 'path=packages/ui' >> "$GITHUB_OUTPUT"
+          fi
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v4
       - name: Log in to GitHub Container Registry
@@ -45,7 +49,8 @@ jobs:
       - name: Build stats
         uses: docker/build-push-action@v7
         with:
-          context: packages/ui
+          context: ${{ steps.context.outputs.path }}
+          file: packages/ui/Dockerfile
           target: statoscope-output
           build-args: ANALYZE_BUNDLE=statoscope
           outputs: type=local,dest=statoscope-${{ matrix.revision }}

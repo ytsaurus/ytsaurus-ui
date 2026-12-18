@@ -6,5 +6,12 @@
     "bootstrap": {
       "hoist": false
     }
-  }
+  },
+  "packages": [
+    "packages/components",
+    "packages/interface-helpers",
+    "packages/javascript-wrapper",
+    "packages/ui"
+  ],
+  "useNx": true
 }
