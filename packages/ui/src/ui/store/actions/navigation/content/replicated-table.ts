@@ -3,7 +3,6 @@ import {getMetrics} from '../../../../common/utils/metrics';
 // @ts-expect-error
 import ypath from '@ytsaurus/interface-helpers/lib/ypath';
 import sortBy_ from 'lodash/sortBy';
-import {updateView} from '..';
 import hammer from '../../../../common/hammer';
 import {TYPED_OUTPUT_FORMAT} from '../../../../constants/index';
 import {
@@ -12,7 +11,7 @@ import {
     LOAD_REPLICAS_REQUEST,
     LOAD_REPLICAS_SUCCESS,
 } from '../../../../constants/navigation/content/replicated-table';
-import {YTApiId, ytApiV3, ytApiV3Id, ytApiV4Id} from '../../../../rum/rum-wrap-api';
+import {YTApiId, ytApiV3, ytApiV3Id} from '../../../../rum/rum-wrap-api';
 import {selectPath, selectTransaction} from '../../../../store/selectors/navigation';
 import {type YTError} from '../../../../types';
 import CancelHelper, {isCancelled} from '../../../../utils/cancel-helper';
@@ -23,8 +22,10 @@ import {
     type ReplicatedTableAction,
 } from '../../../reducers/navigation/content/replicated-table';
 import {setSettingByKey} from '../../settings/settings-base';
-import i18n from './i18n';
-import {selectReplicatedTableSortSettings} from '../../../selectors/navigation/content/replicated-table';
+import {
+    selectReplicatedTableRequestKey,
+    selectReplicatedTableSortSettings,
+} from '../../../selectors/navigation/content/replicated-table';
 import {
     nextSortOrderValue,
     oldSortStateToOrderType,
@@ -40,14 +41,18 @@ type ReplicatedTableThunkAction<T = void> = ThunkAction<
     ReplicatedTableAction
 >;
 
-export function loadReplicas(): ReplicatedTableThunkAction<Promise<void>> {
+export function loadReplicas(
+    expectedRequestKey?: string,
+): ReplicatedTableThunkAction<Promise<void>> {
     return (dispatch, getState) => {
         const state = getState();
         const path = selectPath(state);
         const transaction = selectTransaction(state);
-
-        dispatch({type: LOAD_REPLICAS_REQUEST});
-        requests.removeAllRequests();
+        const requestKey = selectReplicatedTableRequestKey(state);
+        if (expectedRequestKey !== undefined && expectedRequestKey !== requestKey) {
+            return Promise.resolve();
+        }
+        dispatch({type: LOAD_REPLICAS_REQUEST, data: {requestKey}});
 
         return ytApiV3Id
             .get(YTApiId.navigationRTReplicas, {
@@ -58,7 +63,7 @@ export function loadReplicas(): ReplicatedTableThunkAction<Promise<void>> {
                     }),
                     output_format: TYPED_OUTPUT_FORMAT,
                 },
-                cancellation: requests.saveCancelToken,
+                cancellation: requests.removeAllAndSave,
             })
             .then((data) => {
                 const replicas = hammer.utils.mapToYSONList(data);
@@ -71,13 +76,12 @@ export function loadReplicas(): ReplicatedTableThunkAction<Promise<void>> {
             })
             .catch((error: YTError) => {
                 if (isCancelled(error)) {
-                    dispatch({type: LOAD_REPLICAS_CANCELLED});
-                } else {
-                    dispatch({
-                        type: LOAD_REPLICAS_FAILURE,
-                        data: {error},
-                    });
+                    return;
                 }
+                dispatch({
+                    type: LOAD_REPLICAS_FAILURE,
+                    data: {error},
+                });
             });
     };
 }
@@ -130,50 +134,6 @@ export function abortAndReset(): ReplicatedTableThunkAction {
     return (dispatch) => {
         requests.removeAllRequests();
         dispatch({type: LOAD_REPLICAS_CANCELLED});
-    };
-}
-
-export function updateEnableReplicatedTableTracker({
-    path,
-    type,
-    value,
-}: {
-    path: string;
-    type: string;
-    value?: boolean;
-}): ReplicatedTableThunkAction<Promise<void>> {
-    return (dispatch) => {
-        if (type === 'chaos_replicated_table') {
-            const attrPath = path + '/@replication_card_id';
-            return ytApiV3Id
-                .get<string>(YTApiId.getReplicationCardId, {path: attrPath})
-                .then((replication_card_id) => {
-                    if (!replication_card_id) {
-                        return Promise.reject({
-                            message: i18n('alert_replication-card-id-empty'),
-                            attributes: {path: attrPath},
-                        });
-                    }
-                    return ytApiV4Id
-                        .alterReplicationCard(YTApiId.alterReplicationCard, {
-                            replication_card_id,
-                            enable_replicated_table_tracker: Boolean(value),
-                        })
-                        .then(() => {
-                            dispatch(updateView());
-                        });
-                });
-        }
-
-        return ytApiV3Id
-            .set(
-                YTApiId.setEnableReplicatedTableTracker,
-                {path: path + '/@replicated_table_options/enable_replicated_table_tracker'},
-                value,
-            )
-            .then(() => {
-                dispatch(updateView());
-            });
     };
 }
 
