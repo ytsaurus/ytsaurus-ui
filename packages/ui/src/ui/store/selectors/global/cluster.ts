@@ -1,12 +1,15 @@
 import {createSelector} from 'reselect';
-import {type QueryEngine} from '../../../../shared/constants/engines';
+import {QueryEngine} from '../../../../shared/constants/engines';
 import {mergeUiSettings} from '../../../../shared/utils/merge-ui-settings';
 import {type ClusterConfig, type ClusterUiConfig} from '../../../../shared/yt-types';
 import {getConfigData, uiSettings} from '../../../config/ui-settings';
 import {YT} from '../../../config/yt-config';
 import {type RootState} from '../../../store/reducers';
 import {getClusterConfig} from '../../../utils';
-import {selectSpytEnginesInfo} from '../query-tracker/queryTrackerEnginesInfo';
+import {
+    selectFlytEnginesInfo,
+    selectSpytEnginesInfo,
+} from '../query-tracker/queryTrackerEnginesInfo';
 import {selectIsAdmin} from './is-developer';
 
 export const selectCluster = (state: RootState): string => state.global.cluster || '';
@@ -46,14 +49,29 @@ export function getClusterProxy(clusterConfig: ClusterConfig): string {
 }
 
 export const selectClusterSupportedEngines = createSelector(
-    [selectSpytEnginesInfo, selectClusterUiConfig, selectCluster],
-    (spytEngine, {chyt_controller_base_url}, cluster): Record<QueryEngine, boolean> => {
+    [
+        selectSpytEnginesInfo,
+        selectFlytEnginesInfo,
+        selectClusterUiConfig,
+        selectCluster,
+        // the engine of the query stays in the list: while the info is loading again, and on a cluster
+        // that has no FLYT
+        (state: RootState) => state.queryTracker.query.draft.engine === QueryEngine.FLYT,
+    ],
+    (
+        spytEngine,
+        flytEngine,
+        {chyt_controller_base_url},
+        cluster,
+        isFlytQuery,
+    ): Record<QueryEngine, boolean> => {
         const clusters = spytEngine?.clusters;
 
         return {
             yql: true,
             chyt: Boolean(chyt_controller_base_url),
             spyt: clusters ? clusters.includes(cluster) : true,
+            flyt: Boolean(flytEngine) || isFlytQuery,
             ql: true,
         };
     },

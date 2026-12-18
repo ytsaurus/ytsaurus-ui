@@ -15,6 +15,7 @@ import {
     selectNavigationTable,
 } from '../../../../store/selectors/query-tracker/queryNavigation';
 import {selectQueryEngine} from '../../../../store/selectors/query-tracker/query';
+import {QueryEngine} from '../../../../../shared/constants/engines';
 import {selectPageSize} from '../../../../store/selectors/navigation/content/table-ts';
 import {setSchemaFilter} from '../../../../store/reducers/query-tracker/queryNavigationSlice';
 import {selectYsonSettingsDisableDecode} from '../../../../store/selectors/thor/unipika';
@@ -73,7 +74,8 @@ export const NavigationTable: FC = () => {
             )}
             filter={filter}
             onFilterChange={handleFilterChange}
-            onInsertTableSelect={handleInsertTableSelect}
+            // Flink SQL has no SELECT by a path
+            onInsertTableSelect={engine === QueryEngine.FLYT ? undefined : handleInsertTableSelect}
             ysonSettings={ysonSettings}
             additionalSchemaColumns={additionalSchemaColumns}
             logError={rumLogError}

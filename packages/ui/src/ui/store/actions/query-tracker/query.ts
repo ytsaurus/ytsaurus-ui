@@ -94,7 +94,7 @@ import {resetQueryFilesForm} from '../../reducers/query-tracker/queryFilesFormSl
 import {updateQueryTabs} from './queryTabs/queryTabs';
 import {
     selectAvailableSpytConnect,
-    selectSpytDefaultSettings,
+    selectEngineDefaultSettings,
 } from '../../selectors/query-tracker/queryTrackerEnginesInfo';
 
 type AsyncAction = ThunkAction<void, RootState, unknown, any>;
@@ -180,6 +180,7 @@ async function getCliqueControllerSupportByCluster(
     if (!cluster) {
         return {
             spyt: false,
+            flyt: false,
             chyt: false,
             yql: true,
             ql: true,
@@ -196,6 +197,7 @@ async function getCliqueControllerSupportByCluster(
         yql: true,
         chyt: Boolean(uiConfigOutput.chyt_controller_base_url),
         spyt: Boolean(uiConfigOutput.livy_controller_base_url),
+        flyt: false,
         ql: true,
     };
 }
@@ -224,12 +226,12 @@ export const setQueryEngine =
     (dispatch, getState) => {
         const state = getState();
         const {cluster} = selectQueryDraftSettings(state);
-        const spytDefaultConfig = selectSpytDefaultSettings(state);
+        const defaultSettings = selectEngineDefaultSettings(state, engine);
 
-        let newSettings: DraftQuery['settings'] = cluster ? {cluster} : {};
-        if (engine === QueryEngine.SPYT) {
-            newSettings = {...spytDefaultConfig, ...newSettings};
-        }
+        const newSettings: DraftQuery['settings'] = {
+            ...defaultSettings,
+            ...(cluster ? {cluster} : {}),
+        };
 
         dispatch(updateQueryDraft({engine, settings: newSettings}));
     };
@@ -406,27 +408,22 @@ export function updateQueryDraft(data: Partial<QueryState['draft']>): SetQueryPa
     return {type: SET_QUERY_PATCH, data};
 }
 
-export const mergeSpytDefaultSettingsIntoDraft = (): AsyncAction => (dispatch, getState) => {
+export const mergeDefaultSettingsIntoDraft = (): AsyncAction => (dispatch, getState) => {
     const state = getState();
 
     if (selectQuery(state)?.id) {
         return;
     }
 
-    const engine = selectQueryEngine(state);
-    if (engine !== QueryEngine.SPYT) {
-        return;
-    }
-
-    const spytDefaultSettings = selectSpytDefaultSettings(state);
-    if (!Object.keys(spytDefaultSettings).length) {
+    const defaultSettings = selectEngineDefaultSettings(state, selectQueryEngine(state));
+    if (!Object.keys(defaultSettings).length) {
         return;
     }
 
     const settings = selectQueryDraftSettings(state) ?? {};
     dispatch(
         updateQueryDraft({
-            settings: {...spytDefaultSettings, ...settings},
+            settings: {...defaultSettings, ...settings},
         }),
     );
 };
@@ -454,6 +451,12 @@ export function createQueryFromTablePath(
 
         try {
             const state = getState();
+            // Flink SQL has no SELECT by a path: a table is declared with CREATE TABLE
+            if (engine === QueryEngine.FLYT) {
+                const known = cluster in selectClusterConfigs(state);
+                dispatch(createEmptyQuery(engine, undefined, known ? {cluster} : undefined));
+                return;
+            }
             const defaultQueryACO = selectDefaultQueryACO(state);
             const draft = await wrapApiPromiseByToaster(
                 generateQueryFromTable(engine, {cluster, path, defaultQueryACO}),
@@ -473,9 +476,7 @@ export function createQueryFromTablePath(
                 } else {
                     dispatch(setQuery(draft as QueryItem));
                 }
-                if (engine === QueryEngine.SPYT) {
-                    dispatch(mergeSpytDefaultSettingsIntoDraft());
-                }
+                dispatch(mergeDefaultSettingsIntoDraft());
             } else {
                 dispatch(createEmptyQuery(engine));
             }
@@ -496,11 +497,9 @@ export function createEmptyQuery(
     return (dispatch, getState) => {
         const state = getState();
         const lastEngine = selectLastUserChoiceQueryEngine(state);
-        const defaultSpytSettings = selectSpytDefaultSettings(state);
-
         const initialEngine = engine || lastEngine || QueryEngine.YQL;
-        const isSpyt = initialEngine === QueryEngine.SPYT;
-        const querySettings = {...(isSpyt ? defaultSpytSettings : {}), ...(settings || {})};
+        const defaultSettings = selectEngineDefaultSettings(state, initialEngine);
+        const querySettings = {...defaultSettings, ...(settings || {})};
 
         UIFactory.getInlineSuggestionsApi()?.onQueryCreate();
         dispatch(

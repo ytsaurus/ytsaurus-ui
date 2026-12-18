@@ -26,7 +26,7 @@ const client: ServiceConfig['client'] = {
     icons: ['src/ui/assets/img/svg'],
     monaco: {
         filename: '[name].[hash:8].worker.js',
-        languages: ['markdown', 'json'],
+        languages: ['markdown', 'json', 'sql'],
     },
     hiddenSourceMap: false,
     disableReactRefresh: true,

@@ -139,7 +139,7 @@ type YTApiV4 = {
     getQueryResults(...args: ApiMethodParameters<FIX_MY_TYPE>): Promise<FIX_MY_TYPE>;
     alterQuery(...args: ApiMethodParameters<FIX_MY_TYPE>): Promise<FIX_MY_TYPE>;
     getQueryTrackerInfo(
-        ...args: ApiMethodParameters<{stage?: string}>
+        ...args: ApiMethodParameters<{stage?: string; settings?: {cluster: string}}>
     ): Promise<FIX_MY_TYPE /* GetQueryTrackerInfoResponse */>;
 
     switchLeader(
