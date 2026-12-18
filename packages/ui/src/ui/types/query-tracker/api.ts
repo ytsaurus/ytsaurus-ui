@@ -97,7 +97,8 @@ export type SingleProgress = {
     yql_progress?: Progress;
     spyt_progress?: number;
     total_progress?: CHYTProgress;
-    // the operation of the query
+    // the operation of the query and the cluster it runs on
+    cluster?: string;
     operation_id?: string;
     operation_state?: string;
 };

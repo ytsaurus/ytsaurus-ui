@@ -8,7 +8,6 @@ import {type RootState} from '../../../store/reducers';
 import {getClusterConfig} from '../../../utils';
 import {
     selectFlytEnginesInfo,
-    selectQueryTrackerInfoLoaded,
     selectSpytEnginesInfo,
 } from '../query-tracker/queryTrackerEnginesInfo';
 import {selectIsAdmin} from './is-developer';
@@ -55,17 +54,16 @@ export const selectClusterSupportedEngines = createSelector(
         selectFlytEnginesInfo,
         selectClusterUiConfig,
         selectCluster,
-        // the engine of the query stays in the list while the info is loading again
-        (state: RootState) =>
-            !selectQueryTrackerInfoLoaded(state) &&
-            state.queryTracker.query.draft.engine === QueryEngine.FLYT,
+        // the engine of the query stays in the list: while the info is loading again, and on a cluster
+        // that has no FLYT
+        (state: RootState) => state.queryTracker.query.draft.engine === QueryEngine.FLYT,
     ],
     (
         spytEngine,
         flytEngine,
         {chyt_controller_base_url},
         cluster,
-        flytPending,
+        isFlytQuery,
     ): Record<QueryEngine, boolean> => {
         const clusters = spytEngine?.clusters;
 
@@ -73,7 +71,7 @@ export const selectClusterSupportedEngines = createSelector(
             yql: true,
             chyt: Boolean(chyt_controller_base_url),
             spyt: clusters ? clusters.includes(cluster) : true,
-            flyt: Boolean(flytEngine) || flytPending,
+            flyt: Boolean(flytEngine) || isFlytQuery,
             ql: true,
         };
     },

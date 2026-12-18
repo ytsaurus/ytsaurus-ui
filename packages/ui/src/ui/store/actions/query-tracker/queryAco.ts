@@ -12,6 +12,7 @@ import {
 import {showErrorPopup} from '../../../utils/utils';
 import {QUERY_ACO_LOADING, type QueryACOActions} from '../../reducers/query-tracker/queryAco';
 import {type RootState} from '../../reducers';
+import {selectCluster} from '../../selectors/global';
 import {selectEngineDefaultSettings} from '../../selectors/query-tracker/queryTrackerEnginesInfo';
 import {setSettingByKey} from '../settings';
 import {toaster} from '../../../utils/toaster';
@@ -52,7 +53,8 @@ export const getQueryTrackerInfo = (): ThunkAction<
                         throw createErrorFromData(parsedData);
                     },
                 },
-                parameters: {stage},
+                // An engine may be installed on some clusters only: its info is the one of this cluster.
+                parameters: {stage, settings: {cluster: selectCluster(state)}},
             })
             .then((data) => {
                 const stateBefore = getState();
