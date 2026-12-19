@@ -23,6 +23,8 @@ nodekit.ctx.log('AppConfig details', {
     appDevMode,
 });
 
+nodekit.config.adjustAppConfig?.(nodekit);
+
 const {allowPasswordAuth, ytOAuthSettings} = nodekit.config;
 
 const authMiddlewares = [];
@@ -43,8 +45,6 @@ if (authMiddlewares.length) {
 
     nodekit.config.appAuthHandler = createAuthMiddleware();
 }
-
-nodekit.config.adjustAppConfig?.(nodekit);
 
 const configurationErrors = createConfigurationErrorsMidleware(nodekit);
 if (configurationErrors) {
