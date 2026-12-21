@@ -35,5 +35,7 @@
   "title_update-patch": "Update patch",
   "error_patch-changes": "The diff must contain at least one value to set.",
   "error_root-map-required": "The dynamic specification must be a map.",
+  "error_removal-unsupported": "This controller does not support field removal in dynamic specification patches.",
+  "error_field-not-removable": "The field {{path}} cannot be removed.",
   "error_target-state-readonly": "Use pipeline lifecycle controls to change target_state. No changes were saved."
 }

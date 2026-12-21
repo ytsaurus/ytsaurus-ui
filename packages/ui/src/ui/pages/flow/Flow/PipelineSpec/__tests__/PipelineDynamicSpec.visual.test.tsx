@@ -791,8 +791,74 @@ test('PipelineDynamicSpec: create conflict keeps the draft without fallback Set'
     expect(calls).toEqual(['patch']);
 });
 
+test('PipelineDynamicSpec: completes an absent field in a nested computation', async ({
+    mount,
+    page,
+    router,
+}) => {
+    await router.use(dynamicSpecHandler());
+    await mount(<PipelineDynamicSpecStories.Patches />);
+    await page.getByRole('button', {name: 'Edit dynamic specification'}).click();
+    await replaceEditorContent(page, '{"computations":{"noop":{}}}');
+    for (let i = 0; i < 3; i++) await page.keyboard.press('ArrowLeft');
+    await page.keyboard.press('Control+Space');
+    await expect(page.getByRole('listitem', {name: /max_keys_per_batch/})).toBeVisible();
+});
+
+test('PipelineDynamicSpec: older patch controllers can edit values but cannot remove fields', async ({
+    mount,
+    page,
+    router,
+}) => {
+    const commands: string[] = [];
+    await router.use(
+        http.put('*/api/v4/flow_execute', async ({request}) => {
+            const command = requestParameters(request).flow_command;
+            if (
+                command === 'get-pipeline-dynamic-spec-schema' ||
+                command === 'patch-pipeline-dynamic-spec'
+            ) {
+                commands.push(command);
+                return Response.json({version: snapshot.version});
+            }
+            return;
+        }),
+        dynamicSpecHandler(optionalFieldSnapshot, ['dynamic_spec_patches']),
+    );
+    await mount(<PipelineDynamicSpecStories.OptionalField />);
+    await page.getByRole('button', {name: 'Edit dynamic specification'}).click();
+    const dialog = page.getByRole('dialog');
+    await replaceEditorContent(
+        page,
+        JSON.stringify({
+            computations: {noop: {batch_duration: 1002, max_rows_per_batch: 2000}},
+            controller: {limit: 4, stable: 8},
+        }),
+    );
+    await dialog.getByRole('textbox', {name: 'Comment'}).fill('Remove the limit');
+    await dialog.getByRole('button', {name: 'Confirm', exact: true}).click();
+    await expect(
+        dialog.getByText('This controller does not support field removal', {exact: false}).first(),
+    ).toBeVisible();
+    expect(commands).toEqual([]);
+    await replaceEditorContent(
+        page,
+        JSON.stringify({
+            ...optionalFieldSnapshot.effective_spec,
+            controller: {limit: 6, stable: 8},
+        }),
+    );
+    await dialog.getByRole('button', {name: 'Confirm', exact: true}).click();
+    await expect.poll(() => commands).toEqual(['patch-pipeline-dynamic-spec']);
+});
+
 for (const [name, edited, error] of [
     ['non-map specification', [], 'The dynamic specification must be a map'],
+    [
+        'non-removable field',
+        {computations: {noop: {batch_duration: 1002}}},
+        'max_rows_per_batch cannot be removed',
+    ],
     [
         'lifecycle change',
         {

@@ -1,6 +1,7 @@
 import {
     decodeDynamicSpecValue,
     dynamicSpecEdits,
+    dynamicSpecFieldAllowsRemoval,
     dynamicSpecPatchChangesFromDiff,
     dynamicSpecPatchDiff,
     dynamicSpecPath,
@@ -192,5 +193,47 @@ describe('root dynamic spec diff', () => {
     });
     it('returns no changes for identical values', () => {
         expect(dynamicSpecEdits({a: {b: 2}}, {a: {b: 2}})).toEqual([]);
+    });
+});
+
+describe('dynamic spec removal schema', () => {
+    it('combines dictionary fields and the registered parameters for each computation', () => {
+        const removable = {'x-flow-removable': true};
+        const schema = {
+            properties: {
+                computations: {
+                    additionalProperties: {
+                        anyOf: [{properties: {max_keys_per_batch: removable}}, {type: 'null'}],
+                    },
+                },
+            },
+            allOf: [
+                {
+                    properties: {
+                        computations: {
+                            properties: {
+                                'a/b': {
+                                    properties: {parameters: {allOf: [{$ref: '#/definitions/0'}]}},
+                                },
+                            },
+                        },
+                    },
+                },
+            ],
+            definitions: {'0': {properties: {limit: removable}}},
+        };
+        expect(
+            dynamicSpecFieldAllowsRemoval(schema, ['computations', 'a/b', 'max_keys_per_batch']),
+        ).toBe(true);
+        expect(
+            dynamicSpecFieldAllowsRemoval(schema, ['computations', 'a/b', 'parameters', 'limit']),
+        ).toBe(true);
+        expect(
+            dynamicSpecFieldAllowsRemoval(schema, ['computations', 'other', 'parameters', 'limit']),
+        ).toBe(false);
+        expect(
+            dynamicSpecFieldAllowsRemoval(schema, ['computations', 'a/b', 'max_rows_per_batch']),
+        ).toBe(false);
+        expect(dynamicSpecFieldAllowsRemoval(schema, ['__proto__'])).toBe(false);
     });
 });

@@ -42,8 +42,11 @@ import Loader from '../../../../components/Loader/Loader';
 import {pathToFileName} from '../../../navigation/helpers/pathToFileName';
 
 import {
+    decodeDynamicSpecText,
     decodeDynamicSpecValue,
     dynamicSpecEdits,
+    dynamicSpecFieldAllowsRemoval,
+    dynamicSpecPath,
     encodeDynamicSpecValue,
     toDynamicSpecPatchChange,
 } from '../../../../utils/flow/dynamic-spec';
@@ -255,8 +258,14 @@ export function FlowDynamicSpec({pipeline_path: path}: {pipeline_path: string}) 
                     settings={settings}
                     pipelinePath={path}
                     renderEffective={renderEffective}
-                    onUpdate={(patch, changes, comment, expected_version) =>
-                        dispatch(
+                    onUpdate={async (patch, changes, comment, expected_version) => {
+                        if (
+                            changes?.some(({value}) => value === undefined) &&
+                            !features.includes('dynamic_spec_patch_removal')
+                        ) {
+                            throw new Error(i18n('error_removal-unsupported'));
+                        }
+                        return dispatch(
                             mutateFlowDynamicSpec({
                                 path,
                                 command: 'patch-pipeline-dynamic-spec',
@@ -271,8 +280,8 @@ export function FlowDynamicSpec({pipeline_path: path}: {pipeline_path: string}) 
                                           }),
                                 },
                             }),
-                        )
-                    }
+                        );
+                    }}
                     onCancel={(patch, version) =>
                         dispatch(
                             mutateFlowDynamicSpec({
@@ -301,6 +310,7 @@ export function FlowDynamicSpec({pipeline_path: path}: {pipeline_path: string}) 
                     name="dynamic specification"
                     visible
                     spec={editorSpec}
+                    jsonSchema={editDraft.schema}
                     settings={settings}
                     withComment={editDraft.createPatch}
                     requireComment={editDraft.createPatch}
@@ -321,6 +331,22 @@ export function FlowDynamicSpec({pipeline_path: path}: {pipeline_path: string}) 
                         }
                         if (changes.some(({path: key}) => key[0] === 'target_state')) {
                             throw new Error(i18n('error_target-state-readonly'));
+                        }
+                        for (const change of changes) {
+                            if (change.value !== undefined) continue;
+                            if (!editDraft.canRemove)
+                                throw new Error(i18n('error_removal-unsupported'));
+                            const field = change.path.map(decodeDynamicSpecText);
+                            if (
+                                editDraft.schema &&
+                                !dynamicSpecFieldAllowsRemoval(editDraft.schema, field)
+                            ) {
+                                throw new Error(
+                                    i18n('error_field-not-removable', {
+                                        path: dynamicSpecPath(field),
+                                    }),
+                                );
+                            }
                         }
                         if (!changes.length) throw new Error(i18n('context_value-change-required'));
                         return dispatch(

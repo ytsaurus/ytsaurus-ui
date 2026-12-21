@@ -6,6 +6,7 @@ import {
     type FlowDynamicSpecBlame,
     type FlowDynamicSpecPatch,
     type FlowDynamicSpecPatchChange,
+    type FlowDynamicSpecSchema,
 } from '../../../shared/yt-types';
 
 export function dynamicSpecHasComment(comment?: string): boolean {
@@ -94,6 +95,44 @@ export function dynamicSpecSource(blame: FlowDynamicSpecBlame, path: Array<strin
         if (Object.hasOwn(blame, key)) return blame[key];
     }
     return undefined;
+}
+
+export function dynamicSpecFieldAllowsRemoval(
+    schema: FlowDynamicSpecSchema,
+    path: string[],
+): boolean {
+    // The controller combines the base schema with the parameter types selected by the static spec.
+    const expand = (nodes: FlowDynamicSpecSchema[]) => {
+        const expanded = new Set(nodes);
+        for (const node of expanded) {
+            for (const branch of [...(node.allOf ?? []), ...(node.anyOf ?? [])])
+                expanded.add(branch);
+            if (node.$ref?.startsWith('#/definitions/')) {
+                const key = node.$ref.slice('#/definitions/'.length);
+                if (schema.definitions && Object.hasOwn(schema.definitions, key)) {
+                    expanded.add(schema.definitions[key]);
+                }
+            }
+        }
+        return expanded;
+    };
+
+    let nodes = expand([schema]);
+    for (const key of path) {
+        const children: FlowDynamicSpecSchema[] = [];
+        for (const node of nodes) {
+            if (node.properties && Object.hasOwn(node.properties, key)) {
+                children.push(node.properties[key]);
+            } else if (node.additionalProperties) {
+                children.push(node.additionalProperties);
+            } else if (node.items && /^(0|[1-9]\d*)$/.test(key)) {
+                const item = Array.isArray(node.items) ? node.items[Number(key)] : node.items;
+                if (item) children.push(item);
+            }
+        }
+        nodes = expand(children);
+    }
+    return [...nodes].some((node) => node['x-flow-removable'] === true);
 }
 
 export type DynamicSpecEdit = {path: Array<string>; value: unknown};

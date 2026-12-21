@@ -29,6 +29,7 @@ type Props = {
     name: string;
     path: string;
     spec?: unknown;
+    jsonSchema?: object;
     visible: boolean;
     onClose: () => void;
     settings: UnipikaSettings;
@@ -46,6 +47,7 @@ export function EditSpecDialog({
     path,
     visible,
     spec,
+    jsonSchema,
     onClose,
     onSpecApply,
     name,
@@ -149,6 +151,7 @@ export function EditSpecDialog({
                             className: block('editor'),
                             initialShowPreview: false,
                             unipikaSettings: settings,
+                            jsonSchema,
                         },
                     },
                     ...(withComment

@@ -134,11 +134,33 @@ export function requestParameters(request: Request) {
 
 export function dynamicSpecHandler(
     state: FlowDynamicSpecSnapshot = snapshot,
-    supportedFeatures = ['dynamic_spec_patches'],
+    supportedFeatures = [
+        'dynamic_spec_patches',
+        'dynamic_spec_patch_removal',
+        'dynamic_spec_schema',
+    ],
 ) {
     return http.put('*/api/v4/flow_execute', async ({request}) => {
         const {flow_command} = requestParameters(request);
         if (flow_command === 'get-supported-features') return Response.json(supportedFeatures);
+        if (flow_command === 'get-pipeline-dynamic-spec-schema') {
+            return Response.json({
+                type: 'object',
+                properties: {
+                    computations: {
+                        type: 'object',
+                        additionalProperties: {
+                            type: 'object',
+                            properties: {
+                                max_keys_per_batch: {type: 'integer', 'x-flow-removable': true},
+                                batch_duration: {type: 'integer'},
+                                max_rows_per_batch: {type: 'integer'},
+                            },
+                        },
+                    },
+                },
+            });
+        }
         if (flow_command === 'get-pipeline-dynamic-spec-patches') {
             return Response.json({version: state.version, patches: state.patches});
         }
