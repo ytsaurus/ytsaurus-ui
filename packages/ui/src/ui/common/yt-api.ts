@@ -77,22 +77,32 @@ export const secureDecoding = (value: string) => {
     }
 };
 
+function decodeJsonValue(value: unknown, decodedStringKey?: string) {
+    if (typeof value !== 'object' || value === null || Array.isArray(value)) {
+        return value;
+    }
+
+    return Object.entries(value).reduce<Record<string, unknown>>((acc, [key, item]) => {
+        const shouldDecode = typeof item === 'string' && key !== decodedStringKey;
+        acc[secureDecoding(key)] = shouldDecode ? secureDecoding(item) : item;
+
+        return acc;
+    }, {});
+}
+
 export const JSONSerializer = {
     stringify(data: unknown) {
         return JSON.stringify(data);
     },
     parse(data: string) {
-        return JSON.parse(data, (_, value) => {
-            if (typeof value === 'object' && value !== null && !Array.isArray(value)) {
-                return Object.keys(value).reduce<Record<any, any>>((acc, k) => {
-                    acc[secureDecoding(k)] =
-                        typeof value[k] === 'string' ? secureDecoding(value[k]) : value[k];
+        return JSON.parse(data, (_, value) => decodeJsonValue(value));
+    },
+};
 
-                    return acc;
-                }, {});
-            }
-
-            return value;
-        });
+export const yqlWebJsonSerializer = {
+    ...JSONSerializer,
+    parse(data: string) {
+        // YQL web_json stores text or base64 in val. Nested YSON strings use $value.
+        return JSON.parse(data, (_, value) => decodeJsonValue(value, 'val'));
     },
 };
