@@ -328,13 +328,10 @@ export function FlowDynamicSpec({pipeline_path: path}: {pipeline_path: string}) 
                         }
                         for (const change of changes) {
                             if (change.value !== undefined) continue;
-                            if (!editDraft.canRemove)
-                                throw new Error(i18n('error_removal-unsupported'));
+                            if (!editDraft.schema)
+                                throw new Error(i18n('error_removal-schema-unavailable'));
                             const field = change.path.map(decodeDynamicSpecText);
-                            if (
-                                !editDraft.schema ||
-                                !dynamicSpecFieldAllowsRemoval(editDraft.schema, field)
-                            ) {
+                            if (!dynamicSpecFieldAllowsRemoval(editDraft.schema, field)) {
                                 throw new Error(
                                     i18n('error_field-not-removable', {
                                         path: dynamicSpecPath(field),

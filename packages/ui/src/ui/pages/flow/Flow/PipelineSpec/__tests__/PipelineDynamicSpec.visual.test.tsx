@@ -810,17 +810,11 @@ for (const [field, draft, closingBraces] of [
     });
 }
 
-for (const [scenario, features, error, reads] of [
-    [
-        'an older controller',
-        ['dynamic_spec_patches'],
-        'This controller does not support field removal',
-        [],
-    ],
+for (const [scenario, features, reads] of [
+    ['an older controller', ['dynamic_spec_patches'], []],
     [
         'an unavailable schema',
-        ['dynamic_spec_patches', 'dynamic_spec_patch_removal', 'dynamic_spec_schema'],
-        'max_keys_per_batch cannot be removed',
+        ['dynamic_spec_patches', 'dynamic_spec_schema'],
         ['get-pipeline-dynamic-spec-schema'],
     ],
 ] as const) {
@@ -857,7 +851,13 @@ for (const [scenario, features, error, reads] of [
         );
         await dialog.getByRole('textbox', {name: 'Comment'}).fill('Remove the limit');
         await dialog.getByRole('button', {name: 'Confirm', exact: true}).click();
-        await expect(dialog.getByText(error, {exact: false}).first()).toBeVisible();
+        await expect(
+            dialog
+                .getByText('The editor needs the dynamic specification schema to reset a field.', {
+                    exact: false,
+                })
+                .first(),
+        ).toBeVisible();
         expect(commands).toEqual(reads);
         await replaceEditorContent(
             page,

@@ -200,7 +200,6 @@ export function updateFlowDynamicSpec({
 export type FlowDynamicSpecEditDraft = {
     data: NonNullable<FlowSpecState['data']>;
     createPatch: boolean;
-    canRemove: boolean;
     schema?: FlowDynamicSpecSchema;
 };
 
@@ -243,7 +242,6 @@ export function loadFlowDynamicSpecForEdit(
             data,
             createPatch,
             schema,
-            canRemove: features.includes('dynamic_spec_patch_removal'),
         };
     };
 }

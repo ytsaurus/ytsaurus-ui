@@ -134,11 +134,7 @@ export function requestParameters(request: Request) {
 
 export function dynamicSpecHandler(
     state: FlowDynamicSpecSnapshot = snapshot,
-    supportedFeatures = [
-        'dynamic_spec_patches',
-        'dynamic_spec_patch_removal',
-        'dynamic_spec_schema',
-    ],
+    supportedFeatures = ['dynamic_spec_patches', 'dynamic_spec_schema'],
 ) {
     return http.put('*/api/v4/flow_execute', async ({request}) => {
         const {flow_command} = requestParameters(request);

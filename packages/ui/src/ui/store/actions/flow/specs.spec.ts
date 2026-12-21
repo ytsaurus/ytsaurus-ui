@@ -381,7 +381,7 @@ describe('dynamic specification root editing', () => {
             (() => ({features: ['dynamic_spec_patches']})) as never,
             undefined,
         );
-        expect(draft).toEqual({data: {spec, version}, createPatch: true, canRemove: false});
+        expect(draft).toEqual({data: {spec, version}, createPatch: true});
         expect(ytApiV4.flowExecute).toHaveBeenCalledWith({
             parameters: {
                 pipeline_path: pipelinePath,
@@ -400,15 +400,11 @@ describe('dynamic specification root editing', () => {
         const draft = await loadFlowDynamicSpecForEdit(pipelinePath, jest.fn())(
             jest.fn(),
             (() => ({
-                features: [
-                    'dynamic_spec_patches',
-                    'dynamic_spec_patch_removal',
-                    'dynamic_spec_schema',
-                ],
+                features: ['dynamic_spec_patches', 'dynamic_spec_schema'],
             })) as never,
             undefined,
         );
-        expect(draft).toEqual({data: {spec, version}, createPatch: true, canRemove: true});
+        expect(draft).toEqual({data: {spec, version}, createPatch: true});
     });
     it('keeps the legacy read when patches are unsupported', async () => {
         jest.mocked(ytApiV4.getPipelineDynamicSpec).mockResolvedValue({spec, version});
@@ -417,7 +413,7 @@ describe('dynamic specification root editing', () => {
             (() => ({features: []})) as never,
             undefined,
         );
-        expect(draft).toEqual({data: {spec, version}, createPatch: false, canRemove: false});
+        expect(draft).toEqual({data: {spec, version}, createPatch: false});
     });
 });
 
