@@ -226,15 +226,17 @@ export function loadFlowDynamicSpecForEdit(
                   cancellation,
               });
         const schemaRequest = features.includes('dynamic_spec_schema')
-            ? ytApiV4.flowExecute<'get-pipeline-dynamic-spec-schema'>({
-                  parameters: {
-                      pipeline_path: path,
-                      flow_command: 'get-pipeline-dynamic-spec-schema',
-                      output_format: 'json',
-                  },
-                  data: {},
-                  cancellation,
-              })
+            ? ytApiV4
+                  .flowExecute<'get-pipeline-dynamic-spec-schema'>({
+                      parameters: {
+                          pipeline_path: path,
+                          flow_command: 'get-pipeline-dynamic-spec-schema',
+                          output_format: 'json',
+                      },
+                      data: {},
+                      cancellation,
+                  })
+                  .catch(() => undefined)
             : undefined;
         const [data, schema] = await Promise.all([dataRequest, schemaRequest]);
         return {
