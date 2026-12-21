@@ -563,8 +563,7 @@ export type FlowDynamicSpecSchema = {
     'x-flow-removable'?: boolean;
 };
 
-export type FlowDynamicSpecPatchChange =
-    {path: string; value: unknown; remove?: false} | {path: string; remove: true; value?: null};
+export type FlowDynamicSpecPatchChange = {path: string; value: unknown};
 
 export type FlowDynamicSpecPatch = {
     patch_id: Int64;

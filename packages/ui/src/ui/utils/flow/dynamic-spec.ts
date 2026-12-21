@@ -141,15 +141,13 @@ export function toDynamicSpecPatchChange({
     path,
     value,
 }: DynamicSpecEdit): FlowDynamicSpecPatchChange {
-    return value === undefined
-        ? {path: dynamicSpecPath(path), remove: true}
-        : {path: dynamicSpecPath(path), value};
+    return {path: dynamicSpecPath(path), value: value ?? null};
 }
 
 export function dynamicSpecPatchDiff(patch: FlowDynamicSpecPatch): Record<string, unknown> {
     const changes = patch.changes;
     const diff: Record<string, unknown> = Object.create(null);
-    for (const {path, value, remove} of changes) {
+    for (const {path, value} of changes) {
         const parts = dynamicSpecPathParts(path);
         let node = diff;
         for (const key of parts.slice(0, -1)) {
@@ -157,7 +155,7 @@ export function dynamicSpecPatchDiff(patch: FlowDynamicSpecPatch): Record<string
             node = node[key] as Record<string, unknown>;
         }
         if (parts.length) {
-            node[parts[parts.length - 1]] = remove ? null : value;
+            node[parts[parts.length - 1]] = value;
         }
     }
     return diff;
@@ -167,15 +165,17 @@ export function dynamicSpecPatchChangesFromDiff(
     patch: FlowDynamicSpecPatch,
     diff: unknown,
 ): Array<DynamicSpecEdit> {
-    const originalChanges = new Map(
-        patch.changes.map((change) => [dynamicSpecPath(dynamicSpecPathParts(change.path)), change]),
+    const originalPaths = new Set(
+        patch.changes.map(({path}) => dynamicSpecPath(dynamicSpecPathParts(path))),
     );
     const changes: Array<DynamicSpecEdit> = [];
     const visit = (value: unknown, path: Array<string>) => {
         const map = mapValue(value);
-        const original = originalChanges.get(dynamicSpecPath(path));
-        if (path.length && (original || !map || !Object.keys(map).length)) {
-            changes.push({path, value: original?.remove && value === null ? undefined : value});
+        if (
+            path.length &&
+            (originalPaths.has(dynamicSpecPath(path)) || !map || !Object.keys(map).length)
+        ) {
+            changes.push({path, value});
             return;
         }
         for (const [key, child] of Object.entries(map ?? {})) {

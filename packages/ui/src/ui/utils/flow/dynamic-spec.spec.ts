@@ -94,8 +94,8 @@ describe('dynamic spec patch editing', () => {
         ).toEqual([{path: ['computations', 'noop'], value: {batch_duration: 1002, limit: 10000}}]);
         expect(patch.changes[0].value.batch_duration).toBe(1001);
     });
-    it('preserves explicit removals when editing a sibling, and allows assigning a value again', () => {
-        const removal = {path: '/optional', remove: true} as const;
+    it('preserves a null patch value when editing a sibling, and allows assigning a value again', () => {
+        const removal = {path: '/optional', value: null} as const;
         const mixed = {...patch, changes: [removal, {path: '/count', value: 1}]};
         const diff = dynamicSpecPatchDiff(mixed);
         expect(diff).toEqual({optional: null, count: 1});
@@ -173,10 +173,10 @@ describe('root dynamic spec diff', () => {
             },
         ]);
     });
-    it('distinguishes removing a field from setting a YSON entity', () => {
+    it('encodes both a deleted key and an explicit null as a YSON entity', () => {
         const changes = dynamicSpecEdits({'a/b': 1, keep: 2}, {keep: null});
         expect(changes.map(toDynamicSpecPatchChange)).toEqual([
-            {path: '/a\\/b', remove: true},
+            {path: '/a\\/b', value: null},
             {path: '/keep', value: null},
         ]);
     });

@@ -259,12 +259,6 @@ export function FlowDynamicSpec({pipeline_path: path}: {pipeline_path: string}) 
                     pipelinePath={path}
                     renderEffective={renderEffective}
                     onUpdate={async (patch, changes, comment, expected_version) => {
-                        if (
-                            changes?.some(({value}) => value === undefined) &&
-                            !features.includes('dynamic_spec_patch_removal')
-                        ) {
-                            throw new Error(i18n('error_removal-unsupported'));
-                        }
                         return dispatch(
                             mutateFlowDynamicSpec({
                                 path,
@@ -338,7 +332,7 @@ export function FlowDynamicSpec({pipeline_path: path}: {pipeline_path: string}) 
                                 throw new Error(i18n('error_removal-unsupported'));
                             const field = change.path.map(decodeDynamicSpecText);
                             if (
-                                editDraft.schema &&
+                                !editDraft.schema ||
                                 !dynamicSpecFieldAllowsRemoval(editDraft.schema, field)
                             ) {
                                 throw new Error(
