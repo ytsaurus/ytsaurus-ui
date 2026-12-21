@@ -1,5 +1,33 @@
 # Changelog
 
+## [3.39.0](https://github.com/ytsaurus/ytsaurus-ui/compare/ui-v3.38.0...ui-v3.39.0) (2026-12-21)
+
+
+### Features
+
+* **ACL:** support custom actions for path permissions [YTFRONT-6193] ([2ef3008](https://github.com/ytsaurus/ytsaurus-ui/commit/2ef3008c06ed57e0a814351a48865bfd444a4a17))
+* **Navigation:** add description browsing and editing [YTFRONT-5836] ([db9c591](https://github.com/ytsaurus/ytsaurus-ui/commit/db9c59127287ee12392b8a9adc5ea1b9cdf1ca52))
+* **Queries:** adapt editor actions to the available width [YTFRONT-5935] ([4f3cf5f](https://github.com/ytsaurus/ytsaurus-ui/commit/4f3cf5ff9705ecdfd890cb603b739e58b04f4832))
+* **Queries:** adapt the sidebar to its width [YTFRONT-5935] ([846fd67](https://github.com/ytsaurus/ytsaurus-ui/commit/846fd67fb48905cd2a7f032b72b2452c24df3beb))
+* **Queries:** customize attachment actions in the editor [YTFRONT-5935] ([c5f0c99](https://github.com/ytsaurus/ytsaurus-ui/commit/c5f0c99f1c6798dd9c6f25a7294102eb365102a7))
+* **Queries:** filter history by multiple states, engines and execution modes [YTFRONT-5935] ([fb07fa0](https://github.com/ytsaurus/ytsaurus-ui/commit/fb07fa04df90c58d8363000f4d692d8d58c59d4a))
+* **Queries:** group tokens and settings in the editor panel [YTFRONT-5935] ([793a37c](https://github.com/ytsaurus/ytsaurus-ui/commit/793a37c396b156565c04dcef3526d339d0ff6d86))
+* **Queries:** simplify navigation actions and show errors inline [YTFRONT-5935] ([4b6e593](https://github.com/ytsaurus/ytsaurus-ui/commit/4b6e593d90bad51bc022b3c6358235cd226d4220))
+* **Scheduling:** edit ephemeral subpool settings [YTFRONT-5807] ([541de1c](https://github.com/ytsaurus/ytsaurus-ui/commit/541de1c9434fdb8f9b9823ce8a4e87f1a7880f85))
+
+
+### Bug Fixes
+
+* **Cliques:** compare edited option values structurally [YTFRONT-6150] ([776f552](https://github.com/ytsaurus/ytsaurus-ui/commit/776f552ac12e9ac8b5bce22d37b514790beba43d))
+* **DQ:** use controller descriptors in the clique editor [YTFRONT-6150] ([19f413d](https://github.com/ytsaurus/ytsaurus-ui/commit/19f413d89f4af9e3f45cf034f6468b09559b8588))
+* **Flow:** preserve specification editor height [YTFRONT-5836] ([704469f](https://github.com/ytsaurus/ytsaurus-ui/commit/704469fc31d86bb616d5fe84c8fe130ae5a5f492))
+* **Operation/Specification:** prevent double UTF-8 decoding [YTFRONT-6203] ([c50dac8](https://github.com/ytsaurus/ytsaurus-ui/commit/c50dac82309fa21403733f9c055aa4ac29c9b84e))
+* **Queries:** show loading state and align result tabs [YTFRONT-5935] ([967744c](https://github.com/ytsaurus/ytsaurus-ui/commit/967744c6bfa9996c3b010d0a80e4dc9ef1f3cfc8))
+* **Queries:** use QueriesKit popups for graph nodes [YTFRONT-5935] ([7df804c](https://github.com/ytsaurus/ytsaurus-ui/commit/7df804cbc9f5863e3a47905322ef2b0bd47f4f8e))
+* **QuotaEditor:** validate the limit against the newly selected source [YTFRONT-6196] ([0992c0f](https://github.com/ytsaurus/ytsaurus-ui/commit/0992c0f85893e8f0087e06b8679160c89c6faa81))
+* **Scheduling:** avoid overstating available quota when child pools are unloaded [YTFRONT-6196] ([cd04693](https://github.com/ytsaurus/ytsaurus-ui/commit/cd04693b73b32ad50a48c2082fd465f1d06a1f1b))
+* **Scheduling:** show strong guarantees when Cypress attributes are unavailable [YTFRONT-6196] ([e078827](https://github.com/ytsaurus/ytsaurus-ui/commit/e078827e1ae86c76e22887c1b8ced594d2866ae4))
+
 ## [3.38.0](https://github.com/ytsaurus/ytsaurus-ui/compare/ui-v3.37.0...ui-v3.38.0) (2026-12-15)
 
 
