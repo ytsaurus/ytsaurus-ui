@@ -5,7 +5,7 @@ import {Button, DropdownMenu, Flex, Icon, Text} from '@gravity-ui/uikit';
 import {Attachments, type AttachmentsChange} from '@gravity-ui/querieskit/modules/Attachments';
 import {v4 as uuidv4} from 'uuid';
 
-import {docsUrl} from '../../../../config';
+import {whenDocsEnabled} from '../../../../config';
 import UIFactory from '../../../../UIFactory';
 import {useDispatch, useSelector} from '../../../../store/redux-hooks';
 import {selectQueryFiles} from '../../../../store/selectors/query-tracker/query';
@@ -102,7 +102,7 @@ export const QueryAttachments = ({onClose}: Props) => {
                         {i18n('context_attachment-help')}
                     </Text>
                 ),
-                linkForDoc: docsUrl(UIFactory.docsUrls['query-tracker:about']),
+                linkForDoc: whenDocsEnabled(UIFactory.docsUrls['query-tracker:about']),
                 linkText: i18n('action_attachment-help'),
             }}
             renderActions={({addFile, addLink, upload, removeAll}) => (
