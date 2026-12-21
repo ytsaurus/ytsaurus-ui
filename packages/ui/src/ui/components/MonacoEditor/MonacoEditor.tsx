@@ -6,12 +6,7 @@ import * as monaco from 'monaco-editor/editor/editor.api';
 import {initVimMode} from 'monaco-vim/src';
 import {useSelector} from '../../store/redux-hooks';
 import {selectTheme} from '../../store/selectors/global';
-import {
-    YT_DARK_HC_MONACO_THEME,
-    YT_DARK_MONACO_THEME,
-    YT_LIGHT_HC_MONACO_THEME,
-    YT_LIGHT_MONACO_THEME,
-} from './MonacoEditorThemes';
+import {MONACO_THEMES} from './MonacoEditorThemes';
 import isEqual_ from 'lodash/isEqual';
 import '../../libs/monaco-yql-languages/monaco.contribution';
 import './MonacoEditor.scss';
@@ -42,13 +37,6 @@ function renderLineNumberGutterMarkup(
             : String(lineNumber);
     return `<div class="${block('line-number')}" data-number="${label}">${label}</div>`;
 }
-
-const THEMES: Record<string, string> = {
-    dark: YT_DARK_MONACO_THEME,
-    'dark-hc': YT_DARK_HC_MONACO_THEME,
-    light: YT_LIGHT_MONACO_THEME,
-    'light-hc': YT_LIGHT_HC_MONACO_THEME,
-};
 
 const MonacoEditor: FC<Props> = ({
     className,
@@ -96,7 +84,7 @@ const MonacoEditor: FC<Props> = ({
             lineNumbers: 'on',
             suggestOnTriggerCharacters: true,
             wordBasedSuggestions: 'off',
-            theme: THEMES[theme],
+            theme: MONACO_THEMES[theme],
             ...monacoConfig,
         });
 
@@ -159,7 +147,7 @@ const MonacoEditor: FC<Props> = ({
         }
 
         if (theme !== prevProps.current.theme) {
-            options.theme = THEMES[theme];
+            options.theme = MONACO_THEMES[theme];
         }
 
         if (readOnly !== prevProps.current.readOnly) {

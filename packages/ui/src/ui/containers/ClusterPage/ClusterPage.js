@@ -1,5 +1,5 @@
 import React, {Component, Fragment} from 'react';
-import {Redirect, Route, Switch, useLocation} from 'react-router';
+import {Redirect, Route, Switch, useLocation, useRouteMatch} from 'react-router';
 import {connect} from 'react-redux';
 import {useSelector} from '../../store/redux-hooks';
 import PropTypes from 'prop-types';
@@ -24,6 +24,7 @@ import {SchedulingLazy} from '../../pages/scheduling/lazy';
 import {QueryTrackerLazy} from '../../pages/query-tracker/lazy';
 import {JobLazy} from '../../pages/job/lazy';
 import {ChytPageLazy} from '../../pages/chyt/lazy';
+import {DqPageLazy} from '../../pages/dq/lazy';
 import {Dashboard2Lazy} from '../../pages/dashboard2/lazy';
 import {FlowPageLazy} from '../../pages/flow/lazy';
 
@@ -50,6 +51,7 @@ import {selectIsExperimentalPagesReady} from '../../store/selectors/global/exper
 import {getClusterConfig} from '../../utils';
 import {NAMESPACES, SettingName} from '../../../shared/constants/settings';
 import {selectClusterPagePaneSizes, selectStartingPage} from '../../store/selectors/settings';
+import {selectSettingsQueryTrackerNewQueriesView} from '../../store/selectors/settings/settings-queries';
 import {selectSettingNewDashboardPage} from '../../store/selectors/dashboard2/dashboard';
 import SupportedFeaturesUpdater from './SupportedFeaturesUpdater';
 import {useRumMeasureStart, useRumMeasureStop} from '../../rum/RumUiContext';
@@ -70,6 +72,7 @@ const RedirectToBanIfNeededMemo = React.memo(RedirectToBanIfNeeded);
 class ClusterPage extends Component {
     static propTypes = {
         cluster: PropTypes.string,
+        hideHeader: PropTypes.bool.isRequired,
 
         // from connect
         clusters: PropTypes.object.isRequired,
@@ -97,6 +100,7 @@ class ClusterPage extends Component {
         trackVisit: PropTypes.func.isRequired,
 
         allowChyt: PropTypes.bool,
+        allowDq: PropTypes.bool,
         allowStartPageRedirect: PropTypes.bool,
     };
 
@@ -202,6 +206,7 @@ class ClusterPage extends Component {
             hasError,
             paramsError,
             allowChyt,
+            allowDq,
             allowStartPageRedirect,
             isNewDashboardPage,
         } = this.props;
@@ -236,6 +241,7 @@ class ClusterPage extends Component {
                     <Route path={`/:cluster/${Page.USERS}`} component={UsersPageLazy} />
                     <Route path={`/:cluster/${Page.GROUPS}`} component={GroupsPageLazy} />
                     <Route path={`/:cluster/${Page.SCHEDULING}`} component={SchedulingLazy} />
+                    {allowDq && <Route path={`/:cluster/${Page.DQ}`} component={DqPageLazy} />}
                     {allowChyt && (
                         <Route path={`/:cluster/${Page.CHYT}`} component={ChytPageLazy} />
                     )}
@@ -278,7 +284,7 @@ class ClusterPage extends Component {
     }
 
     render() {
-        const {cluster, splitScreen, clusters} = this.props;
+        const {cluster, splitScreen, clusters, hideHeader} = this.props;
 
         // TODO: put current cluster config into redux state to avoid doing things like these here
         const clusterConfig = getClusterConfig(clusters, cluster);
@@ -289,11 +295,12 @@ class ClusterPage extends Component {
                 <ClusterPageStopRumMeasure />
                 <PageHeadByCluster cluster={cluster} />
 
-                <ClusterPageHeader cluster={cluster} />
+                {!hideHeader && <ClusterPageHeader cluster={cluster} />}
 
                 <FlexSplitPane
                     className={b('panes-wrapper', {
                         'with-pane': splitScreen.isSplit,
+                        'without-header': hideHeader,
                     })}
                     paneClassNames={splitScreen.paneClassNames}
                     direction={FlexSplitPane.HORIZONTAL}
@@ -348,6 +355,7 @@ function mapStateToProps(state) {
         clusterPagePaneSizes: selectClusterPagePaneSizes(state),
         startingPage: selectStartingPage(state),
         paramsCluster,
+        allowDq: Boolean(selectClusterUiConfig(state).dq_controller_base_url),
         allowChyt: Boolean(selectClusterUiConfig(state).chyt_controller_base_url),
         allowStartPageRedirect: selectIsExperimentalPagesReady(state),
         isNewDashboardPage: selectSettingNewDashboardPage(state),
@@ -364,7 +372,19 @@ const mapDispatchToProps = {
     unmountCluster,
 };
 
-export default connect(mapStateToProps, mapDispatchToProps)(ClusterPage);
+const ConnectedClusterPage = connect(mapStateToProps, mapDispatchToProps)(ClusterPage);
+
+export default function RoutedClusterPage({cluster}) {
+    const queriesMatch = useRouteMatch(`/:cluster/${Page.QUERIES}`);
+    const useNewQueriesView = useSelector(selectSettingsQueryTrackerNewQueriesView);
+    const hideHeader = Boolean(queriesMatch) && useNewQueriesView;
+
+    return <ConnectedClusterPage cluster={cluster} hideHeader={hideHeader} />;
+}
+
+RoutedClusterPage.propTypes = {
+    cluster: PropTypes.string.isRequired,
+};
 
 function RedirectToBanIfNeeded({to}) {
     const {blocked, banned} = useSelector((state) => state.global);

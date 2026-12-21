@@ -93,6 +93,7 @@ export type MarkdownSetRenderState = (state: MarkdownRenderState) => void;
 
 export type RenderMarkdownParams = {
     text: string;
+    allowHTML?: boolean;
     setRenderState: MarkdownSetRenderState;
 };
 
@@ -305,6 +306,9 @@ export interface UIFactory {
         | {urlTemplate: string; title?: string; component?: undefined};
 
     getMonitorComponentForJob(): undefined | React.ComponentType<JobMonitoringProps>;
+
+    getMonitoringComponentForDq():
+        undefined | {component: React.ComponentType<CliqueMonitoringProps>};
 
     getMonitoringComponentForChyt():
         | undefined

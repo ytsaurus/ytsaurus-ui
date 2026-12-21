@@ -38,6 +38,7 @@ const queryFilesFormSlice = createSlice({
     name: 'queryFilesModal',
     initialState,
     reducers: {
+        resetQueryFilesForm: () => initialState,
         setDeletedFiles(state, {payload}: PayloadAction<QueryFile[]>) {
             state.deletedFiles = payload;
         },
@@ -50,7 +51,8 @@ const queryFilesFormSlice = createSlice({
     },
 });
 
-export const {setDeletedFiles, setAddForm, setFileEditor} = queryFilesFormSlice.actions;
+export const {resetQueryFilesForm, setDeletedFiles, setAddForm, setFileEditor} =
+    queryFilesFormSlice.actions;
 export const queryFilesFormReducer = mergeStateOnClusterChange(
     initialState,
     {},

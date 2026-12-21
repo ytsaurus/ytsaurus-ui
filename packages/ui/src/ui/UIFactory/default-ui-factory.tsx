@@ -159,6 +159,9 @@ export const defaultUIFactory: UIFactory = {
         }
         return undefined;
     },
+    getMonitoringComponentForDq() {
+        return undefined;
+    },
     getMonitoringComponentForChyt() {
         if (getConfigData().allowPrometheusDashboards) {
             return {component: ChytMonitoringPrometheus};

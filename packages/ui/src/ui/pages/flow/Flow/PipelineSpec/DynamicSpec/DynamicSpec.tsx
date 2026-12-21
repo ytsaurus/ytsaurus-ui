@@ -1,7 +1,17 @@
 import React from 'react';
 import cn from 'bem-cn-lite';
 import moment from 'moment';
-import {Button, Flex, Icon, Link, SegmentedRadioGroup, Text, Tooltip} from '@gravity-ui/uikit';
+import {
+    ArrowToggle,
+    Button,
+    Disclosure,
+    Flex,
+    Icon,
+    Link,
+    SegmentedRadioGroup,
+    Text,
+    Tooltip,
+} from '@gravity-ui/uikit';
 import {type RenderRowExtraTools} from '@gravity-ui/react-unipika';
 import {YTText} from '@ytsaurus/components';
 
@@ -16,6 +26,8 @@ import {
     type tanstack,
     useTable,
 } from '../../../../../components/DataTableGravity';
+import {YTErrorBlock} from '../../../../../containers/Block/Block';
+import {useFlowDynamicSpecBaseQuery} from '../../../../../store/api/yt/flow';
 import {Markdown} from '../../../../../components/Markdown/Markdown';
 import {Yson} from '../../../../../components/Yson/Yson';
 import {YsonWithScroll} from '../../../../../components/Yson/YsonWithScroll';
@@ -37,6 +49,10 @@ import {ResetDynamicSpecPatchesDialog} from './ResetDynamicSpecPatchesDialog/Res
 import i18n from '../i18n';
 
 import './DynamicSpec.scss';
+
+const DynamicSpecPatchDiff = React.lazy(
+    () => import(/* webpackChunkName: "flow-dynamic-spec-patch-diff" */ './DynamicSpecPatchDiff'),
+);
 
 const block = cn('yt-flow-dynamic-spec');
 
@@ -70,6 +86,102 @@ export type DynamicSpecProps = {
     onCancel: (patch: Int64, version: Int64) => Promise<void>;
     onReset: (version: Int64) => Promise<void>;
 };
+
+function PatchSection({
+    showLabel,
+    hideLabel,
+    defaultExpanded = false,
+    children,
+}: React.PropsWithChildren<{showLabel: string; hideLabel: string; defaultExpanded?: boolean}>) {
+    return (
+        <Disclosure defaultExpanded={defaultExpanded} keepMounted={false}>
+            <Disclosure.Summary>
+                {({expanded, onClick, id, ariaControls}) => (
+                    <Button
+                        id={id}
+                        aria-controls={ariaControls}
+                        aria-expanded={expanded}
+                        onClick={onClick}
+                        size="s"
+                        view="outlined"
+                    >
+                        <Button.Icon>
+                            <ArrowToggle size={12} direction={expanded ? 'top' : 'bottom'} />
+                        </Button.Icon>
+                        {expanded ? hideLabel : showLabel}
+                    </Button>
+                )}
+            </Disclosure.Summary>
+            <div className={block('section-content')}>{children}</div>
+        </Disclosure>
+    );
+}
+
+type PatchTableProps = Pick<DynamicSpecProps, 'pipelinePath' | 'settings'> & {version: string};
+const PatchTableContext = React.createContext<PatchTableProps | null>(null);
+
+function PatchDiff({
+    pipelinePath,
+    version,
+    settings,
+    patch,
+}: PatchTableProps & {patch: FlowDynamicSpecPatch}) {
+    const {currentData, error} = useFlowDynamicSpecBaseQuery({
+        parameters: {pipeline_path: pipelinePath},
+        version,
+    });
+    if (error) return <YTErrorBlock error={error} />;
+    if (currentData && String(ypath.getValue(currentData.version)) !== version) {
+        return <Text color="secondary">{i18n('context_patch-version-changed')}</Text>;
+    }
+    return (
+        <React.Suspense fallback={<Loader />}>
+            <DynamicSpecPatchDiff base={currentData?.spec} patch={patch} settings={settings} />
+        </React.Suspense>
+    );
+}
+
+function PatchDiffCell({
+    row: {original: patch},
+}: tanstack.CellContext<FlowDynamicSpecPatch, unknown>) {
+    const context = React.useContext(PatchTableContext);
+    if (!context) return null;
+    return (
+        <Flex direction="column" gap={2}>
+            {patch.zero_diff === true && (
+                <YTText as="div" className={block('zero-diff-warning')} color="warning">
+                    <Icon
+                        className={block('zero-diff-icon')}
+                        data={TriangleExclamationFillIcon}
+                        size={16}
+                    />
+                    <span>
+                        <b>{i18n('title_zero-diff')}</b>. {i18n('alert_zero-diff')}
+                    </span>
+                </YTText>
+            )}
+            <PatchSection
+                showLabel={i18n('action_show-preview')}
+                hideLabel={i18n('action_hide-preview')}
+                defaultExpanded
+            >
+                <Yson
+                    className={block('preview')}
+                    value={dynamicSpecPatchDiff(patch)}
+                    settings={{...context.settings, format: 'json', compact: false, break: true}}
+                />
+            </PatchSection>
+            {patch.zero_diff !== true && (
+                <PatchSection
+                    showLabel={i18n('action_show-diff')}
+                    hideLabel={i18n('action_hide-diff')}
+                >
+                    <PatchDiff {...context} patch={patch} />
+                </PatchSection>
+            )}
+        </Flex>
+    );
+}
 
 export function DynamicSpec({
     data,
@@ -121,28 +233,8 @@ export function DynamicSpec({
         },
         {
             id: 'diff',
-            header: () => i18n('field_diff'),
-            size: 420,
-            cell: ({row: {original: patch}}) => (
-                <div className={block('diff')}>
-                    {patch.zero_diff === true && (
-                        <YTText as="div" className={block('zero-diff-warning')} color="warning">
-                            <Icon
-                                className={block('zero-diff-icon')}
-                                data={TriangleExclamationFillIcon}
-                                size={16}
-                            />
-                            <span>
-                                <b>{i18n('title_zero-diff')}</b>. {i18n('alert_zero-diff')}
-                            </span>
-                        </YTText>
-                    )}
-                    <Yson
-                        value={dynamicSpecPatchDiff(patch)}
-                        settings={{...settings, format: 'json', compact: false, break: true}}
-                    />
-                </div>
-            ),
+            header: () => i18n('field_patch'),
+            cell: PatchDiffCell,
         },
         {
             id: 'comment',
@@ -273,13 +365,21 @@ export function DynamicSpec({
                             >
                                 {i18n('action_reset-patches')}
                             </Button>
-                            <DataTableGravity
-                                table={table}
-                                className={block('patches-table')}
-                                headerCellClassName={(header) =>
-                                    header.column.id === 'diff' ? block('diff-column') : ''
-                                }
-                            />
+                            <PatchTableContext.Provider
+                                value={{
+                                    pipelinePath,
+                                    settings,
+                                    version: String(ypath.getValue(data.version)),
+                                }}
+                            >
+                                <DataTableGravity
+                                    table={table}
+                                    className={block('patches-table')}
+                                    headerCellClassName={(header) =>
+                                        header.column.id === 'diff' ? block('diff-column') : ''
+                                    }
+                                />
+                            </PatchTableContext.Provider>
                         </>
                     ) : (
                         <Text as="p">{i18n('context_no-patches')}</Text>

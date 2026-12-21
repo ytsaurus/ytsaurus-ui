@@ -1,6 +1,8 @@
+import {useCliquePageDefinition} from '../../cliqueContext';
 import React from 'react';
 import {useDispatch, useSelector} from '../../../../store/redux-hooks';
 import reduce_ from 'lodash/reduce';
+import isEqual_ from 'lodash/isEqual';
 import cn from 'bem-cn-lite';
 
 import Button from '../../../../components/Button/Button';
@@ -12,7 +14,7 @@ import {type UnipikaSettings} from '../../../../components/Yson/StructuredYson/S
 import {
     linkPoolWithPoolTree,
     makeTabbedDialogFieldsFromDescription,
-} from '../../../../containers/Dialog/df-dialog-utils';
+} from '../../../../containers/Dialog/utils';
 
 import {useUpdater} from '../../../../hooks/use-updater';
 
@@ -48,32 +50,34 @@ function useSpecletData({
     showTooltipError,
     skipLoad,
 }: {showTooltipError?: boolean; skipLoad?: boolean} = {}) {
+    const {family} = useCliquePageDefinition();
     const dispatch = useDispatch();
-    const alias = useSelector(selectCliqueCurrentAlias);
+    const alias = useSelector((state) => selectCliqueCurrentAlias(state, family));
 
     React.useMemo(() => {
         if (alias && !skipLoad) {
-            dispatch(cliqueLoadCliqueOptions(alias, showTooltipError));
+            dispatch(cliqueLoadCliqueOptions(family, alias, showTooltipError));
         }
-    }, [alias, skipLoad, showTooltipError, dispatch]);
+    }, [alias, skipLoad, showTooltipError, dispatch, family]);
 
-    const specletData = useSelector(selectCliqueOptionsData);
-    const dataAlias = useSelector(selectCliqueOptionsDataAlias);
-    const error = useSelector(selectCliqueOptionsError);
+    const specletData = useSelector((state) => selectCliqueOptionsData(state, family));
+    const dataAlias = useSelector((state) => selectCliqueOptionsDataAlias(state, family));
+    const error = useSelector((state) => selectCliqueOptionsError(state, family));
     const unipikaSettings = useSelector(selectEditJsonYsonSettings);
 
     return {alias, specletData, dataAlias, error, unipikaSettings};
 }
 
 export function CliqueSpeclet() {
+    const {family} = useCliquePageDefinition();
     const dispatch = useDispatch();
     const {error, alias, specletData, unipikaSettings} = useSpecletData({skipLoad: true});
 
     const update = React.useCallback(() => {
         if (alias) {
-            dispatch(cliqueLoadCliqueSpeclet(alias));
+            dispatch(cliqueLoadCliqueSpeclet(family, alias));
         }
-    }, [alias, dispatch]);
+    }, [alias, dispatch, family]);
 
     useUpdater(update);
 
@@ -99,10 +103,11 @@ function CliqueSpecletContent({
     alias?: string;
     unipikaSettings: UnipikaSettings;
 }) {
-    const data = useSelector(selectCliqueSpecletData);
-    const error = useSelector(selectCliqueSpecletError);
-    const dataAlias = useSelector(selectCliqueSpecletDataAlias);
-    const loaded = useSelector(selectCliqueSpecletLoaded);
+    const {family} = useCliquePageDefinition();
+    const data = useSelector((state) => selectCliqueSpecletData(state, family));
+    const error = useSelector((state) => selectCliqueSpecletError(state, family));
+    const dataAlias = useSelector((state) => selectCliqueSpecletDataAlias(state, family));
+    const loaded = useSelector((state) => selectCliqueSpecletLoaded(state, family));
 
     return dataAlias !== alias ? null : (
         <div className={block()}>
@@ -118,7 +123,7 @@ function CliqueSpecletContent({
                         <YsonDownloadButton
                             value={data}
                             settings={unipikaSettings}
-                            name={`chyt_speclet_${alias}`}
+                            name={`${family}_speclet_${alias}`}
                         />
                     }
                 />
@@ -189,20 +194,24 @@ function CliqueSpecletEditDialog({
     onClose: () => void;
     defaultPoolTree: string;
 }) {
+    const {family, getOptionCaption} = useCliquePageDefinition();
     const dispatch = useDispatch();
     const [error, setError] = React.useState<YTError | undefined>();
+    // Keep the form and nested patches on the same baseline while options refresh.
+    const [initialOptions] = React.useState(data ?? []);
 
     const {fields, initialValues, fieldTypeByName} = React.useMemo(() => {
-        const groups = makeTabbedDialogFieldsFromDescription(data ?? [], {
+        const groups = makeTabbedDialogFieldsFromDescription(initialOptions, {
             allowEdit,
             unipikaSettings,
             defaultPoolTree,
+            getOptionCaption,
         });
 
         linkPoolWithPoolTree(groups);
 
         return groups;
-    }, [data, allowEdit, unipikaSettings]);
+    }, [initialOptions, allowEdit, unipikaSettings, getOptionCaption]);
 
     return (
         <React.Fragment>
@@ -237,7 +246,7 @@ function CliqueSpecletEditDialog({
                             const {converter} = fieldTypeByName[key];
                             const oldV = converter.fromFieldValue(oldValue);
                             const v = converter.fromFieldValue(value, oldV);
-                            if (v !== oldV) {
+                            if (!isEqual_(v, oldV)) {
                                 if (v !== null && v !== undefined && v !== '') {
                                     acc[key] = v;
                                 } else {
@@ -249,7 +258,7 @@ function CliqueSpecletEditDialog({
                         {restart_on_speclet_change} as Record<string, unknown>,
                     );
 
-                    return dispatch(cliqueEditOptions(alias, diff))
+                    return dispatch(cliqueEditOptions(family, alias, diff, initialOptions))
                         .then(() => {
                             setError(undefined);
                         })

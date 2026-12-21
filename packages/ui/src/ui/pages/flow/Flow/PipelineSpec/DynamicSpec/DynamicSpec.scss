@@ -67,15 +67,33 @@
         width: auto !important;
     }
 
-    &__diff {
-        overflow-wrap: anywhere;
+    &__preview .unipika {
+        overflow-x: auto;
+        white-space: pre;
+    }
+
+    &__section-content {
+        padding-top: 8px;
+    }
+
+    &__diff-editor {
+        height: 72px;
+
+        // The inline diff still reserves a narrow strip for the original editor.
+        .monaco-diff-editor .editor.original {
+            opacity: 0;
+        }
+
+        .monaco-editor {
+            --vscode-editor-background: var(--g-color-base-background);
+            --vscode-editorGutter-background: var(--g-color-base-background);
+        }
     }
 
     &__zero-diff-warning {
         display: flex;
         align-items: flex-start;
         gap: 8px;
-        margin-bottom: 12px;
     }
 
     &__zero-diff-icon {

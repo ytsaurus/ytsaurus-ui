@@ -23,6 +23,7 @@ import {flowExecute} from './endpoint';
 import {normalizeReadStatesResponse} from './read-states-normalize';
 
 export type FlowPipelineArgs = YTEndpointApiArgs<{pipeline_path: string}>;
+type FlowDynamicSpecBaseArgs = FlowPipelineArgs & {version: string};
 export type FlowReadStatesArgs = FlowPipelineArgs & {body: FlowReadStatesBody};
 export type FlowDeleteStatesArgs = {
     parameters: {pipeline_path: string};
@@ -75,6 +76,21 @@ export const flowApi = ytApi.injectEndpoints({
                 getFlowStatesTag(args.parameters.pipeline_path),
             ],
         }),
+        flowDynamicSpecBase: build.query<
+            FlowExecuteTypes['get-pipeline-dynamic-spec']['ResponseType'],
+            FlowDynamicSpecBaseArgs
+        >({
+            queryFn: ({parameters, setup}) =>
+                flowExecute<'get-pipeline-dynamic-spec'>({
+                    setup,
+                    parameters: {
+                        ...parameters,
+                        flow_command: 'get-pipeline-dynamic-spec',
+                        output_format: 'web_json',
+                    },
+                    body: {view: 'base'},
+                }),
+        }),
         flowStaticSpec: build.query<FlowStaticSpec | undefined, FlowPipelineArgs>({
             queryFn: async ({parameters}) => {
                 try {
@@ -109,6 +125,10 @@ export function useFlowReadStatesQuery(args: FlowReadStatesArgs | SkipToken) {
     const cluster = useSelector(selectCluster);
     const queryArgs = args === skipToken || 'setup' in args ? args : {cluster, ...args};
     return flowApi.useFlowReadStatesQuery(queryArgs);
+}
+
+export function useFlowDynamicSpecBaseQuery(args: FlowDynamicSpecBaseArgs) {
+    return flowApi.useFlowDynamicSpecBaseQuery(useEffectiveClusterArgs(args));
 }
 
 export function useFlowStaticSpecQuery(args: FlowPipelineArgs) {

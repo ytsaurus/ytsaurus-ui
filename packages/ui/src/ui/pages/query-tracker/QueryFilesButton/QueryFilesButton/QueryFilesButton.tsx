@@ -105,14 +105,18 @@ export const QueryFilesButton: FC<Props> = ({popupClassName}) => {
         [filesMap],
     );
 
+    const outlinedView = open ? 'outlined-info' : 'outlined';
+
     return (
         <>
             <Button
                 ref={btnRef}
                 onClick={handleTogglePopup}
-                view={open ? 'outlined-info' : 'outlined'}
+                view={outlinedView}
                 selected={open}
                 size="l"
+                title={i18n('title_attachments')}
+                aria-label={i18n('title_attachments')}
             >
                 <Icon data={clipIcon} size={16} />
                 {files.length > 0 ? ` ${files.length}` : undefined}

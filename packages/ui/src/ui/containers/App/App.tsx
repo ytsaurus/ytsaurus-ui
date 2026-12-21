@@ -50,7 +50,7 @@ function LoadAllowedExperimentalUrls() {
 function useUpdateUiConfigModeCookie() {
     const isAdmin = useSelector(selectIsAdmin);
 
-    React.useEffect(() => {
+    React.useLayoutEffect(() => {
         updateUiConfigModeCookie(isAdmin);
     }, [isAdmin]);
 

@@ -23,6 +23,7 @@ $pad: 4px;
         min-height: 1%;
         min-width: 1%;
 
+        &[hidden],
         &:empty {
             display: none;
         }

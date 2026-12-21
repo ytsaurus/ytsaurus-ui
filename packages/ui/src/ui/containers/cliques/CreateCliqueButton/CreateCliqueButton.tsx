@@ -9,7 +9,7 @@ import {useClusterFromLocation} from '../../../hooks/use-cluster';
 import {selectIsAdmin} from '../../../store/selectors/global/is-developer';
 import {type DialogField} from '../../../containers/Dialog/Dialog';
 import {YTDFDialog, makeErrorFields} from '../../../containers/Dialog';
-import {descriptionToDialogField} from '../../../containers/Dialog/df-dialog-utils';
+import {descriptionToDialogField} from '../../../containers/Dialog/utils';
 import {useErrorYsonSettings} from '../../../hooks/useErrorYsonSettings';
 import {WaitForDefaultPoolTree} from '../../../hooks/global-pool-trees';
 import Button from '../../../components/Button/Button';

@@ -11,6 +11,7 @@ import {
     authorsSnapshot,
     blameSnapshot,
     dynamicSpecHandler,
+    fourChangesSnapshot,
     largePatchSnapshot,
     legacyHandler,
     markdownHandler,
@@ -35,6 +36,9 @@ type Story = StoryObj<typeof PipelineDynamicSpec>;
 
 export const Patches: Story = {
     parameters: {msw: {handlers: [dynamicSpecHandler(), markdownHandler]}},
+};
+export const FourChanges: Story = {
+    parameters: {msw: {handlers: [dynamicSpecHandler(fourChangesSnapshot), markdownHandler]}},
 };
 export const ZeroDiff: Story = {
     parameters: {msw: {handlers: [dynamicSpecHandler(zeroDiffSnapshot), markdownHandler]}},

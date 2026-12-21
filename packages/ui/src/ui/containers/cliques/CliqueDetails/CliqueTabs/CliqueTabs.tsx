@@ -1,4 +1,4 @@
-import {useCliquePageDefinition} from '../../clique-context';
+import {useCliquePageDefinition} from '../../cliqueContext';
 import React, {useEffect, useState} from 'react';
 import {Redirect, Route, Switch, useRouteMatch} from 'react-router';
 import {useSelector} from '../../../../store/redux-hooks';
@@ -17,11 +17,12 @@ import {CliqueMonitoring} from '../CliqueMonitoring/CliqueMonitoring';
 import i18n from '../i18n';
 
 export function CliqueTabs({className}: {className?: string}) {
+    const {family} = useCliquePageDefinition();
     const {getMonitoring, getQueryLogsPath} = useCliquePageDefinition();
     const match = useRouteMatch();
 
     const ytCluster = useSelector(selectCluster);
-    const cliqueAlias = useSelector(selectCliqueCurrentAlias);
+    const cliqueAlias = useSelector((state) => selectCliqueCurrentAlias(state, family));
     const [logsExist, setLogsExist] = useState(false);
 
     const cliqueMonitoring = getMonitoring({cluster: ytCluster, alias: cliqueAlias});

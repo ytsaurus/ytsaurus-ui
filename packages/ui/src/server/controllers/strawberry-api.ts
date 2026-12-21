@@ -20,6 +20,7 @@ export async function strawberryProxyApi(req: Request, res: Response) {
 const getBaseUrlConfigParameter = (engine: string) => {
     const CLUSTER_CONFIG_ENGINE_URL_MAP = {
         chyt: 'chyt_controller_base_url',
+        dq: 'dq_controller_base_url',
         spyt: 'livy_controller_base_url',
     } as const;
 
@@ -58,7 +59,7 @@ async function strawberryProxyApiImpl(req: Request, res: Response) {
         );
     }
 
-    const isDeveloper = req.query.isDeveloper === 'true';
+    const isDeveloper = req.cookies.ui_config_mode === 'developer';
     const config = await getPreloadedClusterUiConfig(cluster, req.ctx, isDeveloper);
     const baseUrl = config[baseUrlConfigParameter];
 

@@ -23,7 +23,7 @@ import './YQLTable.scss';
 
 const block = cn('yql-result-table');
 
-const INDEX_COLUMN = Symbol('__index__');
+export const INDEX_COLUMN = Symbol('__index__');
 const NUMBER_OF_STRIPPED_LINES = 5;
 const MAX_NUMBER_OF_LINE_IS_DISPLAYED_IMMEDIATELY = NUMBER_OF_STRIPPED_LINES + 3;
 
@@ -91,32 +91,26 @@ type Props = {
 };
 
 const emptyArray: any[] = [];
-export default function Table({
-    className,
-    header = emptyArray,
-    rows = emptyArray,
-    totals = emptyArray,
-    showColumns = emptyArray,
-    theme = 'yandex-cloud',
+export function useYqlTableColumns({
+    header,
+    sortable,
+    defaultNumberAlign,
     format,
     formatterSettings,
-    defaultNumberAlign = DataTable.RIGHT,
-    resultType,
-    emptyDataMessage,
-    message,
-    isError,
-    transpose = false,
-    page = 1,
-    pageSize = rows.length,
-    startIndex,
-    sortOrder,
-    onSort,
     showFullValueInDialog,
-    containerRef,
     onShowPreview,
-}: Props) {
-    const sortable = typeof onSort === 'function';
-    const columns = React.useMemo(() => {
+}: Pick<
+    Props,
+    | 'format'
+    | 'formatterSettings'
+    | 'defaultNumberAlign'
+    | 'showFullValueInDialog'
+    | 'onShowPreview'
+> & {
+    header: NonNullable<Props['header']>;
+    sortable: boolean;
+}) {
+    return React.useMemo(() => {
         const preparedColumns = header.map((column): Column<WithIndex<any>> => {
             const {name, displayName, type = {}} = column;
             return {
@@ -231,6 +225,42 @@ export default function Table({
         showFullValueInDialog,
         onShowPreview,
     ]);
+}
+
+export default function Table({
+    className,
+    header = emptyArray,
+    rows = emptyArray,
+    totals = emptyArray,
+    showColumns = emptyArray,
+    theme = 'yandex-cloud',
+    format,
+    formatterSettings,
+    defaultNumberAlign = DataTable.RIGHT,
+    resultType,
+    emptyDataMessage,
+    message,
+    isError,
+    transpose = false,
+    page = 1,
+    pageSize = rows.length,
+    startIndex,
+    sortOrder,
+    onSort,
+    showFullValueInDialog,
+    containerRef,
+    onShowPreview,
+}: Props) {
+    const sortable = typeof onSort === 'function';
+    const columns = useYqlTableColumns({
+        header,
+        sortable,
+        defaultNumberAlign,
+        format,
+        formatterSettings,
+        showFullValueInDialog,
+        onShowPreview,
+    });
 
     const calculatedStartIndex = (page - 1) * pageSize;
 
@@ -421,7 +451,7 @@ function generateSortingFunction<T>(column: Column<T>, order: OrderType): Compar
 }
 
 type WithIndex<T> = T & {[INDEX_COLUMN]: number};
-function getSortedData<T>(
+export function getSortedData<T>(
     data: T[],
     dataColumns: Column<T>[],
     sortOrder?: SortOrder | SortOrder[],
@@ -466,7 +496,7 @@ function getSortedData<T>(
     return indexedData;
 }
 
-function visualRowIndex<T>(row: WithIndex<T>) {
+export function visualRowIndex<T>(row: WithIndex<T>) {
     return hammer.format['Number'](row[INDEX_COLUMN]);
 }
 

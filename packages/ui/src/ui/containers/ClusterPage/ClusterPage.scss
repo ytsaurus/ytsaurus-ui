@@ -1,5 +1,9 @@
 @use '../../styles/common';
 
+.elements-page:has(.cluster-page__panes-wrapper_without-header) {
+    --app-header-height: 0px;
+}
+
 .cluster-page {
     $self: &;
 

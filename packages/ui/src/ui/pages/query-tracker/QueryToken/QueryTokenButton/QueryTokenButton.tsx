@@ -7,17 +7,23 @@ import {PopupWithCloseButton} from '../../QuerySettingsButton/PopupWithCloseButt
 import {useSelector} from '../../../../store/redux-hooks';
 import {selectQuerySecrets} from '../../../../store/selectors/query-tracker/query';
 
-export const QueryTokenButton: FC = () => {
+import i18n from './i18n';
+
+export const QueryTokenButton: FC<{toolbar?: boolean}> = ({toolbar}) => {
     const btnRef = useRef<HTMLButtonElement>(null);
     const [open, toggleOpen] = useToggle(false);
     const haveSecrets = useSelector(selectQuerySecrets).length > 0;
+
+    const outlinedView = haveSecrets ? 'outlined-info' : 'outlined';
 
     return (
         <>
             <Button
                 ref={btnRef}
-                view={haveSecrets ? 'outlined-info' : 'outlined'}
-                size="l"
+                view={toolbar ? 'flat' : outlinedView}
+                size={toolbar ? 'm' : 'l'}
+                title={i18n('title_tokens')}
+                aria-label={i18n('title_tokens')}
                 onClick={toggleOpen}
             >
                 <Icon data={KeyIcon} size={16} />

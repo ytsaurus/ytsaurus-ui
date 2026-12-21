@@ -1,7 +1,7 @@
 import React from 'react';
+import {renderDocHelpLink} from '../../../../../components/HelpLink/renderDocHelpLink';
 import {connect} from 'react-redux';
 import {useSelector} from '../../../../../store/redux-hooks';
-import unipika from '../../../../../common/thor/unipika';
 import PropTypes from 'prop-types';
 
 import keys_ from 'lodash/keys';
@@ -11,7 +11,6 @@ import cn from 'bem-cn-lite';
 
 import {CollapsibleSectionStateLess} from '../../../../../components/CollapsibleSection/CollapsibleSection';
 import ErrorBoundary from '../../../../../containers/ErrorBoundary/ErrorBoundary';
-import HelpLink from '../../../../../components/HelpLink/HelpLink';
 import {YsonWithScroll} from '../../../../../components/Yson/YsonWithScroll';
 
 import {
@@ -26,11 +25,11 @@ import {useAppRumMeasureStart} from '../../../../../rum/rum-app-measures';
 import './Specification.scss';
 import ExperimentAssignments from '../../ExperimentAssignments/ExperimentAssignments';
 import i18n from './i18n';
-import {docsUrl} from '../../../../../config';
-import UIFactory from '../../../../../UIFactory';
+import {whenDocsEnabled} from '../../../../../config';
 import {UI_COLLAPSIBLE_SIZE} from '../../../../../constants/global';
 import {YsonDownloadButton} from '../../../../../components/DownloadAttributesButton';
 import {selectIsCumulativeSpecPatchSupported} from '../../../../../store/selectors/global/supported-features';
+import {selectYsonSettingsDisableDecode} from '../../../../../store/selectors/thor/unipika';
 
 const block = cn('operation-specification');
 
@@ -43,7 +42,7 @@ const onResize = throttle_(
 );
 
 function Specification({operation, operationId, isCumulativeSpecPatchSupported}) {
-    const helpUrl = UIFactory.docsUrls['operations:operations_options'];
+    const settings = useSelector(selectYsonSettingsDisableDecode);
 
     const providedSpec = operation.typedProvidedSpec || operation.typedSpec;
 
@@ -82,9 +81,9 @@ function Specification({operation, operationId, isCumulativeSpecPatchSupported})
     return (
         <ErrorBoundary>
             <div className={block()}>
-                {docsUrl(
+                {whenDocsEnabled(
                     <div className={block('help', 'elements-section')}>
-                        <HelpLink url={helpUrl} />
+                        {renderDocHelpLink({docKey: 'operations:operations_options'})}
                     </div>,
                 )}
 
@@ -97,11 +96,11 @@ function Specification({operation, operationId, isCumulativeSpecPatchSupported})
                 >
                     <YsonWithScroll
                         value={providedSpec}
-                        settings={unipika.prepareSettings()}
+                        settings={settings}
                         extraTools={
                             <YsonDownloadButton
                                 value={providedSpec}
-                                settings={unipika.prepareSettings()}
+                                settings={settings}
                                 name={`provider_specification_${operationId}`}
                             />
                         }
@@ -120,11 +119,11 @@ function Specification({operation, operationId, isCumulativeSpecPatchSupported})
                     >
                         <YsonWithScroll
                             value={unrecognizedSpec}
-                            settings={unipika.prepareSettings()}
+                            settings={settings}
                             extraTools={
                                 <YsonDownloadButton
                                     value={unrecognizedSpec}
-                                    settings={unipika.prepareSettings()}
+                                    settings={settings}
                                     name={`unrecognized_specification_${operationId}`}
                                 />
                             }
@@ -142,11 +141,11 @@ function Specification({operation, operationId, isCumulativeSpecPatchSupported})
                     >
                         <YsonWithScroll
                             value={fullSpec}
-                            settings={unipika.prepareSettings()}
+                            settings={settings}
                             extraTools={
                                 <YsonDownloadButton
                                     value={fullSpec}
-                                    settings={unipika.prepareSettings()}
+                                    settings={settings}
                                     name={`resulting_specification_${operationId}`}
                                 />
                             }
@@ -164,11 +163,11 @@ function Specification({operation, operationId, isCumulativeSpecPatchSupported})
                     >
                         <YsonWithScroll
                             value={cumulativeSpecPatch}
-                            settings={unipika.prepareSettings()}
+                            settings={settings}
                             extraTools={
                                 <YsonDownloadButton
                                     value={cumulativeSpecPatch}
-                                    settings={unipika.prepareSettings()}
+                                    settings={settings}
                                     name={`specification_patch_${operationId}`}
                                 />
                             }

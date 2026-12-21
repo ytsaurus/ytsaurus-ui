@@ -1,12 +1,12 @@
 import axios, {type CancelToken} from 'axios';
 import {wrapApiPromiseByToaster} from './utils';
-import {type OptionsGroup} from '../containers/Dialog/df-dialog-utils';
+import {type OptionsGroup} from '../containers/Dialog/utils';
 import {QueryEngine} from '../../shared/constants/engines';
 import i18n from './i18n';
 
 export type WithResult<T> = {result: T};
 
-export type CliqueFamily = 'chyt';
+export type CliqueFamily = 'chyt' | 'dq';
 
 export type StrawberryListAttributes = keyof Required<StrawberryListResponseItem>['$attributes'];
 
@@ -36,6 +36,10 @@ export type StrawberryApi =
                   instance_count: number;
                   instance_cpu?: number;
                   instance_total_memory?: number;
+                  cpu_limit?: number;
+                  memory_limit?: number;
+                  pool_trees?: string[];
+                  backend?: {worker_capacity?: number};
               };
           };
           response: void;
@@ -70,6 +74,8 @@ export type StrawberryStatusResponse = {
     ctl_attributes: {
         instance_count?: number;
         total_cpu?: number;
+        cpu_limit?: number;
+        memory_limit?: number;
         total_memory?: number;
     };
     yt_operation: {
@@ -107,6 +113,8 @@ export type StrawberryListResponseItem = {
         state?: StrawberryCliqueStateType;
         strawberry_state_modification_time?: string;
         total_cpu?: number;
+        cpu_limit?: number;
+        memory_limit?: number;
         total_memory?: number;
         yt_operation_id?: string;
         yt_operation_finish_time?: string;
@@ -129,7 +137,6 @@ export type StrawberryApiType = <
         cancelToken?: CancelToken;
         skipErrorToast?: boolean;
         successTitle?: string;
-        isAdmin?: boolean;
     },
 ) => Promise<ApiItem['response']>;
 
@@ -137,13 +144,12 @@ const strawberryApi: StrawberryApiType = (
     action,
     cluster,
     params,
-    {type, cancelToken, skipErrorToast, successTitle, isAdmin} = {},
+    {type, cancelToken, skipErrorToast, successTitle} = {},
 ) => {
-    const query = isAdmin ? '?isDeveloper=true' : '';
     return wrapApiPromiseByToaster(
         axios.request({
             method: 'POST',
-            url: `/api/strawberry/${type}/${cluster}/${action}${query}`,
+            url: `/api/strawberry/${type}/${cluster}/${action}`,
             data: {
                 params: {...params},
             },
@@ -169,8 +175,13 @@ export const spytApiAction: StrawberryApiType = (action, cluster, params, props)
     return strawberryApi(action, cluster, params, {...props, type: QueryEngine.SPYT});
 };
 
+export const dqApiAction: StrawberryApiType = (action, cluster, params, props) => {
+    return strawberryApi(action, cluster, params, {...props, type: 'dq'});
+};
+
 const cliqueApis: Record<CliqueFamily, StrawberryApiType> = {
     chyt: chytApiAction,
+    dq: dqApiAction,
 };
 
 export function getCliqueApi(family: CliqueFamily) {

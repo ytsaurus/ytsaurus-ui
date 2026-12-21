@@ -1,17 +1,27 @@
 import React from 'react';
-import {Button} from '@gravity-ui/uikit';
+import {Button, type ButtonProps} from '@gravity-ui/uikit';
 import Icon from '../../../components/Icon/Icon';
 import {useQueriesListSidebarToggle} from '../hooks/QueriesList';
 import i18n from './i18n';
 
-export function QueriesListSidebarToggleButton() {
+type Props = Pick<ButtonProps, 'size' | 'view'> & {
+    highlightWhenOpen?: boolean;
+};
+
+export function QueriesListSidebarToggleButton({
+    size = 'l',
+    view = 'outlined',
+    highlightWhenOpen,
+}: Props) {
     const {isQueriesListSidebarVisible, toggleQueriesListSideBarToggle} =
         useQueriesListSidebarToggle();
 
     return (
         <Button
-            view="outlined"
-            size="l"
+            view={view}
+            size={size}
+            selected={highlightWhenOpen && isQueriesListSidebarVisible}
+            aria-expanded={highlightWhenOpen && isQueriesListSidebarVisible}
             title={
                 isQueriesListSidebarVisible
                     ? i18n('context_hide-queries-list')

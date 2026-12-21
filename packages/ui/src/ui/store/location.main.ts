@@ -154,6 +154,7 @@ export const getMainLocations = (): Array<[string, PathParameters]> => [
 
     [`/*/${Page.CHYT}`, [getCliqueListParams('chyt'), (state, params) => getCliqueListPreparedState(state, params, 'chyt')]],
     [`/*/${Page.CHYT}/*/${CliquePageTab.MONITORING}`, [prometheusDashboardParams]],
+    [`/*/${Page.DQ}`, [getCliqueListParams('dq'), (state, params) => getCliqueListPreparedState(state, params, 'dq')]],
 
     [`/*/${Page.DASHBOARD}`, [dashboardParams, getDashboardPreparedState]],
 

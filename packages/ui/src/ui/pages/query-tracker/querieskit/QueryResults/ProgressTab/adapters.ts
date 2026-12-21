@@ -1,11 +1,12 @@
 import {type QueryProgressProps} from '@gravity-ui/querieskit/modules/QueryProgress';
 import {type QueryTimelineItem} from '@gravity-ui/querieskit/modules/QueryTimeline';
 
-import {type ProcessedGraph, type ProcessedNode} from '../../../Plan/utils';
+import {type ProcessedGraph, type ProcessedNode, hasJobsInfo} from '../../../Plan/utils';
 import {type RawAxis} from '../../../Plan/Timeline/utils';
 import {getOperationType} from '../../../Plan/GraphEditor/helpers/getOperationType';
 import {OperationType} from '../../../Plan/GraphEditor/enums';
 import {type NodeState} from '../../../Plan/models/plan';
+import {adaptDetails, adaptSchemas, adaptStages} from './popupAdapters';
 
 type GraphProps = QueryProgressProps['graphProps'];
 type GraphNode = GraphProps['nodes'][number];
@@ -18,7 +19,17 @@ const statuses = {
     Aborted: 'aborted',
 } satisfies Record<NodeState, GraphNode['status']>;
 
-export function adaptGraph(nodes: ProcessedNode[], edges: ProcessedGraph['edges']): GraphProps {
+type GraphOptions = {
+    queryFinish?: string;
+    now?: number;
+    decodeColumn?: (value: string) => string;
+};
+
+export function adaptGraph(
+    nodes: ProcessedNode[],
+    edges: ProcessedGraph['edges'],
+    {queryFinish, now = Date.now(), decodeColumn = String}: GraphOptions = {},
+): GraphProps {
     return {
         nodes: nodes.map((node): GraphNode => {
             const type = getOperationType(node.title ?? '', node.type);
@@ -36,10 +47,16 @@ export function adaptGraph(nodes: ProcessedNode[], edges: ProcessedGraph['edges'
                 id: node.id,
                 kind,
                 name: node.title ?? node.id,
-                label: node.label,
+                label: node.label === node.title ? undefined : node.label,
                 operationType,
                 status: node.progress?.state ? statuses[node.progress.state] : 'not-started',
-                progress: node.progress,
+                progress: hasJobsInfo(node.progress) ? node.progress : undefined,
+                popup: {
+                    stages: adaptStages(node.progress, queryFinish, now),
+                    details: adaptDetails(node.details, decodeColumn),
+                    inputs: adaptSchemas(node.schemas?.inputs),
+                    outputs: adaptSchemas(node.schemas?.outputs),
+                },
             };
         }),
         edges: edges.map((edge, index) => ({

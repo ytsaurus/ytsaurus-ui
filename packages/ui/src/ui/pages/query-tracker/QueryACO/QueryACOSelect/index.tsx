@@ -8,7 +8,7 @@ import {useSelector} from '../../../../store/redux-hooks';
 import {hideSharedAco} from './hideSharedAco';
 import i18n from './i18n';
 
-export const QueryACOSelect: React.FunctionComponent<{}> = () => {
+export const QueryACOSelect: React.FunctionComponent = () => {
     const isMultipleAco = useSelector(selectIsMultipleAco);
     const {selectACOOptions, isFlight, changeDraftQueryACO, currentDraftQueryACO} = useQueryACO();
 
@@ -26,7 +26,7 @@ export const QueryACOSelect: React.FunctionComponent<{}> = () => {
                 disabled={isFlight}
                 width={'auto'}
                 label={i18n('field_access')}
-                className={'query-aco-select'}
+                className="query-aco-select"
                 options={hideSharedAco(selectACOOptions)}
                 value={hideSharedAco(currentDraftQueryACO)}
                 onUpdate={handleACOChange}

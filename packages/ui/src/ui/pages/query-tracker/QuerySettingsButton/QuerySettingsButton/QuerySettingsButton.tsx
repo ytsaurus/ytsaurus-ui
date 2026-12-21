@@ -47,15 +47,19 @@ export const QuerySettingsButton: FC<Props> = ({
 
     const showJsonSettingsModal = isSpyt && availableSpytConnect;
 
+    const outlinedView = opened ? 'outlined-info' : 'outlined';
+
     return (
         <>
             <Button
                 className={className}
                 onClick={toggleOpened}
                 ref={ref}
-                view={opened ? 'outlined-info' : 'outlined'}
+                view={outlinedView}
                 selected={opened}
                 size="l"
+                title={i18n('title_settings')}
+                aria-label={i18n('title_settings')}
             >
                 <Icon data={count ? GearDotIcon : GearIcon} size={16} />
             </Button>

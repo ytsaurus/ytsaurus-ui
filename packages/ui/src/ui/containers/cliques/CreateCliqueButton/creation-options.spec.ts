@@ -1,4 +1,4 @@
-import {type OptionsGroup} from '../../../containers/Dialog/df-dialog-utils';
+import {type OptionsGroup} from '../../../containers/Dialog/utils';
 
 import {parseCreationOptions} from './creation-options';
 

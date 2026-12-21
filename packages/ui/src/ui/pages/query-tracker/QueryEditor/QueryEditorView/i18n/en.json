@@ -1,5 +1,11 @@
 {
   "action_run": "Run",
   "action_validate": "Validate",
-  "action_explain": "Explain"
+  "action_explain": "Explain",
+  "action_close": "Close",
+  "action_apply": "Apply",
+  "action_cancel": "Cancel",
+  "field_cluster": "Cluster",
+  "field_discovery-path": "Discovery path",
+  "field_yql-version": "YQL version"
 }

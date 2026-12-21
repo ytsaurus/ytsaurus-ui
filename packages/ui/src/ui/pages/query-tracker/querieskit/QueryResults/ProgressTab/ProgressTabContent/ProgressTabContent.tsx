@@ -1,9 +1,12 @@
 import React, {useMemo} from 'react';
 import cn from 'bem-cn-lite';
 import {QueryProgress} from '@gravity-ui/querieskit/modules/QueryProgress';
-import {Flex, Link, useThemeValue} from '@gravity-ui/uikit';
+import ArrowUpRightFromSquare from '@gravity-ui/icons/svgs/arrow-up-right-from-square.svg';
+import {Icon, Link, useThemeValue} from '@gravity-ui/uikit';
 
+import {secureDecoding} from '../../../../../../common/yt-api';
 import {useSelector} from '../../../../../../store/redux-hooks';
+import {selectQueryItem} from '../../../../../../store/selectors/query-tracker/query';
 import {
     selectNodesWithProgress,
     selectProcessedGraph,
@@ -14,8 +17,7 @@ import {useGraphColors} from '../../../../Plan/GraphColors';
 import {parseGraph} from '../../../../Plan/Timeline/utils';
 import {StatusCell} from '../../../../Plan/Timeline/TimelineList/StatusCell';
 import {NodeName} from '../../../../Plan/components/NodeName/NodeName';
-import OperationNodeInfo from '../../../../Plan/OperationNodeInfo';
-import {duration, nodeHasInfo, operationsStateConfig} from '../../../../Plan/utils';
+import {duration, operationsStateConfig} from '../../../../Plan/utils';
 import type Plan from '../../../../Plan/Plan';
 import {type PlanView} from '../../../../Plan/PlanActions';
 import {adaptGraph, adaptTimeline} from '../adapters';
@@ -34,6 +36,7 @@ export function ProgressTabContent({
     isActive,
     prepareNode,
 }: ProgressTabProps) {
+    const queryFinish = useSelector((state) => selectQueryItem(state)?.finish_time);
     const graph = useSelector(selectProcessedGraph);
     const nodes = useSelector(selectNodesWithProgress);
     const queryStartedAtMillis = useSelector(selectQueryStartedAtMillis);
@@ -53,8 +56,12 @@ export function ProgressTabContent({
         [nodes, prepareNode],
     );
     const graphProps = useMemo(
-        () => adaptGraph(preparedNodes, graph?.edges ?? []),
-        [preparedNodes, graph],
+        () =>
+            adaptGraph(preparedNodes, graph?.edges ?? [], {
+                queryFinish,
+                decodeColumn: secureDecoding,
+            }),
+        [preparedNodes, graph, queryFinish],
     );
     const axes = useMemo(
         () => parseGraph({nodes: preparedNodes, colors, theme, queryStartedAtMillis}),
@@ -75,26 +82,27 @@ export function ProgressTabContent({
             graphProps={{
                 ...graphProps,
                 autoCenter,
-                renderNodePopup: ({node}) => {
-                    const source = preparedNodes.find(({id}) => id === node.id);
-                    if (!source) {
+                renderNodePopupActions: ({node}) => {
+                    const url = preparedNodes.find(({id}) => id === node.id)?.url;
+                    if (!url) {
                         return null;
                     }
                     return (
-                        <Flex direction="column" gap={2}>
-                            {source.url ? (
-                                <Link href={source.url} target="_blank" rel="noopener noreferrer">
-                                    {source.title ?? source.id}
-                                </Link>
-                            ) : (
-                                source.title
-                            )}
-                            {nodeHasInfo(source) && (
-                                <OperationNodeInfo key={source.id} {...source} />
-                            )}
-                        </Flex>
+                        <Link
+                            href={url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            aria-label={node.name}
+                        >
+                            <Icon data={ArrowUpRightFromSquare} size={16} />
+                        </Link>
                     );
                 },
+                renderNodePopup: ({node, defaultContent}) => (
+                    <div key={node.id} className={block('popup')}>
+                        {defaultContent}
+                    </div>
+                ),
             }}
             timelineProps={{
                 items,

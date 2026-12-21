@@ -124,9 +124,15 @@ export const APP_PAGES: Array<HeaderItem> = [
         },
     },
     {
+        id: Page.DQ,
+        get name() {
+            return i18n('title_dq');
+        },
+    },
+    {
         id: Page.CHYT,
         get name() {
-            return i18n('title_cliques');
+            return i18n('title_chyt');
         },
     },
 ];

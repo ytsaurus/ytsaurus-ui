@@ -5,12 +5,17 @@ import {QueriesSidebar} from '@gravity-ui/querieskit/widgets/QueriesSidebar';
 import {QueriesHistoryList} from './QueriesHistoryList';
 
 import {
+    selectQueriesFilters,
     selectQueriesListMode,
     selectQueriesListTabs,
 } from '../../../store/selectors/query-tracker/queriesList';
 import {useDispatch, useSelector} from '../../../store/redux-hooks';
 import {DefaultQueriesListFilter, QueriesListMode} from '../../../types/query-tracker/queryList';
-import {applyListMode, resetQueryList} from '../../../store/actions/query-tracker/queriesList';
+import {
+    applyFilter,
+    applyListMode,
+    resetQueryList,
+} from '../../../store/actions/query-tracker/queriesList';
 
 import './index.scss';
 import {QueriesTutorialList} from './QueriesTutorialList';
@@ -67,6 +72,7 @@ export function QueriesList() {
     const useNewView = useSelector(selectSettingsQueryTrackerNewQueriesView);
     const activeTab = useSelector(selectQueriesListMode);
     const tabsList = useSelector(selectQueriesListTabs);
+    const {states, engines, executionModes} = useSelector(selectQueriesFilters);
     const isInitializedRef = useRef(false);
 
     useEffect(() => {
@@ -74,8 +80,15 @@ export function QueriesList() {
             isInitializedRef.current = true;
             dispatch(setFilter(DefaultQueriesListFilter[activeTab]));
             dispatch(resetQueryList());
+            return;
         }
-    }, [dispatch, activeTab]);
+        // Keep single selections and search when leaving QueriesKit, but discard its multi-selects.
+        if (!useNewView && (states || engines || executionModes)) {
+            dispatch(
+                applyFilter({states: undefined, engines: undefined, executionModes: undefined}),
+            );
+        }
+    }, [dispatch, activeTab, useNewView, states, engines, executionModes]);
 
     const handleTabSelect = (tabId: string) => {
         dispatch(applyListMode(tabId as QueriesListMode));
@@ -85,6 +98,8 @@ export function QueriesList() {
         return (
             <QueriesSidebar
                 className={b()}
+                tabLabels="auto"
+                tabLabelsBreakpoint={tabsList.length === 4 ? 420 : 320}
                 activeTab={activeTab}
                 onActiveTabChange={handleTabSelect}
                 tabs={tabsList.map((tab) => ({

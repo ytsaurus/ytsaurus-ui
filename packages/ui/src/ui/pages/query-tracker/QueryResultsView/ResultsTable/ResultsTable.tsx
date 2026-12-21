@@ -9,7 +9,7 @@ import {useQueryResultTableData} from './hooks/useQueryResultTableData';
 import {useDispatch} from '../../../../store/redux-hooks';
 import {patchQueryResultSettings} from '../../../../store/actions/query-tracker/queryResult';
 
-const settings = {
+export const resultFormatterSettings = {
     escapeWhitespace: false,
     decodeUTF8: false,
     showDecoded: false,
@@ -25,18 +25,15 @@ const settings = {
     },
 };
 
+export type ResultsTableProps = {
+    queryId: string;
+    resultIndex: number;
+    result: QueryResultReadyState;
+    onShowPreview: ShowPreviewCallback;
+};
+
 export const ResultsTable = React.memo(
-    function ResultsTable({
-        queryId,
-        resultIndex,
-        result,
-        onShowPreview,
-    }: {
-        queryId: string;
-        resultIndex: number;
-        result: QueryResultReadyState;
-        onShowPreview: ShowPreviewCallback;
-    }) {
+    function ResultsTable({queryId, resultIndex, result, onShowPreview}: ResultsTableProps) {
         const dispatch = useDispatch();
         const {results, columns, visibleColumns, transposed, startIndex} =
             useQueryResultTableData(result);
@@ -52,7 +49,7 @@ export const ResultsTable = React.memo(
         return (
             <YQLTable
                 format={formatResults}
-                formatterSettings={settings}
+                formatterSettings={resultFormatterSettings}
                 header={columns}
                 rows={results}
                 transpose={transposed}

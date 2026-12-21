@@ -44,6 +44,9 @@ export type QueriesListFilter = {
     from?: number;
     to?: number;
     state?: QueryStatus;
+    states?: QueryStatus[];
+    engines?: QueryEngine[];
+    executionModes?: Array<'run' | 'validate' | 'optimize'>;
     filter?: string;
     is_tutorial?: boolean;
 };

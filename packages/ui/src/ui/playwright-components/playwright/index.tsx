@@ -26,6 +26,23 @@ import '../../legacy-styles/legacy.scss';
 import '../../styles/redefinitions/redefinitions.scss';
 import '../../containers/App/App.scss';
 
+// Vite must bundle Monaco's worker entry points with their module dependencies.
+globalThis.MonacoEnvironment = {
+    getWorker(_id, label) {
+        if (label === 'json') {
+            return new Worker(
+                new URL('monaco-editor/language/json/json.worker.js', import.meta.url),
+                {
+                    type: 'module',
+                },
+            );
+        }
+        return new Worker(new URL('monaco-editor/editor/editor.worker.js', import.meta.url), {
+            type: 'module',
+        });
+    },
+};
+
 beforeMount(async ({App}) => {
     configure({lang: 'en'});
     configureUIFactory(defaultUIFactory);

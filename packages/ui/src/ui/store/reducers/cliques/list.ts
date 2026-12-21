@@ -15,7 +15,10 @@ export type CliqueListState = {
     data: {items?: Array<CliqueInfo>};
 };
 
-export type CliqueInfo = StrawberryListResponseItem['$attributes'] & {
+export type CliqueInfo = Omit<
+    NonNullable<StrawberryListResponseItem['$attributes']>,
+    'cpu_limit' | 'memory_limit'
+> & {
     alias: string;
 };
 

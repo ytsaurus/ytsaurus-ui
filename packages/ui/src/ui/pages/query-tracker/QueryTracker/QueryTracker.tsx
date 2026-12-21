@@ -22,6 +22,7 @@ import {useQueryACO} from '../QueryACO/useQueryACO';
 import cn from 'bem-cn-lite';
 
 import './QueryTracker.scss';
+import {QueryTabWorkspace} from './QueryTabWorkspace';
 import {QueryEditorSplit} from './QueryEditorSplit';
 import {selectFileEditor} from '../../../store/selectors/query-tracker/queryFilesForm';
 import {selectNavigationCluster} from '../../../store/selectors/query-tracker/queryNavigation';
@@ -29,7 +30,10 @@ import {setSettingByKey} from '../../../store/actions/settings';
 import {CellPreviewModal} from '../../../containers/CellPreviewModal/CellPreviewModal';
 import {SET_QUERY_PARAMS} from '../../../store/reducers/query-tracker/query-tracker-contants';
 import {RedirectConfirmModal} from '../../../components/RedirectConfirmModal';
-import {selectLastUserChoiceQueryEngine} from '../../../store/selectors/settings/settings-queries';
+import {
+    selectLastUserChoiceQueryEngine,
+    selectSettingsQueryTrackerNewQueriesView,
+} from '../../../store/selectors/settings/settings-queries';
 import i18n from './i18n';
 
 const b = cn('query-tracker-page');
@@ -47,7 +51,9 @@ type Props = {
 };
 
 const initialSizes = [20, 80];
-const minSize = 380; // see history list's cells size
+const legacyMinPaneWidth = 380;
+const minPaneWidth = 240;
+const maxPaneWidth = 480;
 
 function QueryPageDraft() {
     const dispatch = useDispatch();
@@ -112,6 +118,7 @@ export default function QueryTracker({match}: Props) {
     const {isQueriesListSidebarVisible, toggleQueriesListSideBarToggle} =
         useQueriesListSidebarToggle();
     const isQueryStateDirty = useSelector(selectIsQueryTextDirty);
+    const useNewView = useSelector(selectSettingsQueryTrackerNewQueriesView);
     const fileEditor = useSelector(selectFileEditor);
     usePreventUnload({shouldListen: isQueryStateDirty});
     const [sizes, setSize] = useState(initialSizes);
@@ -137,6 +144,15 @@ export default function QueryTracker({match}: Props) {
         loadQueryTrackerInfo();
     }, []);
 
+    const editor = (
+        <QueryEditorSplit
+            showToolbar={useNewView}
+            fileEditorFullWidth={fileEditor.isFullWidth}
+            fileEditorVisible={fileEditor.isOpen}
+            onStartQuery={goToCreatedQuery}
+        />
+    );
+
     return (
         <>
             <Switch>
@@ -148,15 +164,12 @@ export default function QueryTracker({match}: Props) {
                     className={b('container')}
                     direction={FlexSplitPane.HORIZONTAL}
                     onResizeEnd={setSize}
-                    minSize={minSize}
+                    minSize={useNewView ? minPaneWidth : legacyMinPaneWidth}
+                    firstPaneMaxSize={useNewView ? maxPaneWidth : undefined}
                     getInitialSizes={getSize}
                 >
-                    {isQueriesListSidebarVisible && <LazyQueriesList />}
-                    <QueryEditorSplit
-                        fileEditorFullWidth={fileEditor.isFullWidth}
-                        fileEditorVisible={fileEditor.isOpen}
-                        onStartQuery={goToCreatedQuery}
-                    />
+                    <>{isQueriesListSidebarVisible && <LazyQueriesList />}</>
+                    {useNewView ? <QueryTabWorkspace>{editor}</QueryTabWorkspace> : editor}
                 </FlexSplitPane>
             </QueriesPooling>
             <CellPreviewModal />

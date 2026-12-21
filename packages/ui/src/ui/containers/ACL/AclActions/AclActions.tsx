@@ -4,6 +4,7 @@ import React, {Component} from 'react';
 import {Flex} from '@gravity-ui/uikit';
 
 import ErrorBoundary from '../../../containers/ErrorBoundary/ErrorBoundary';
+import UIFactory from '../../../UIFactory';
 import {isIdmAclAvailable} from '../../../config';
 import {AclMode, IdmObjectType} from '../../../constants/acl';
 import {type IdmKindType} from '../../../utils/acl/acl-types';
@@ -96,7 +97,18 @@ export class AclActions extends Component<Props> {
             nodeType,
         } = this.props;
 
+        const {renderPathActions} = UIFactory.getAclApi();
         const isMainPermissionsMode = !aclMode || aclMode === AclMode.MAIN_PERMISSIONS;
+        const pathActions =
+            isMainPermissionsMode &&
+            idmKind === IdmObjectType.PATH &&
+            renderPathActions?.({
+                cluster,
+                path,
+                nodeType,
+                reload: () => loadAclData({path, idmKind}),
+            });
+
         const allowAddGroup =
             aclMode === AclMode.ROW_GROUPS_PERMISSIONS ||
             aclMode === AclMode.COLUMN_GROUPS_PERMISSIONS;
@@ -104,7 +116,11 @@ export class AclActions extends Component<Props> {
         return (
             <ErrorBoundary>
                 {idmKind !== IdmObjectType.UI_EFFECTIVE_ACL && (
-                    <Flex className={block(null, className)} gap={4}>
+                    <Flex
+                        className={block(null, className)}
+                        gap={4}
+                        wrap={pathActions ? 'wrap' : undefined}
+                    >
                         <React.Fragment>
                             <RequestPermissions
                                 aclMode={aclMode}
@@ -151,6 +167,7 @@ export class AclActions extends Component<Props> {
                                     cancelUpdateAcl={cancelUpdateAcl}
                                 />
                             )}
+                            {pathActions}
                             {isIdmAclAvailable() && allowAddGroup && (
                                 <AddGroupButton
                                     loadAclDataFn={() => loadAclData({path, idmKind})}

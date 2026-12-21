@@ -9,16 +9,16 @@ import {
 
 const creationResources: Record<CliqueFamily, CreationResourceNames> = {
     chyt: {cpu: 'instance_cpu', memory: 'instance_total_memory'},
+    dq: {cpu: 'cpu_limit', memory: 'memory_limit'},
 };
 
 export async function loadCreationOptions(
     cluster: string,
-    isAdmin: boolean,
     cancelToken: CancelToken,
     family: CliqueFamily,
 ): Promise<CreationOptions> {
     const api = getCliqueApi(family);
-    const requestOptions = {isAdmin, cancelToken, skipErrorToast: true};
+    const requestOptions = {cancelToken, skipErrorToast: true};
     const {commands} = await api('describe', cluster, {}, requestOptions);
     if (!commands.some(({name}) => name === 'describe_default_options')) {
         return {};

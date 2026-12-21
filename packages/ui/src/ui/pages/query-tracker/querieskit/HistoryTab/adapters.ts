@@ -2,24 +2,12 @@ import {type QueryHistoryRow, type QueryListItem} from '@gravity-ui/querieskit';
 import moment from 'moment';
 
 import {type QueryItem} from '../../../../types/query-tracker/api';
-import {QueryStatus} from '../../../../types/query-tracker';
+import {QUERY_STATUS_MAP} from '../queryStatus';
 import {QueriesListMode} from '../../../../types/query-tracker/queryList';
 import {makeQueryUrl} from '../../../../utils/app-url/makeQueryUrl';
 import {QueryEngine, QueryEnginesNames} from '../../../../../shared/constants/engines';
 
 export type HistoryItem = QueryHistoryRow;
-
-const QUERY_STATUS_MAP: Record<QueryStatus, QueryHistoryRow['status']> = {
-    [QueryStatus.DRAFT]: 'draft',
-    [QueryStatus.PENDING]: 'running',
-    [QueryStatus.RUNNING]: 'running',
-    [QueryStatus.COMPLETING]: 'running',
-    [QueryStatus.FAILING]: 'running',
-    [QueryStatus.ABORTING]: 'running',
-    [QueryStatus.COMPLETED]: 'completed',
-    [QueryStatus.FAILED]: 'failed',
-    [QueryStatus.ABORTED]: 'aborted',
-};
 
 function getPreviewLineNumber(query: string | undefined, search: string | undefined) {
     if (!query || !search) {

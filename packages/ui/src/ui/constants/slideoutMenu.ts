@@ -1,3 +1,5 @@
+import {GraphNode} from '@gravity-ui/icons';
+
 import accountsIcon from '../assets/img/svg/page-accounts.svg';
 import componentIcon from '../assets/img/svg/page-components.svg';
 import dashboardIcon from '../assets/img/svg/page-dashboard.svg';
@@ -35,6 +37,7 @@ export const PAGES_WITH_ICONS = [
     {id: Page.VERSIONS, icon: versionsIcon},
     {id: Page.QUERIES, icon: pageQueries},
     {id: Page.CHYT, icon: pageChyt},
+    {id: Page.DQ, icon: GraphNode},
 ];
 
 export const PAGE_ICONS_BY_ID = PAGES_WITH_ICONS.reduce(

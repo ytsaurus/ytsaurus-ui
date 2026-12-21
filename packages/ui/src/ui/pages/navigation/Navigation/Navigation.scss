@@ -1,6 +1,24 @@
 .navigation {
     min-width: 1200px;
 
+    &_mode_annotation {
+        display: flex;
+        flex-direction: column;
+        height: calc(100vh - var(--app-header-height) - var(--app-footer-height));
+
+        .navigation__header {
+            flex-shrink: 0;
+        }
+
+        .navigation__main,
+        .navigation__viewer_mode_annotation {
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+            min-height: 0;
+        }
+    }
+
     &_error {
         display: flex;
         flex-direction: column;
@@ -22,10 +40,6 @@
         &_mode_mount_config {
             padding-top: 10px;
         }
-    }
-
-    &__description {
-        padding: 10px 0;
     }
 
     &__warning,
@@ -153,12 +167,18 @@
         margin-left: 15px;
     }
 
-    &__edit-metadata {
-        height: 0px;
-        text-align: right;
+    &__tabs {
+        overflow-x: auto;
     }
 
-    &__edit-metadata-btn {
-        margin-top: 6px;
+    &__tabs .tabs__right-content {
+        align-self: flex-start;
+        padding-top: 6px;
+    }
+
+    &__tab-actions {
+        display: flex;
+        align-items: center;
+        gap: var(--g-spacing-2);
     }
 }

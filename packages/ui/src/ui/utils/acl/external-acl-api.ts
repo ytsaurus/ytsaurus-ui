@@ -27,7 +27,15 @@ import {
 } from './acl-types';
 import {type PreparedApprover} from '../../store/selectors/acl/acl';
 
+export interface PathAclActionsProps {
+    cluster: string;
+    path: string;
+    nodeType?: string;
+    reload: () => void;
+}
+
 export interface AclApi {
+    renderPathActions?(props: PathAclActionsProps): React.ReactNode;
     isAllowed: boolean;
     groups: {
         allowDelete: boolean;

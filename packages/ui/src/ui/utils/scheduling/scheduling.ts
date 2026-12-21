@@ -1,9 +1,11 @@
 import find_ from 'lodash/find';
 import indexOf_ from 'lodash/indexOf';
+import isEmpty_ from 'lodash/isEmpty';
 import map_ from 'lodash/map';
 import reduce_ from 'lodash/reduce';
 
 import ypath from '../../common/thor/ypath';
+import {type EditJsonProps} from '../../components/EditJsonWithPreview/EditJsonWithPreview';
 import {ROOT_POOL_NAME} from '../../constants/scheduling';
 import {type OperationInfo, type PoolInfo} from '../../store/selectors/scheduling/scheduling-pools';
 import {attachTreeLeaves, prepareTree} from '../../common/hammer/tree-list';
@@ -110,25 +112,17 @@ function getResourceLimit(pool: PoolTreeNode | undefined, limitKey: string): num
     return isNaN(value) ? '' : value;
 }
 
-function prepareValueDetails(pool: PoolTreeNode | undefined, path: string) {
-    if (!pool) {
-        return {};
-    }
+function getPoolResourceLimit(pool: PoolTreeNode, path: string) {
+    const value = Number(getPoolResourceValue(pool, path));
 
-    const value = Number(ypath.getValue(pool, path));
-    const childrenSum = prepareMinGuaranteed(pool, path);
-
-    return {
-        value: isNaN(value) ? undefined : value,
-        childrenSum: isNaN(childrenSum!) ? undefined : childrenSum,
-    };
+    return isNaN(value) ? undefined : value;
 }
 
 function prepareMinGuaranteed(pool?: PoolTreeNode, path = '') {
     const res = reduce_(
         pool?.children,
         (sum, item) => {
-            const tmp = Number(ypath.getValue(item, path) || 0);
+            const tmp = Number(getPoolResourceValue(item, path) || 0);
             return isNaN(tmp) ? sum : tmp + firstValidNumber(sum, 0)!;
         },
         NaN,
@@ -198,7 +192,10 @@ export interface PoolEditorFormValues {
     otherSettings: {
         forbidImmediateOperations: boolean;
         fifoSortParams: Array<string>;
+    };
+    ephemeralSubpools: {
         createEphemeralSubpools: boolean;
+        config: EditJsonProps['value'];
     };
 }
 
@@ -207,9 +204,34 @@ export type PoolIntegralResourceType = keyof typeof POOL_INTEGRAL_GUARANTEE_FIEL
 export type PoolGeneralResourceType = keyof typeof POOL_GENERAL_TYPE_TO_ATTRIBUTE;
 export type PoolResourceType = keyof typeof POOL_RESOURCE_TYPE_TO_ATTRIBUTE;
 
+function getPoolResourceValue(pool: PoolTreeNode, path: string): number | undefined {
+    // Listing the parent in Cypress may require read permissions the pool editor lacks.
+    if (isEmpty_(pool.cypressAttributes)) {
+        switch (path) {
+            case POOL_STRONG_RESOURCE_TYPE_TO_ATTRIBUTE.gpuStrong:
+                return pool.resources?.gpu?.min;
+            case POOL_STRONG_RESOURCE_TYPE_TO_ATTRIBUTE.cpuStrong:
+                return pool.resources?.cpu?.min;
+            case POOL_STRONG_RESOURCE_TYPE_TO_ATTRIBUTE.memoryStrong:
+                return pool.resources?.user_memory?.min;
+        }
+    }
+
+    return ypath.getValue(pool.cypressAttributes, '/' + path);
+}
+
 export function getPoolResourceInfo(pool: PoolTreeNode, type: PoolResourceType) {
-    const path = '/cypressAttributes/' + POOL_RESOURCE_TYPE_TO_ATTRIBUTE[type];
-    return prepareValueDetails(pool, path);
+    const path = POOL_RESOURCE_TYPE_TO_ATTRIBUTE[type];
+
+    // Orchid reports the full guarantee, including quota assigned to unloaded children.
+    if (isEmpty_(pool.cypressAttributes) && pool.children.some((child) => child.incomplete)) {
+        return {value: undefined, childrenSum: undefined};
+    }
+
+    return {
+        value: getPoolResourceLimit(pool, path),
+        childrenSum: prepareMinGuaranteed(pool, path),
+    };
 }
 
 export interface InitialPoolResourceInfo {
@@ -225,9 +247,9 @@ export function getPoolResourceInitialValue(
     if (!pool) {
         return {};
     }
-    const {value} = getPoolResourceInfo(pool, type);
+
     return {
-        limit: value,
+        limit: getPoolResourceLimit(pool, POOL_RESOURCE_TYPE_TO_ATTRIBUTE[type]),
         source: allowSource ? pool.parent : undefined,
     };
 }
@@ -290,7 +312,16 @@ export function getInitialValues(
         otherSettings: {
             forbidImmediateOperations: ypath.getBoolean(editItem, '/forbidImmediateOperations'),
             fifoSortParams: ypath.getValue(editItem, '/fifoSortParams'),
+        },
+        ephemeralSubpools: {
             createEphemeralSubpools: ypath.getBoolean(editItem, '/createEphemeralSubpools'),
+            config: {
+                value: JSON.stringify(
+                    ypath.getValue(editItem, '/cypressAttributes/ephemeral_subpool_config'),
+                    null,
+                    2,
+                ),
+            },
         },
     };
 }

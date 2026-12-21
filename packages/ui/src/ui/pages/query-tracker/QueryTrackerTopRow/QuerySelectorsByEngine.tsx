@@ -1,5 +1,6 @@
 import React, {type FC, useEffect, useMemo} from 'react';
 import {QueryEngine} from '../../../../shared/constants/engines';
+import i18n from '../QueryEditor/QueryEditorView/i18n';
 import {QueryCliqueSelector} from './QueryCliqueSelector';
 import {useDispatch, useSelector} from '../../../store/redux-hooks';
 import {
@@ -27,7 +28,7 @@ import {
 
 const block = cn('yt-query-selector-by-engine');
 
-export const QuerySelectorsByEngine: FC = () => {
+export const QuerySelectorsByEngine: FC<{toolbar?: boolean}> = ({toolbar}) => {
     const dispatch = useDispatch();
     const cliqueMap = useSelector(selectCliqueMap);
     const cliqueLoading = useSelector(selectCliqueLoading);
@@ -75,7 +76,8 @@ export const QuerySelectorsByEngine: FC = () => {
         return (
             <Select
                 className={block('version')}
-                size="l"
+                size={toolbar ? 'm' : 'l'}
+                view={toolbar ? 'clear' : undefined}
                 options={options}
                 value={effectiveYqlVersion ? [effectiveYqlVersion] : undefined}
                 onUpdate={handleYqlVersionChange}
@@ -88,11 +90,12 @@ export const QuerySelectorsByEngine: FC = () => {
 
         return (
             <QueryCliqueSelector
+                toolbar={toolbar}
                 loading={cliqueLoading}
                 cliqueList={cliqueList}
                 value={settings.discovery_group}
                 onChange={handlePathChange}
-                placeholder="Discovery path"
+                placeholder={toolbar ? i18n('field_discovery-path') : 'Discovery path'}
             />
         );
     }
@@ -107,6 +110,7 @@ export const QuerySelectorsByEngine: FC = () => {
 
         return (
             <QueryCliqueSelector
+                toolbar={toolbar}
                 loading={cliqueLoading}
                 cliqueList={cliqueList}
                 value={cliqueToDisplay}

@@ -23,7 +23,7 @@ export function useCliquesList() {
     ]);
 
     const {cliques, isCliquesLoading} = useChytFetchQuery(
-        ['list', cluster, {attributes: [...attributesSet]}, {isAdmin}],
+        ['list', cluster, {attributes: [...attributesSet]}, {}, isAdmin],
         {
             selectFromResult: (state) => ({
                 cliques:

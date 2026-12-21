@@ -34,6 +34,7 @@ export type AclKindState = {
     inheritAcl?: boolean;
 
     bossApproval: PreparedRole | undefined;
+    denyAgentAccess: PreparedRole | undefined;
     disableAclInheritance: boolean | PreparedRole | undefined;
     disableInheritanceResponsible: boolean | PreparedRole | undefined;
     auditors: Array<PreparedRole> | undefined;
@@ -62,6 +63,7 @@ const ephemeralState: AclKindState = {
     rowGroups: undefined,
     inheritAcl: undefined,
     bossApproval: undefined,
+    denyAgentAccess: undefined,
     disableAclInheritance: false,
     disableInheritanceResponsible: false,
     auditors: [],
@@ -201,6 +203,7 @@ export type AclActionType =
               | 'objectPermissions'
               | 'columnGroups'
               | 'userPermissions'
+              | 'denyAgentAccess'
               | 'disableAclInheritance'
               | 'bossApproval'
               | 'disableInheritanceResponsible'
