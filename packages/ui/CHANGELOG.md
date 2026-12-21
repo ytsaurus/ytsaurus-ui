@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.39.1](https://github.com/ytsaurus/ytsaurus-ui/compare/ui-v3.39.0...ui-v3.39.1) (2026-12-21)
+
+
+### Bug Fixes
+
+* fix for build ([ab39711](https://github.com/ytsaurus/ytsaurus-ui/commit/ab39711a57378e45d70c0f64db01a11c3e497ed1))
+
 ## [3.39.0](https://github.com/ytsaurus/ytsaurus-ui/compare/ui-v3.38.0...ui-v3.39.0) (2026-12-21)
 
 
