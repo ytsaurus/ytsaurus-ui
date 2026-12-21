@@ -36,6 +36,7 @@ const config: StorybookConfig = {
                 },
             },
             resolve: {
+                preserveSymlinks: true,
                 alias: {
                     'bignumber.js': bignumberBundleEntry,
                 },

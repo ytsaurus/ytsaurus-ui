@@ -11,9 +11,9 @@ build/
 
 # No need for tests and docs inside image
 tests
-deploy/nginx/includes/dev-locations.conf
-deploy/nginx/farm-preview.example
-deploy/nginx/yt.dataui.conf.example
+deploy/nginx/*
+!deploy/nginx/nginx.conf
+!deploy/nginx/sites-enabled/
 docs
 **/__mocks__
 **/*.asciidoc

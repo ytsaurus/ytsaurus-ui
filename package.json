@@ -18,8 +18,11 @@
   "scripts": {
     "prepare": "husky",
     "lint": "lerna run lint",
-    "postinstall": "npm_config_legacy_peer_deps=false NX_DAEMON=false lerna run deps:install --ignore custom-ytsaurus-ui.example",
-    "test": "lerna run test"
+    "postinstall": "node scripts/local-packages.mjs setup packages/ui",
+    "test": "lerna run test",
+    "deps:install": "npm ci",
+    "deps:ci": "CHECK_LOCAL_DEPS=1 npm run deps:install",
+    "deps:ytsaurus": "node scripts/local-packages.mjs install packages/ui"
   },
   "nano-staged": {
     "*.{scss}": [

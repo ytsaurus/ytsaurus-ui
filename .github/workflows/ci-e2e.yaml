@@ -64,7 +64,8 @@ jobs:
       - name: Build UI
         uses: docker/build-push-action@v7
         with:
-          context: packages/ui
+          context: .
+          file: packages/ui/Dockerfile
           load: true
           tags: |
             ${{ steps.image.outputs.nightly }}

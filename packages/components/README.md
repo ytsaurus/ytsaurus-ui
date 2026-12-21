@@ -207,3 +207,20 @@ Locally: **`npm run storybook`** (port **6006**). If **`npm run build:storybook`
 ## `theme-default.scss`
 
 **`theme-default/theme-default.scss`** at the package root is used by **Storybook** and **Playwright** in this repo only and is **not** part of the published npm bundle (`files` in `package.json`). Configure Gravity UI theming in your own app.
+
+## Local dependencies
+
+Local YTsaurus libraries are linked through relative `file:` dependencies.
+Keep their sibling directories when checking out or mounting `components`.
+Run `npm run deps:install` in this directory to install its own dependencies.
+
+`npm run storybook` reads component sources and updates the preview when they
+change. It does not need `npm pack` or a pre-existing `build` directory. The
+current helper and JavaScript wrapper packages expose their `lib` files directly.
+Use `npm run build` to generate the library output consumed by applications.
+To update an application, stop its dev server, run its `deps:ytsaurus` command,
+and restart it.
+
+TypeScript and Storybook preserve dependency symlink paths so local packages
+resolve correctly. Component visual tests use the existing CommonJS plugin;
+their Docker wrapper mounts the sibling package directories as well.

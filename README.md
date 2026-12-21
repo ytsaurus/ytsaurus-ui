@@ -17,3 +17,20 @@ The repository contains code related to UI for [YTsaurus platform](https://ytsau
 - to release new version of a changed package your PR should contain at least one `fix`/`feat`/`BREAKING_CHANGES` commit
 - CHANGELOG.md files are automatically generated from titles of `fix`/`feat`/`BREAKING_CHANGES` commits, so they should have short clear descriptions
 
+## Local libraries
+
+Run these commands from the repository root:
+
+| Command                 | Purpose                                                                                              |
+| ----------------------- | ---------------------------------------------------------------------------------------------------- |
+| `npm run deps:install`  | Install dependencies and prepare local libraries.                                                    |
+| `npm run deps:ytsaurus` | Update local libraries used by the UI.                                                               |
+| `npm run deps:ci`       | Perform a clean installation and check for unexpected changes to third-party dependencies, as in CI. |
+
+After changing a library, stop the UI dev server, run `npm run deps:ytsaurus`,
+and restart the server. Do this before a production build as well.
+
+For independent library development, use the commands in that library's README.
+
+To build the Docker image, run `npm run docker:build` from `packages/ui`.
+The Docker build includes local libraries automatically.
