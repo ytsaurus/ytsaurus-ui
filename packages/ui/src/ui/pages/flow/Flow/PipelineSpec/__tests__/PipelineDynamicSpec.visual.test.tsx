@@ -791,19 +791,24 @@ test('PipelineDynamicSpec: create conflict keeps the draft without fallback Set'
     expect(calls).toEqual(['patch']);
 });
 
-test('PipelineDynamicSpec: completes an absent field in a nested computation', async ({
-    mount,
-    page,
-    router,
-}) => {
-    await router.use(dynamicSpecHandler());
-    await mount(<PipelineDynamicSpecStories.Patches />);
-    await page.getByRole('button', {name: 'Edit dynamic specification'}).click();
-    await replaceEditorContent(page, '{"computations":{"noop":{}}}');
-    for (let i = 0; i < 3; i++) await page.keyboard.press('ArrowLeft');
-    await page.keyboard.press('Control+Space');
-    await expect(page.getByRole('listitem', {name: /max_keys_per_batch/})).toBeVisible();
-});
+for (const [field, draft, closingBraces] of [
+    ['max_keys_per_batch', '{"computations":{"noop":{}}}', 3],
+    ['desired_partition_count', '{"computations":{"noop":{"parameters":{}}}}', 4],
+] as const) {
+    test(`PipelineDynamicSpec: completes absent ${field} in a nested computation`, async ({
+        mount,
+        page,
+        router,
+    }) => {
+        await router.use(dynamicSpecHandler());
+        await mount(<PipelineDynamicSpecStories.Patches />);
+        await page.getByRole('button', {name: 'Edit dynamic specification'}).click();
+        await replaceEditorContent(page, draft);
+        for (let i = 0; i < closingBraces; i++) await page.keyboard.press('ArrowLeft');
+        await page.keyboard.press('Control+Space');
+        await expect(page.getByRole('listitem', {name: new RegExp(field)})).toBeVisible();
+    });
+}
 
 test('PipelineDynamicSpec: older patch controllers can edit values but cannot remove fields', async ({
     mount,

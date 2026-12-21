@@ -145,6 +145,28 @@ export function dynamicSpecHandler(
         if (flow_command === 'get-supported-features') return Response.json(supportedFeatures);
         if (flow_command === 'get-pipeline-dynamic-spec-schema') {
             return Response.json({
+                definitions: {
+                    '0': {
+                        properties: {
+                            desired_partition_count: {type: 'integer', 'x-flow-removable': true},
+                        },
+                    },
+                },
+                allOf: [
+                    {
+                        properties: {
+                            computations: {
+                                properties: {
+                                    noop: {
+                                        properties: {
+                                            parameters: {allOf: [{$ref: '#/definitions/0'}]},
+                                        },
+                                    },
+                                },
+                            },
+                        },
+                    },
+                ],
                 type: 'object',
                 properties: {
                     computations: {
