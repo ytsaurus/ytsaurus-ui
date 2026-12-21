@@ -22,7 +22,7 @@ import {
 } from '../../selectors/query-tracker/queryAco';
 import {setSettingByKey} from '../settings';
 import {type CancelTokenSource} from 'axios';
-import {JSONSerializer} from '../../../common/yt-api';
+import {JSONSerializer, yqlWebJsonSerializer} from '../../../common/yt-api';
 import {createTablePrompt} from '../../../pages/query-tracker/Navigation/helpers/createTableSelect';
 import {selectQueryResultGlobalSettings} from '../../selectors/query-tracker/queryResult';
 import {convertSettingsTypes} from '../../../utils/query-tracker/convertSettingsTypes';
@@ -327,7 +327,7 @@ export function readQueryResults({
                     },
                 },
             },
-            setup: {...getQTApiSetup(), JSONSerializer},
+            setup: {...getQTApiSetup(), JSONSerializer: yqlWebJsonSerializer},
             cancellation,
         })) as QueryResult;
         return {...result, rows: mapQueryRowNames(result.rows)};
