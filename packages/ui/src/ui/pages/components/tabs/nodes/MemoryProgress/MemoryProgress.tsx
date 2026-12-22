@@ -1,22 +1,17 @@
 import React from 'react';
 import cn from 'bem-cn-lite';
-import {type ConnectedProps, connect} from 'react-redux';
-
-import map_ from 'lodash/map';
-
 import {Progress} from '@gravity-ui/uikit';
+import {Tooltip} from '@ytsaurus/components';
 
 import hammer from '../../../../../common/hammer';
-import {Tooltip} from '@ytsaurus/components';
+import {useSelector} from '../../../../../store/redux-hooks';
 import {selectSettingsData} from '../../../../../store/selectors/settings/settings-base';
-import {type RootState} from '../../../../../store/reducers';
 
 import './MemoryProgress.scss';
 
 const block = cn('nodes-memory');
 
 type MemoryProgressProps = {
-    // from parent
     memoryText: string;
     memoryData?: Array<MemoryData>;
 };
@@ -28,24 +23,19 @@ type MemoryData = {
     rawData?: {used?: number; limit?: number};
 };
 
-type ReduxProps = ConnectedProps<typeof connector>;
+const MemoryProgress = ({memoryText, memoryData = []}: MemoryProgressProps) => {
+    const showAll = useSelector(
+        (state) => selectSettingsData(state)['global::components::memoryPopupShowAll'],
+    );
 
-class MemoryProgress extends React.Component<MemoryProgressProps & ReduxProps> {
-    progress = React.createRef();
+    const renderItem = (item: MemoryData) => {
+        const {used, limit} = item.rawData ?? {};
 
-    renderProgress() {
-        const {memoryText, memoryData = []} = this.props;
+        if (!showAll && !used) {
+            return null;
+        }
 
-        return <Progress stack={memoryData} text={memoryText} />;
-    }
-
-    renderItem(item: MemoryData) {
-        const {showAll} = this.props;
-        const rawDataUsed = item.rawData?.used;
-        const rawDataLimit = item.rawData?.limit;
-        const rawDataLimitIsNumber = typeof rawDataLimit === 'number';
-
-        return !showAll && !rawDataUsed ? null : (
+        return (
             <li key={item.name} className={block('category')}>
                 <div className={block('category-legend')}>
                     <div
@@ -57,43 +47,27 @@ class MemoryProgress extends React.Component<MemoryProgressProps & ReduxProps> {
                     </strong>
                 </div>
                 <div className={block('category-data')}>
-                    <span>{hammer.format['Bytes'](rawDataUsed)}</span>
-                    {rawDataLimitIsNumber && ' / '}
-                    {rawDataLimitIsNumber && <span>{hammer.format['Bytes'](rawDataLimit)}</span>}
+                    <span>{hammer.format['Bytes'](used)}</span>
+                    {typeof limit === 'number' && ' / '}
+                    {typeof limit === 'number' && <span>{hammer.format['Bytes'](limit)}</span>}
                 </div>
             </li>
         );
-    }
-
-    renderPopupContent() {
-        const {memoryData} = this.props;
-
-        return (
-            memoryData?.length! > 0 && (
-                <div className={block('popup', 'tooltip-content')}>
-                    <ul className={block('content')}>
-                        {map_(memoryData, (item) => this.renderItem(item))}
-                    </ul>
-                </div>
-            )
-        );
-    }
-
-    override render() {
-        return (
-            <Tooltip className={block()} content={this.renderPopupContent()} placement={'auto'}>
-                <div>{this.renderProgress()}</div>
-            </Tooltip>
-        );
-    }
-}
-
-const mapStateToProps = (state: RootState) => {
-    return {
-        showAll: selectSettingsData(state)['global::components::memoryPopupShowAll'],
     };
+
+    const content = memoryData.length > 0 && (
+        <div className={block('popup', 'tooltip-content')}>
+            <ul className={block('content')}>{memoryData.map(renderItem)}</ul>
+        </div>
+    );
+
+    return (
+        <Tooltip className={block()} content={content} placement="auto">
+            <div>
+                <Progress stack={memoryData} text={memoryText} />
+            </div>
+        </Tooltip>
+    );
 };
 
-const connector = connect(mapStateToProps);
-
-export default connector(MemoryProgress);
+export default MemoryProgress;
