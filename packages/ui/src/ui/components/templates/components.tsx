@@ -9,6 +9,7 @@ import map_ from 'lodash/map';
 
 import {Link, Progress} from '@gravity-ui/uikit';
 
+import {NodeMemoryBar} from './components/nodes/NodeMemoryBar/NodeMemoryBar';
 import templates from '../../components/templates/utils';
 import {type Node, type TabletSlotState} from '../../store/reducers/components/nodes/nodes/node';
 
@@ -164,11 +165,7 @@ templates.add<Node>('components/nodes', {
 
         return (
             <div onMouseEnter={onMouseEnterHandler} onMouseLeave={onMemoryProgressMouseLeave}>
-                <Progress
-                    value={item.memoryProgress}
-                    text={item.memoryText}
-                    stack={item.memoryData}
-                />
+                <NodeMemoryBar node={item} />
             </div>
         );
     },

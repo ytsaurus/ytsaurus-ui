@@ -4,7 +4,9 @@ import {Progress} from '@gravity-ui/uikit';
 import {Tooltip} from '@ytsaurus/components';
 
 import hammer from '../../../../../common/hammer';
+import {useNodeMemoryStack} from '../../../../../hooks/use-node-memory-stack';
 import {useSelector} from '../../../../../store/redux-hooks';
+import {type Node} from '../../../../../store/reducers/components/nodes/nodes/node';
 import {selectSettingsData} from '../../../../../store/selectors/settings/settings-base';
 
 import './MemoryProgress.scss';
@@ -13,23 +15,17 @@ const block = cn('nodes-memory');
 
 type MemoryProgressProps = {
     memoryText: string;
-    memoryData?: Array<MemoryData>;
+    memoryData?: Node['memoryData'];
 };
 
-type MemoryData = {
-    color: string;
-    name: string;
-    value: number;
-    rawData?: {used?: number; limit?: number};
-};
-
-const MemoryProgress = ({memoryText, memoryData = []}: MemoryProgressProps) => {
+const MemoryProgress = ({memoryText, memoryData}: MemoryProgressProps) => {
     const showAll = useSelector(
         (state) => selectSettingsData(state)['global::components::memoryPopupShowAll'],
     );
+    const stack = useNodeMemoryStack(memoryData) ?? [];
 
-    const renderItem = (item: MemoryData) => {
-        const {used, limit} = item.rawData ?? {};
+    const renderItem = (item: (typeof stack)[number]) => {
+        const {used, limit} = item.rawData;
 
         if (!showAll && !used) {
             return null;
@@ -55,16 +51,16 @@ const MemoryProgress = ({memoryText, memoryData = []}: MemoryProgressProps) => {
         );
     };
 
-    const content = memoryData.length > 0 && (
+    const content = stack.length > 0 && (
         <div className={block('popup', 'tooltip-content')}>
-            <ul className={block('content')}>{memoryData.map(renderItem)}</ul>
+            <ul className={block('content')}>{stack.map(renderItem)}</ul>
         </div>
     );
 
     return (
         <Tooltip className={block()} content={content} placement="auto">
             <div>
-                <Progress stack={memoryData} text={memoryText} />
+                <Progress stack={stack} text={memoryText} />
             </div>
         </Tooltip>
     );
