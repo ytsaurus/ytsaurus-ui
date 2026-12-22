@@ -17,7 +17,6 @@ function replaceNbsps(str: string) {
 
 class QueryTrackerPage extends BasePage {
     readonly newQueryButton = this.page.getByTestId('new-query-btn');
-    readonly runQueryButton = this.page.getByTestId('qt-run');
     readonly queryEditor = this.page.locator('.monaco-editor').nth(0);
 
     async fillQueryEditor(lines: string[]) {
@@ -59,10 +58,6 @@ class QueryTrackerPage extends BasePage {
 
     async isQueryResultTableHide() {
         await expect(this.page.locator('.query-result-table')).toBeHidden();
-    }
-
-    async clickOnRunQuery() {
-        await this.runQueryButton.click();
     }
 
     async getQueryText() {
@@ -170,6 +165,23 @@ test('@QueryTracker: Cyrillic in Yson query result is decoded correctly', async 
     for (const title of YSON_CYRILLIC_TITLES) {
         await expect(resultTable).toContainText(title);
     }
+});
+
+test('@QueryTracker: Cyrillic in a truncated Utf8 result', async ({page}) => {
+    test.slow();
+
+    const queryId = process.env.E2E_TRUNCATED_UTF8_QUERY_ID;
+    test.skip(!queryId, 'E2E_TRUNCATED_UTF8_QUERY_ID is missing (re-run e2e:localmode:init)');
+
+    await page.goto(makeClusterUrl(`queries/${queryId}`));
+
+    const queryTrackerPage = new QueryTrackerPage({page});
+    await queryTrackerPage.verifyQueryResultTable();
+
+    const result = page.locator('.query-result-table');
+    await expect(result).toContainText('Привет, мир!');
+    await result.getByText('Привет, мир!').hover();
+    await expect(result.getByTestId('query:reqult:show-preview')).toBeVisible();
 });
 
 test.describe('@QueryTracker: Suggest scenarios', () => {

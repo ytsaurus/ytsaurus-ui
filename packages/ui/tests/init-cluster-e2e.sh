@@ -298,6 +298,10 @@ if [ "${SKIP_QUERIES}" != "true" ]; then
     echo -n E2E_YSON_CYRILLIC_QUERY_ID= >>./e2e-env.tmp
     yt start-query yql 'SELECT id, titles FROM ui.`'${E2E_DIR}'/tmp/yson-cyrillic-table`;' \
         --annotations '{title="e2e-yson-cyrillic-titles"}' >>./e2e-env.tmp
+    truncated_text=$(printf 'Привет, мир! %.0s' {1..200})
+    echo -n E2E_TRUNCATED_UTF8_QUERY_ID= >>./e2e-env.tmp
+    yt start-query yql "SELECT \"${truncated_text}\"u AS instruct;" \
+        --annotations '{title="e2e-truncated-utf8"}' >>./e2e-env.tmp
     yt vanilla --spec '{"title" = "YQL operation (501 - 🚧 - 5 - try to join ozon, 68f0b53b787fdd313c1e780c by mied) тест";"tasks" = {"main" = {"job_count" = 1;"command" = "sleep 10";}}}' --async
 fi
 
