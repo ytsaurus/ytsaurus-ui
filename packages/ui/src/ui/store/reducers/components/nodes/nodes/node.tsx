@@ -5,13 +5,13 @@ import map_ from 'lodash/map';
 import pickBy_ from 'lodash/pickBy';
 import reduce_ from 'lodash/reduce';
 import sortBy_ from 'lodash/sortBy';
+import sumBy_ from 'lodash/sumBy';
 import union_ from 'lodash/union';
 import values_ from 'lodash/values';
 import without_ from 'lodash/without';
 
 import ypath from '../../../../../common/thor/ypath';
 import hammer from '../../../../../common/hammer';
-import {SERIE_COLORS, getSerieColor} from '../../../../../constants/colors';
 import {type FIX_MY_TYPE, type YTError} from '../../../../../types/index';
 import {computeProgress, progressText} from '../../../../../utils/progress';
 import {type MaintenanceRequestInfo} from '../../../../../store/actions/components/node-maintenance-modal';
@@ -94,10 +94,6 @@ export class Node {
         };
     }
 
-    static getColor(index: number) {
-        return getSerieColor(index);
-    }
-
     alertCount?: number;
     alerts?: YTError[];
     banMessage?: string;
@@ -125,7 +121,11 @@ export class Node {
     lastSeenTime!: string;
     locations!: FIX_MY_TYPE[];
     memory: FIX_MY_TYPE;
-    memoryData?: Array<{color: string; name: string; value: number}>;
+    memoryData?: Array<{
+        name: string;
+        value: number;
+        rawData: {used?: number; limit?: number};
+    }>;
     memoryProgress!: number;
     memoryText!: string;
     memoryTotal!: {usage?: number; limit?: number};
@@ -340,7 +340,7 @@ export class Node {
         const memoryLimit = memoryTotal && memoryTotal.limit;
 
         memory = pickBy_(memory, (_categoryData, categoryName) => categoryName !== 'total');
-        memory = map_(memory, (categoryData, categoryName) => ({
+        const categories = map_(memory, (categoryData, categoryName) => ({
             rawData: categoryData,
             value:
                 typeof memoryLimit !== 'undefined' && memoryLimit !== 0
@@ -348,23 +348,9 @@ export class Node {
                     : memoryLimit && 0,
             name: categoryName,
         }));
-        memory = sortBy_(memory, 'name');
+        memory = sortBy_(categories, 'name');
 
-        let memoryUsage = 0;
-        let usedDataInd = 0;
-        let generatedColorInd = SERIE_COLORS.length;
-
-        memory = map_(memory, (categoryData) => {
-            memoryUsage += categoryData.rawData.used || 0;
-            // the first 10 objects with a non-zero value are guaranteed to receive a predefined color value
-            if (categoryData.rawData.used && usedDataInd < 10) {
-                categoryData.color = Node.getColor(usedDataInd++);
-            } else {
-                // the rest are generated
-                categoryData.color = Node.getColor(generatedColorInd++);
-            }
-            return categoryData;
-        });
+        const memoryUsage = sumBy_(categories, ({rawData}) => rawData.used || 0);
 
         this.memoryData = memory;
 
