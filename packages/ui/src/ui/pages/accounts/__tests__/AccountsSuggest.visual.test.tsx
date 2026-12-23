@@ -1,10 +1,7 @@
-import React from 'react';
-
 import {expect, test} from '../../../playwright-components/core';
-import {AccountsSuggestStories} from '../__stories__';
 
 test('AccountsSuggest: loading', async ({mount, page, expectScreenshot}) => {
-    const component = await mount(<AccountsSuggestStories.Loading />);
+    const component = await mount('pages/accounts/__tests__/AccountsSuggest/Loading');
     await component.getByRole('button').click();
 
     await expect(
@@ -18,15 +15,15 @@ test('AccountsSuggest: loading', async ({mount, page, expectScreenshot}) => {
 });
 
 test('AccountsSuggest: error', async ({mount, expectScreenshot}) => {
-    const component = await mount(<AccountsSuggestStories.Error />);
+    const component = await mount('pages/accounts/__tests__/AccountsSuggest/Error');
 
     await expect(component.getByText('Failed to load accounts')).toBeVisible();
-    await expectScreenshot({component});
+    await expectScreenshot();
 });
 
 test('AccountsSuggest: disabled keeps the selected value', async ({mount, expectScreenshot}) => {
-    const component = await mount(<AccountsSuggestStories.Disabled />);
+    const component = await mount('pages/accounts/__tests__/AccountsSuggest/Disabled');
 
     await expect(component.getByRole('button')).toBeDisabled();
-    await expectScreenshot({component});
+    await expectScreenshot();
 });

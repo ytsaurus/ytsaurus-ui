@@ -1,8 +1,4 @@
-import React from 'react';
-
 import {expect, test} from '../../../../../../playwright-components/core';
-
-import {RowsSummary} from '../RowsSummary';
 
 const rows = [
     {
@@ -22,10 +18,13 @@ const rows = [
 ];
 
 test('RowsSummary: headed complete-value table', async ({mount, expectScreenshot, page}) => {
-    await mount(<RowsSummary rows={rows} />);
+    await mount(
+        'pages/flow/flow-components/FlowStateViewer/FlowDeleteStatesDialog/__tests__/RowsSummary/RowsSummary',
+        {props: {rows}},
+    );
     const table = page.getByRole('table');
     await expect(table).toBeVisible();
-    await expect(table.getByRole('row').first().getByRole('cell')).toHaveText([
+    await expect(table.getByRole('row').first().getByRole('columnheader')).toHaveText([
         'Computation',
         'State',
         'Partition',
@@ -38,20 +37,23 @@ test('RowsSummary: headed complete-value table', async ({mount, expectScreenshot
 });
 
 test('RowsSummary: narrow overflow remains usable', async ({mount, expectScreenshot, page}) => {
-    await mount(<RowsSummary rows={rows} />, {width: 480});
+    await mount(
+        'pages/flow/flow-components/FlowStateViewer/FlowDeleteStatesDialog/__tests__/RowsSummary/RowsSummary',
+        {props: {rows}, width: 480},
+    );
     await expect(page.getByRole('table')).toBeVisible();
     await expectScreenshot();
 });
 
 test('RowsSummary: hides empty optional coordinates', async ({mount, page}) => {
-    await mount(<RowsSummary rows={[rows[0]]} />);
+    await mount(
+        'pages/flow/flow-components/FlowStateViewer/FlowDeleteStatesDialog/__tests__/RowsSummary/RowsSummary',
+        {props: {rows: [rows[0]]}},
+    );
 
-    await expect(page.getByRole('table').getByRole('row').first().getByRole('cell')).toHaveText([
-        'Computation',
-        'State',
-        'Key',
-        'Value',
-    ]);
+    await expect(
+        page.getByRole('table').getByRole('row').first().getByRole('columnheader'),
+    ).toHaveText(['Computation', 'State', 'Key', 'Value']);
 });
 
 test('RowsSummary: renders complete typed keys and nested values as YSON', async ({
@@ -60,18 +62,21 @@ test('RowsSummary: renders complete typed keys and nested values as YSON', async
     expectScreenshot,
 }) => {
     await mount(
-        <RowsSummary
-            rows={[
-                {
-                    ...rows[0],
-                    key: [{$type: 'uint64', $value: '18446744073709551615'}, 'ключ'],
-                    value: {
-                        count: {$type: 'int64', $value: '9223372036854775807'},
-                        nested: [{$type: 'uint64', $value: '9007199254740993'}, 'значение'],
+        'pages/flow/flow-components/FlowStateViewer/FlowDeleteStatesDialog/__tests__/RowsSummary/RowsSummary',
+        {
+            props: {
+                rows: [
+                    {
+                        ...rows[0],
+                        key: [{$type: 'uint64', $value: '18446744073709551615'}, 'ключ'],
+                        value: {
+                            count: {$type: 'int64', $value: '9223372036854775807'},
+                            nested: [{$type: 'uint64', $value: '9007199254740993'}, 'значение'],
+                        },
                     },
-                },
-            ]}
-        />,
+                ],
+            },
+        },
     );
     const row = page.getByRole('table').getByRole('row').nth(1);
     const key = row.getByRole('cell').nth(2);

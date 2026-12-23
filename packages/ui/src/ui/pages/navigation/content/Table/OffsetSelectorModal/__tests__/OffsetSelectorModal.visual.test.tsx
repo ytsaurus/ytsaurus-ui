@@ -1,7 +1,4 @@
-import React from 'react';
-
 import {expect, test} from '../../../../../../playwright-components/core';
-import {OffsetSelectorModalStories} from '../__stories__';
 
 for (const theme of ['light', 'dark'] as const) {
     test(`OffsetSelectorModal: opens with a frozen composite YSON key (${theme})`, async ({
@@ -9,7 +6,9 @@ for (const theme of ['light', 'dark'] as const) {
         page,
         expectScreenshot,
     }) => {
-        await mount(<OffsetSelectorModalStories.FrozenYsonKey />);
+        await mount(
+            'pages/navigation/content/Table/OffsetSelectorModal/__tests__/OffsetSelectorModal/FrozenYsonKey',
+        );
 
         await expect(page.locator('.data-table-wrapper')).toContainText('queue');
         const dialog = page.getByRole('dialog');
