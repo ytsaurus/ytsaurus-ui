@@ -33,6 +33,7 @@ import {type AnalyticsService} from '../common/utils/metrics';
 import {type DetailedOperationSelector} from '../pages/operations/selectors';
 import {type JobItem} from '../store/reducers/operations/jobs/jobs-monitor';
 import {type PoolTreeNode} from '../utils/scheduling/pool-child';
+import {type CreatePoolFormValues} from '../pages/scheduling/Instruments/CreatePoolDialog/CreatePoolDialog';
 
 type HeaderItemOrPage =
     | {
@@ -373,6 +374,13 @@ export interface UIFactory {
     }): React.ReactNode;
 
     renderSchedulingPoolMetaTable(props: MetaTableProps): React.ReactNode;
+
+    validateCreatePoolForm(
+        values: CreatePoolFormValues,
+    ):
+        | Partial<Record<keyof CreatePoolFormValues, string>>
+        | undefined
+        | Promise<Partial<Record<keyof CreatePoolFormValues, string>> | undefined>;
 
     getComponentsNodeDashboardUrl(props: {cluster: string; host: string}): {
         url?: string;
