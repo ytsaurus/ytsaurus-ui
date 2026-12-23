@@ -1,0 +1,4484 @@
+{
+    "panels": [
+        {
+            "gridPos": {
+                "h": 3,
+                "w": 24,
+                "x": 0,
+                "y": 0
+            },
+            "options": {
+                "content": "Memory",
+                "mode": "markdown"
+            },
+            "title": "",
+            "type": "text"
+        },
+        {
+            "datasource": null,
+            "fieldConfig": {
+                "defaults": {
+                    "custom": {
+                        "fillOpacity": 100,
+                        "hideFrom": {
+                            "legend": true
+                        },
+                        "stacking": {
+                            "group": "A",
+                            "mode": "normal"
+                        }
+                    },
+                    "unit": "short"
+                },
+                "overrides": []
+            },
+            "gridPos": {
+                "h": 8,
+                "w": 8,
+                "x": 0,
+                "y": 3
+            },
+            "targets": [
+                {
+                    "datasource": null,
+                    "expr": "sum by(version) ({cluster=~\"$cluster\", __name__=~\"yt_build_version\", pod=~\"$pod\"})",
+                    "refId": "A"
+                }
+            ],
+            "title": "Versions",
+            "type": "timeseries"
+        },
+        {
+            "datasource": null,
+            "fieldConfig": {
+                "defaults": {
+                    "custom": {
+                        "fillOpacity": 100,
+                        "hideFrom": {
+                            "legend": true
+                        },
+                        "stacking": {
+                            "group": "A",
+                            "mode": "normal"
+                        }
+                    },
+                    "unit": "short"
+                },
+                "overrides": []
+            },
+            "gridPos": {
+                "h": 8,
+                "w": 8,
+                "x": 8,
+                "y": 3
+            },
+            "targets": [
+                {
+                    "datasource": null,
+                    "expr": "sum by(category) ({cluster=~\"$cluster\", __name__=~\"yt_cluster_node_memory_usage_used\", category=~\"footprint\", pod=~\"$pod\"})",
+                    "refId": "A"
+                },
+                {
+                    "datasource": null,
+                    "expr": "sum by(category) ({cluster=~\"$cluster\", __name__=~\"yt_cluster_node_memory_usage_used\", category=~\"block_cache\", pod=~\"$pod\"})",
+                    "refId": "B"
+                },
+                {
+                    "datasource": null,
+                    "expr": "sum by(category) ({cluster=~\"$cluster\", __name__=~\"yt_cluster_node_memory_usage_used\", category=~\"chunk_meta\", pod=~\"$pod\"})",
+                    "refId": "C"
+                },
+                {
+                    "datasource": null,
+                    "expr": "sum by(category) ({cluster=~\"$cluster\", __name__=~\"yt_cluster_node_memory_usage_used\", category=~\"chunk_blocks_ext\", pod=~\"$pod\"})",
+                    "refId": "D"
+                },
+                {
+                    "datasource": null,
+                    "expr": "sum by(category) ({cluster=~\"$cluster\", __name__=~\"yt_cluster_node_memory_usage_used\", category=~\"chunk_block_meta\", pod=~\"$pod\"})",
+                    "refId": "E"
+                },
+                {
+                    "datasource": null,
+                    "expr": "sum by(category) ({cluster=~\"$cluster\", __name__=~\"yt_cluster_node_memory_usage_used\", category=~\"p2_p\", pod=~\"$pod\"})",
+                    "refId": "F"
+                },
+                {
+                    "datasource": null,
+                    "expr": "sum by(category) ({cluster=~\"$cluster\", __name__=~\"yt_cluster_node_memory_usage_used\", category=~\"versioned_chunk_meta\", pod=~\"$pod\"})",
+                    "refId": "G"
+                },
+                {
+                    "datasource": null,
+                    "expr": "sum by(category) ({cluster=~\"$cluster\", __name__=~\"yt_cluster_node_memory_usage_used\", category=~\"pending_disk_read\", pod=~\"$pod\"})",
+                    "refId": "H"
+                },
+                {
+                    "datasource": null,
+                    "expr": "sum by(category) ({cluster=~\"$cluster\", __name__=~\"yt_cluster_node_memory_usage_used\", category=~\"pending_disk_write\", pod=~\"$pod\"})",
+                    "refId": "I"
+                },
+                {
+                    "datasource": null,
+                    "expr": "sum by(category) ({cluster=~\"$cluster\", __name__=~\"yt_cluster_node_memory_usage_used\", category=~\"rpc\", pod=~\"$pod\"})",
+                    "refId": "J"
+                },
+                {
+                    "datasource": null,
+                    "expr": "sum by(category) ({cluster=~\"$cluster\", __name__=~\"yt_cluster_node_memory_usage_used\", category=~\"system_jobs\", pod=~\"$pod\"})",
+                    "refId": "K"
+                },
+                {
+                    "datasource": null,
+                    "expr": "sum by(category) ({cluster=~\"$cluster\", __name__=~\"yt_cluster_node_memory_usage_used\", category=~\"user_jobs\", pod=~\"$pod\"})",
+                    "refId": "L"
+                }
+            ],
+            "title": "Memory",
+            "type": "timeseries"
+        },
+        {
+            "datasource": null,
+            "fieldConfig": {
+                "defaults": {
+                    "custom": {
+                        "fillOpacity": 100,
+                        "hideFrom": {
+                            "legend": true
+                        },
+                        "stacking": {
+                            "group": "A",
+                            "mode": "normal"
+                        }
+                    },
+                    "unit": "short"
+                },
+                "overrides": []
+            },
+            "gridPos": {
+                "h": 8,
+                "w": 8,
+                "x": 16,
+                "y": 3
+            },
+            "targets": [
+                {
+                    "datasource": null,
+                    "expr": "sum by() ({cluster=~\"$cluster\", __name__=~\"yt_porto_memory_oom_kills_total\", container_category=~\"pod\", pod=~\"$pod\"})",
+                    "refId": "A"
+                }
+            ],
+            "title": "OOMs",
+            "type": "timeseries"
+        },
+        {
+            "datasource": null,
+            "fieldConfig": {
+                "defaults": {
+                    "custom": {
+                        "hideFrom": {
+                            "legend": true
+                        }
+                    },
+                    "unit": "short"
+                },
+                "overrides": []
+            },
+            "gridPos": {
+                "h": 8,
+                "w": 8,
+                "x": 0,
+                "y": 11
+            },
+            "targets": [
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.999, {cluster=~\"$cluster\", __name__=~\"yt_cluster_node_memory_usage_used\", category=~\"footprint\", pod=~\"$pod\"})",
+                    "legendFormat": "p99.9",
+                    "refId": "A"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.99, {cluster=~\"$cluster\", __name__=~\"yt_cluster_node_memory_usage_used\", category=~\"footprint\", pod=~\"$pod\"})",
+                    "legendFormat": "p99",
+                    "refId": "B"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.95, {cluster=~\"$cluster\", __name__=~\"yt_cluster_node_memory_usage_used\", category=~\"footprint\", pod=~\"$pod\"})",
+                    "legendFormat": "p95",
+                    "refId": "C"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.9, {cluster=~\"$cluster\", __name__=~\"yt_cluster_node_memory_usage_used\", category=~\"footprint\", pod=~\"$pod\"})",
+                    "legendFormat": "p90",
+                    "refId": "D"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.75, {cluster=~\"$cluster\", __name__=~\"yt_cluster_node_memory_usage_used\", category=~\"footprint\", pod=~\"$pod\"})",
+                    "legendFormat": "p75",
+                    "refId": "E"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.5, {cluster=~\"$cluster\", __name__=~\"yt_cluster_node_memory_usage_used\", category=~\"footprint\", pod=~\"$pod\"})",
+                    "legendFormat": "p50",
+                    "refId": "F"
+                }
+            ],
+            "title": "Footprint",
+            "type": "timeseries"
+        },
+        {
+            "datasource": null,
+            "fieldConfig": {
+                "defaults": {
+                    "custom": {
+                        "hideFrom": {
+                            "legend": true
+                        }
+                    },
+                    "unit": "short"
+                },
+                "overrides": []
+            },
+            "gridPos": {
+                "h": 8,
+                "w": 8,
+                "x": 8,
+                "y": 11
+            },
+            "targets": [
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.999, {cluster=~\"$cluster\", __name__=~\"yt_cluster_node_memory_usage_used\", category=~\"alloc_fragmentation\", pod=~\"$pod\"})",
+                    "legendFormat": "p99.9",
+                    "refId": "A"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.99, {cluster=~\"$cluster\", __name__=~\"yt_cluster_node_memory_usage_used\", category=~\"alloc_fragmentation\", pod=~\"$pod\"})",
+                    "legendFormat": "p99",
+                    "refId": "B"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.95, {cluster=~\"$cluster\", __name__=~\"yt_cluster_node_memory_usage_used\", category=~\"alloc_fragmentation\", pod=~\"$pod\"})",
+                    "legendFormat": "p95",
+                    "refId": "C"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.9, {cluster=~\"$cluster\", __name__=~\"yt_cluster_node_memory_usage_used\", category=~\"alloc_fragmentation\", pod=~\"$pod\"})",
+                    "legendFormat": "p90",
+                    "refId": "D"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.75, {cluster=~\"$cluster\", __name__=~\"yt_cluster_node_memory_usage_used\", category=~\"alloc_fragmentation\", pod=~\"$pod\"})",
+                    "legendFormat": "p75",
+                    "refId": "E"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.5, {cluster=~\"$cluster\", __name__=~\"yt_cluster_node_memory_usage_used\", category=~\"alloc_fragmentation\", pod=~\"$pod\"})",
+                    "legendFormat": "p50",
+                    "refId": "F"
+                }
+            ],
+            "title": "Alloc fragmentation",
+            "type": "timeseries"
+        },
+        {
+            "datasource": null,
+            "fieldConfig": {
+                "defaults": {
+                    "custom": {
+                        "hideFrom": {
+                            "legend": true
+                        }
+                    },
+                    "unit": "short"
+                },
+                "overrides": []
+            },
+            "gridPos": {
+                "h": 8,
+                "w": 8,
+                "x": 16,
+                "y": 11
+            },
+            "targets": [
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.999, {cluster=~\"$cluster\", __name__=~\"yt_cluster_node_memory_usage_used\", category=~\"rpc\", pod=~\"$pod\"})",
+                    "legendFormat": "p99.9",
+                    "refId": "A"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.99, {cluster=~\"$cluster\", __name__=~\"yt_cluster_node_memory_usage_used\", category=~\"rpc\", pod=~\"$pod\"})",
+                    "legendFormat": "p99",
+                    "refId": "B"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.95, {cluster=~\"$cluster\", __name__=~\"yt_cluster_node_memory_usage_used\", category=~\"rpc\", pod=~\"$pod\"})",
+                    "legendFormat": "p95",
+                    "refId": "C"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.9, {cluster=~\"$cluster\", __name__=~\"yt_cluster_node_memory_usage_used\", category=~\"rpc\", pod=~\"$pod\"})",
+                    "legendFormat": "p90",
+                    "refId": "D"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.75, {cluster=~\"$cluster\", __name__=~\"yt_cluster_node_memory_usage_used\", category=~\"rpc\", pod=~\"$pod\"})",
+                    "legendFormat": "p75",
+                    "refId": "E"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.5, {cluster=~\"$cluster\", __name__=~\"yt_cluster_node_memory_usage_used\", category=~\"rpc\", pod=~\"$pod\"})",
+                    "legendFormat": "p50",
+                    "refId": "F"
+                }
+            ],
+            "title": "RPC",
+            "type": "timeseries"
+        },
+        {
+            "datasource": null,
+            "fieldConfig": {
+                "defaults": {
+                    "custom": {
+                        "hideFrom": {
+                            "legend": true
+                        }
+                    },
+                    "unit": "short"
+                },
+                "overrides": []
+            },
+            "gridPos": {
+                "h": 8,
+                "w": 8,
+                "x": 0,
+                "y": 19
+            },
+            "targets": [
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.999, {cluster=~\"$cluster\", __name__=~\"yt_cluster_node_memory_usage_used\", category=~\"pending_disk_read\", pod=~\"$pod\"})",
+                    "legendFormat": "p99.9",
+                    "refId": "A"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.99, {cluster=~\"$cluster\", __name__=~\"yt_cluster_node_memory_usage_used\", category=~\"pending_disk_read\", pod=~\"$pod\"})",
+                    "legendFormat": "p99",
+                    "refId": "B"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.95, {cluster=~\"$cluster\", __name__=~\"yt_cluster_node_memory_usage_used\", category=~\"pending_disk_read\", pod=~\"$pod\"})",
+                    "legendFormat": "p95",
+                    "refId": "C"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.9, {cluster=~\"$cluster\", __name__=~\"yt_cluster_node_memory_usage_used\", category=~\"pending_disk_read\", pod=~\"$pod\"})",
+                    "legendFormat": "p90",
+                    "refId": "D"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.75, {cluster=~\"$cluster\", __name__=~\"yt_cluster_node_memory_usage_used\", category=~\"pending_disk_read\", pod=~\"$pod\"})",
+                    "legendFormat": "p75",
+                    "refId": "E"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.5, {cluster=~\"$cluster\", __name__=~\"yt_cluster_node_memory_usage_used\", category=~\"pending_disk_read\", pod=~\"$pod\"})",
+                    "legendFormat": "p50",
+                    "refId": "F"
+                }
+            ],
+            "title": "Pending disk read",
+            "type": "timeseries"
+        },
+        {
+            "datasource": null,
+            "fieldConfig": {
+                "defaults": {
+                    "custom": {
+                        "hideFrom": {
+                            "legend": true
+                        }
+                    },
+                    "unit": "short"
+                },
+                "overrides": []
+            },
+            "gridPos": {
+                "h": 8,
+                "w": 8,
+                "x": 8,
+                "y": 19
+            },
+            "targets": [
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.999, {cluster=~\"$cluster\", __name__=~\"yt_cluster_node_memory_usage_used\", category=~\"pending_disk_write\", pod=~\"$pod\"})",
+                    "legendFormat": "p99.9",
+                    "refId": "A"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.99, {cluster=~\"$cluster\", __name__=~\"yt_cluster_node_memory_usage_used\", category=~\"pending_disk_write\", pod=~\"$pod\"})",
+                    "legendFormat": "p99",
+                    "refId": "B"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.95, {cluster=~\"$cluster\", __name__=~\"yt_cluster_node_memory_usage_used\", category=~\"pending_disk_write\", pod=~\"$pod\"})",
+                    "legendFormat": "p95",
+                    "refId": "C"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.9, {cluster=~\"$cluster\", __name__=~\"yt_cluster_node_memory_usage_used\", category=~\"pending_disk_write\", pod=~\"$pod\"})",
+                    "legendFormat": "p90",
+                    "refId": "D"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.75, {cluster=~\"$cluster\", __name__=~\"yt_cluster_node_memory_usage_used\", category=~\"pending_disk_write\", pod=~\"$pod\"})",
+                    "legendFormat": "p75",
+                    "refId": "E"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.5, {cluster=~\"$cluster\", __name__=~\"yt_cluster_node_memory_usage_used\", category=~\"pending_disk_write\", pod=~\"$pod\"})",
+                    "legendFormat": "p50",
+                    "refId": "F"
+                }
+            ],
+            "title": "Pending disk write",
+            "type": "timeseries"
+        },
+        {
+            "datasource": null,
+            "fieldConfig": {
+                "defaults": {
+                    "custom": {
+                        "hideFrom": {
+                            "legend": true
+                        }
+                    },
+                    "unit": "short"
+                },
+                "overrides": []
+            },
+            "gridPos": {
+                "h": 8,
+                "w": 8,
+                "x": 16,
+                "y": 19
+            },
+            "targets": [
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.999, {cluster=~\"$cluster\", __name__=~\"yt_cluster_node_memory_usage_used\", category=~\"system_jobs\", pod=~\"$pod\"})",
+                    "legendFormat": "p99.9",
+                    "refId": "A"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.99, {cluster=~\"$cluster\", __name__=~\"yt_cluster_node_memory_usage_used\", category=~\"system_jobs\", pod=~\"$pod\"})",
+                    "legendFormat": "p99",
+                    "refId": "B"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.95, {cluster=~\"$cluster\", __name__=~\"yt_cluster_node_memory_usage_used\", category=~\"system_jobs\", pod=~\"$pod\"})",
+                    "legendFormat": "p95",
+                    "refId": "C"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.9, {cluster=~\"$cluster\", __name__=~\"yt_cluster_node_memory_usage_used\", category=~\"system_jobs\", pod=~\"$pod\"})",
+                    "legendFormat": "p90",
+                    "refId": "D"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.75, {cluster=~\"$cluster\", __name__=~\"yt_cluster_node_memory_usage_used\", category=~\"system_jobs\", pod=~\"$pod\"})",
+                    "legendFormat": "p75",
+                    "refId": "E"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.5, {cluster=~\"$cluster\", __name__=~\"yt_cluster_node_memory_usage_used\", category=~\"system_jobs\", pod=~\"$pod\"})",
+                    "legendFormat": "p50",
+                    "refId": "F"
+                }
+            ],
+            "title": "System Jobs",
+            "type": "timeseries"
+        },
+        {
+            "gridPos": {
+                "h": 3,
+                "w": 24,
+                "x": 0,
+                "y": 27
+            },
+            "options": {
+                "content": "Rpc server",
+                "mode": "markdown"
+            },
+            "title": "",
+            "type": "text"
+        },
+        {
+            "datasource": null,
+            "fieldConfig": {
+                "defaults": {
+                    "custom": {
+                        "hideFrom": {
+                            "legend": true
+                        }
+                    },
+                    "unit": "short"
+                },
+                "overrides": []
+            },
+            "gridPos": {
+                "h": 8,
+                "w": 8,
+                "x": 0,
+                "y": 30
+            },
+            "targets": [
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.999, {cluster=~\"$cluster\", __name__=~\"yt_bus_pending_out_bytes\", band=~\"\", bucket=~\"\", encrypted=~\"\", network=~\"\", pod=~\"$pod\"})",
+                    "legendFormat": "p99.9",
+                    "refId": "A"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.99, {cluster=~\"$cluster\", __name__=~\"yt_bus_pending_out_bytes\", band=~\"\", bucket=~\"\", encrypted=~\"\", network=~\"\", pod=~\"$pod\"})",
+                    "legendFormat": "p99",
+                    "refId": "B"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.95, {cluster=~\"$cluster\", __name__=~\"yt_bus_pending_out_bytes\", band=~\"\", bucket=~\"\", encrypted=~\"\", network=~\"\", pod=~\"$pod\"})",
+                    "legendFormat": "p95",
+                    "refId": "C"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.9, {cluster=~\"$cluster\", __name__=~\"yt_bus_pending_out_bytes\", band=~\"\", bucket=~\"\", encrypted=~\"\", network=~\"\", pod=~\"$pod\"})",
+                    "legendFormat": "p90",
+                    "refId": "D"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.75, {cluster=~\"$cluster\", __name__=~\"yt_bus_pending_out_bytes\", band=~\"\", bucket=~\"\", encrypted=~\"\", network=~\"\", pod=~\"$pod\"})",
+                    "legendFormat": "p75",
+                    "refId": "E"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.5, {cluster=~\"$cluster\", __name__=~\"yt_bus_pending_out_bytes\", band=~\"\", bucket=~\"\", encrypted=~\"\", network=~\"\", pod=~\"$pod\"})",
+                    "legendFormat": "p50",
+                    "refId": "F"
+                }
+            ],
+            "title": "Pending out bytes",
+            "type": "timeseries"
+        },
+        {
+            "datasource": null,
+            "fieldConfig": {
+                "defaults": {
+                    "custom": {
+                        "hideFrom": {
+                            "legend": true
+                        }
+                    },
+                    "unit": "short"
+                },
+                "overrides": []
+            },
+            "gridPos": {
+                "h": 8,
+                "w": 8,
+                "x": 8,
+                "y": 30
+            },
+            "targets": [
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.999, rate({cluster=~\"$cluster\", __name__=~\"yt_cluster_node_out_throttler_value\", band=~\"\", bucket=~\"\", encrypted=~\"\", network=~\"\", pod=~\"$pod\"}[$__rate_interval]))",
+                    "legendFormat": "p99.9",
+                    "refId": "A"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.99, rate({cluster=~\"$cluster\", __name__=~\"yt_cluster_node_out_throttler_value\", band=~\"\", bucket=~\"\", encrypted=~\"\", network=~\"\", pod=~\"$pod\"}[$__rate_interval]))",
+                    "legendFormat": "p99",
+                    "refId": "B"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.95, rate({cluster=~\"$cluster\", __name__=~\"yt_cluster_node_out_throttler_value\", band=~\"\", bucket=~\"\", encrypted=~\"\", network=~\"\", pod=~\"$pod\"}[$__rate_interval]))",
+                    "legendFormat": "p95",
+                    "refId": "C"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.9, rate({cluster=~\"$cluster\", __name__=~\"yt_cluster_node_out_throttler_value\", band=~\"\", bucket=~\"\", encrypted=~\"\", network=~\"\", pod=~\"$pod\"}[$__rate_interval]))",
+                    "legendFormat": "p90",
+                    "refId": "D"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.75, rate({cluster=~\"$cluster\", __name__=~\"yt_cluster_node_out_throttler_value\", band=~\"\", bucket=~\"\", encrypted=~\"\", network=~\"\", pod=~\"$pod\"}[$__rate_interval]))",
+                    "legendFormat": "p75",
+                    "refId": "E"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.5, rate({cluster=~\"$cluster\", __name__=~\"yt_cluster_node_out_throttler_value\", band=~\"\", bucket=~\"\", encrypted=~\"\", network=~\"\", pod=~\"$pod\"}[$__rate_interval]))",
+                    "legendFormat": "p50",
+                    "refId": "F"
+                }
+            ],
+            "title": "Out throttler value rate",
+            "type": "timeseries"
+        },
+        {
+            "datasource": null,
+            "fieldConfig": {
+                "defaults": {
+                    "custom": {
+                        "hideFrom": {
+                            "legend": true
+                        }
+                    },
+                    "unit": "short"
+                },
+                "overrides": []
+            },
+            "gridPos": {
+                "h": 8,
+                "w": 8,
+                "x": 16,
+                "y": 30
+            },
+            "targets": [
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.001, {cluster=~\"$cluster\", __name__=~\"yt_cluster_node_out_throttler_quota\", band=~\"\", bucket=~\"\", encrypted=~\"\", network=~\"\", pod=~\"$pod\"})",
+                    "legendFormat": "p0.1",
+                    "refId": "A"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.01, {cluster=~\"$cluster\", __name__=~\"yt_cluster_node_out_throttler_quota\", band=~\"\", bucket=~\"\", encrypted=~\"\", network=~\"\", pod=~\"$pod\"})",
+                    "legendFormat": "p1",
+                    "refId": "B"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.05, {cluster=~\"$cluster\", __name__=~\"yt_cluster_node_out_throttler_quota\", band=~\"\", bucket=~\"\", encrypted=~\"\", network=~\"\", pod=~\"$pod\"})",
+                    "legendFormat": "p5",
+                    "refId": "C"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.1, {cluster=~\"$cluster\", __name__=~\"yt_cluster_node_out_throttler_quota\", band=~\"\", bucket=~\"\", encrypted=~\"\", network=~\"\", pod=~\"$pod\"})",
+                    "legendFormat": "p10",
+                    "refId": "D"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.25, {cluster=~\"$cluster\", __name__=~\"yt_cluster_node_out_throttler_quota\", band=~\"\", bucket=~\"\", encrypted=~\"\", network=~\"\", pod=~\"$pod\"})",
+                    "legendFormat": "p25",
+                    "refId": "E"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.5, {cluster=~\"$cluster\", __name__=~\"yt_cluster_node_out_throttler_quota\", band=~\"\", bucket=~\"\", encrypted=~\"\", network=~\"\", pod=~\"$pod\"})",
+                    "legendFormat": "p50",
+                    "refId": "F"
+                }
+            ],
+            "title": "Out throttler quota",
+            "type": "timeseries"
+        },
+        {
+            "datasource": null,
+            "fieldConfig": {
+                "defaults": {
+                    "custom": {
+                        "hideFrom": {
+                            "legend": true
+                        }
+                    },
+                    "unit": "short"
+                },
+                "overrides": []
+            },
+            "gridPos": {
+                "h": 8,
+                "w": 8,
+                "x": 4,
+                "y": 38
+            },
+            "targets": [
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.999, {cluster=~\"$cluster\", __name__=~\"yt_bus_client_connections\", band=~\"\", bucket=~\"\", encrypted=~\"\", network=~\"\", pod=~\"$pod\"})",
+                    "legendFormat": "p99.9",
+                    "refId": "A"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.99, {cluster=~\"$cluster\", __name__=~\"yt_bus_client_connections\", band=~\"\", bucket=~\"\", encrypted=~\"\", network=~\"\", pod=~\"$pod\"})",
+                    "legendFormat": "p99",
+                    "refId": "B"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.95, {cluster=~\"$cluster\", __name__=~\"yt_bus_client_connections\", band=~\"\", bucket=~\"\", encrypted=~\"\", network=~\"\", pod=~\"$pod\"})",
+                    "legendFormat": "p95",
+                    "refId": "C"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.9, {cluster=~\"$cluster\", __name__=~\"yt_bus_client_connections\", band=~\"\", bucket=~\"\", encrypted=~\"\", network=~\"\", pod=~\"$pod\"})",
+                    "legendFormat": "p90",
+                    "refId": "D"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.75, {cluster=~\"$cluster\", __name__=~\"yt_bus_client_connections\", band=~\"\", bucket=~\"\", encrypted=~\"\", network=~\"\", pod=~\"$pod\"})",
+                    "legendFormat": "p75",
+                    "refId": "E"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.5, {cluster=~\"$cluster\", __name__=~\"yt_bus_client_connections\", band=~\"\", bucket=~\"\", encrypted=~\"\", network=~\"\", pod=~\"$pod\"})",
+                    "legendFormat": "p50",
+                    "refId": "F"
+                }
+            ],
+            "title": "Client connections",
+            "type": "timeseries"
+        },
+        {
+            "datasource": null,
+            "fieldConfig": {
+                "defaults": {
+                    "custom": {
+                        "hideFrom": {
+                            "legend": true
+                        }
+                    },
+                    "unit": "short"
+                },
+                "overrides": []
+            },
+            "gridPos": {
+                "h": 8,
+                "w": 8,
+                "x": 12,
+                "y": 38
+            },
+            "targets": [
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.999, {cluster=~\"$cluster\", __name__=~\"yt_bus_server_connections\", band=~\"\", bucket=~\"\", encrypted=~\"\", network=~\"\", pod=~\"$pod\"})",
+                    "legendFormat": "p99.9",
+                    "refId": "A"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.99, {cluster=~\"$cluster\", __name__=~\"yt_bus_server_connections\", band=~\"\", bucket=~\"\", encrypted=~\"\", network=~\"\", pod=~\"$pod\"})",
+                    "legendFormat": "p99",
+                    "refId": "B"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.95, {cluster=~\"$cluster\", __name__=~\"yt_bus_server_connections\", band=~\"\", bucket=~\"\", encrypted=~\"\", network=~\"\", pod=~\"$pod\"})",
+                    "legendFormat": "p95",
+                    "refId": "C"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.9, {cluster=~\"$cluster\", __name__=~\"yt_bus_server_connections\", band=~\"\", bucket=~\"\", encrypted=~\"\", network=~\"\", pod=~\"$pod\"})",
+                    "legendFormat": "p90",
+                    "refId": "D"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.75, {cluster=~\"$cluster\", __name__=~\"yt_bus_server_connections\", band=~\"\", bucket=~\"\", encrypted=~\"\", network=~\"\", pod=~\"$pod\"})",
+                    "legendFormat": "p75",
+                    "refId": "E"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.5, {cluster=~\"$cluster\", __name__=~\"yt_bus_server_connections\", band=~\"\", bucket=~\"\", encrypted=~\"\", network=~\"\", pod=~\"$pod\"})",
+                    "legendFormat": "p50",
+                    "refId": "F"
+                }
+            ],
+            "title": "Server connections",
+            "type": "timeseries"
+        },
+        {
+            "datasource": null,
+            "fieldConfig": {
+                "defaults": {
+                    "custom": {
+                        "hideFrom": {
+                            "legend": true
+                        }
+                    },
+                    "unit": "short"
+                },
+                "overrides": []
+            },
+            "gridPos": {
+                "h": 8,
+                "w": 8,
+                "x": 4,
+                "y": 46
+            },
+            "targets": [
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.999, rate({cluster=~\"$cluster\", __name__=~\"yt_data_node_net_throttled_reads\", band=~\"\", bucket=~\"\", encrypted=~\"\", network=~\"\", pod=~\"$pod\"}[$__rate_interval]))",
+                    "legendFormat": "p99.9",
+                    "refId": "A"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.99, rate({cluster=~\"$cluster\", __name__=~\"yt_data_node_net_throttled_reads\", band=~\"\", bucket=~\"\", encrypted=~\"\", network=~\"\", pod=~\"$pod\"}[$__rate_interval]))",
+                    "legendFormat": "p99",
+                    "refId": "B"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.95, rate({cluster=~\"$cluster\", __name__=~\"yt_data_node_net_throttled_reads\", band=~\"\", bucket=~\"\", encrypted=~\"\", network=~\"\", pod=~\"$pod\"}[$__rate_interval]))",
+                    "legendFormat": "p95",
+                    "refId": "C"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.9, rate({cluster=~\"$cluster\", __name__=~\"yt_data_node_net_throttled_reads\", band=~\"\", bucket=~\"\", encrypted=~\"\", network=~\"\", pod=~\"$pod\"}[$__rate_interval]))",
+                    "legendFormat": "p90",
+                    "refId": "D"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.75, rate({cluster=~\"$cluster\", __name__=~\"yt_data_node_net_throttled_reads\", band=~\"\", bucket=~\"\", encrypted=~\"\", network=~\"\", pod=~\"$pod\"}[$__rate_interval]))",
+                    "legendFormat": "p75",
+                    "refId": "E"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.5, rate({cluster=~\"$cluster\", __name__=~\"yt_data_node_net_throttled_reads\", band=~\"\", bucket=~\"\", encrypted=~\"\", network=~\"\", pod=~\"$pod\"}[$__rate_interval]))",
+                    "legendFormat": "p50",
+                    "refId": "F"
+                }
+            ],
+            "title": "Network out throttling",
+            "type": "timeseries"
+        },
+        {
+            "datasource": null,
+            "fieldConfig": {
+                "defaults": {
+                    "custom": {
+                        "hideFrom": {
+                            "legend": true
+                        }
+                    },
+                    "unit": "short"
+                },
+                "overrides": []
+            },
+            "gridPos": {
+                "h": 8,
+                "w": 8,
+                "x": 12,
+                "y": 46
+            },
+            "targets": [
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.999, rate({cluster=~\"$cluster\", __name__=~\"yt_data_node_net_throttled_writes\", band=~\"\", bucket=~\"\", encrypted=~\"\", network=~\"\", pod=~\"$pod\"}[$__rate_interval]))",
+                    "legendFormat": "p99.9",
+                    "refId": "A"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.99, rate({cluster=~\"$cluster\", __name__=~\"yt_data_node_net_throttled_writes\", band=~\"\", bucket=~\"\", encrypted=~\"\", network=~\"\", pod=~\"$pod\"}[$__rate_interval]))",
+                    "legendFormat": "p99",
+                    "refId": "B"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.95, rate({cluster=~\"$cluster\", __name__=~\"yt_data_node_net_throttled_writes\", band=~\"\", bucket=~\"\", encrypted=~\"\", network=~\"\", pod=~\"$pod\"}[$__rate_interval]))",
+                    "legendFormat": "p95",
+                    "refId": "C"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.9, rate({cluster=~\"$cluster\", __name__=~\"yt_data_node_net_throttled_writes\", band=~\"\", bucket=~\"\", encrypted=~\"\", network=~\"\", pod=~\"$pod\"}[$__rate_interval]))",
+                    "legendFormat": "p90",
+                    "refId": "D"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.75, rate({cluster=~\"$cluster\", __name__=~\"yt_data_node_net_throttled_writes\", band=~\"\", bucket=~\"\", encrypted=~\"\", network=~\"\", pod=~\"$pod\"}[$__rate_interval]))",
+                    "legendFormat": "p75",
+                    "refId": "E"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.5, rate({cluster=~\"$cluster\", __name__=~\"yt_data_node_net_throttled_writes\", band=~\"\", bucket=~\"\", encrypted=~\"\", network=~\"\", pod=~\"$pod\"}[$__rate_interval]))",
+                    "legendFormat": "p50",
+                    "refId": "F"
+                }
+            ],
+            "title": "Network in throttling",
+            "type": "timeseries"
+        },
+        {
+            "gridPos": {
+                "h": 3,
+                "w": 24,
+                "x": 0,
+                "y": 54
+            },
+            "options": {
+                "content": "Rpc server requests",
+                "mode": "markdown"
+            },
+            "title": "",
+            "type": "text"
+        },
+        {
+            "datasource": null,
+            "fieldConfig": {
+                "defaults": {
+                    "custom": {
+                        "hideFrom": {
+                            "legend": true
+                        }
+                    },
+                    "unit": "short"
+                },
+                "overrides": []
+            },
+            "gridPos": {
+                "h": 8,
+                "w": 8,
+                "x": 0,
+                "y": 57
+            },
+            "targets": [
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.999, rate({cluster=~\"$cluster\", __name__=~\"yt_rpc_server_request_count\", method=~\"ProbeBlockSet\", band=~\"\", encrypted=~\"\", network=~\"\", pod=~\"$pod\", queue=~\"\"}[$__rate_interval]))",
+                    "legendFormat": "p99.9",
+                    "refId": "A"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.99, rate({cluster=~\"$cluster\", __name__=~\"yt_rpc_server_request_count\", method=~\"ProbeBlockSet\", band=~\"\", encrypted=~\"\", network=~\"\", pod=~\"$pod\", queue=~\"\"}[$__rate_interval]))",
+                    "legendFormat": "p99",
+                    "refId": "B"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.95, rate({cluster=~\"$cluster\", __name__=~\"yt_rpc_server_request_count\", method=~\"ProbeBlockSet\", band=~\"\", encrypted=~\"\", network=~\"\", pod=~\"$pod\", queue=~\"\"}[$__rate_interval]))",
+                    "legendFormat": "p95",
+                    "refId": "C"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.9, rate({cluster=~\"$cluster\", __name__=~\"yt_rpc_server_request_count\", method=~\"ProbeBlockSet\", band=~\"\", encrypted=~\"\", network=~\"\", pod=~\"$pod\", queue=~\"\"}[$__rate_interval]))",
+                    "legendFormat": "p90",
+                    "refId": "D"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.75, rate({cluster=~\"$cluster\", __name__=~\"yt_rpc_server_request_count\", method=~\"ProbeBlockSet\", band=~\"\", encrypted=~\"\", network=~\"\", pod=~\"$pod\", queue=~\"\"}[$__rate_interval]))",
+                    "legendFormat": "p75",
+                    "refId": "E"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.5, rate({cluster=~\"$cluster\", __name__=~\"yt_rpc_server_request_count\", method=~\"ProbeBlockSet\", band=~\"\", encrypted=~\"\", network=~\"\", pod=~\"$pod\", queue=~\"\"}[$__rate_interval]))",
+                    "legendFormat": "p50",
+                    "refId": "F"
+                }
+            ],
+            "title": "ProbeBlockSet request count rate",
+            "type": "timeseries"
+        },
+        {
+            "datasource": null,
+            "fieldConfig": {
+                "defaults": {
+                    "custom": {
+                        "hideFrom": {
+                            "legend": true
+                        }
+                    },
+                    "unit": "short"
+                },
+                "overrides": []
+            },
+            "gridPos": {
+                "h": 8,
+                "w": 8,
+                "x": 8,
+                "y": 57
+            },
+            "targets": [
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.999, rate({cluster=~\"$cluster\", __name__=~\"yt_rpc_server_failed_request_count\", method=~\"ProbeBlockSet\", band=~\"\", encrypted=~\"\", network=~\"\", pod=~\"$pod\", queue=~\"\"}[$__rate_interval]))",
+                    "legendFormat": "p99.9",
+                    "refId": "A"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.99, rate({cluster=~\"$cluster\", __name__=~\"yt_rpc_server_failed_request_count\", method=~\"ProbeBlockSet\", band=~\"\", encrypted=~\"\", network=~\"\", pod=~\"$pod\", queue=~\"\"}[$__rate_interval]))",
+                    "legendFormat": "p99",
+                    "refId": "B"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.95, rate({cluster=~\"$cluster\", __name__=~\"yt_rpc_server_failed_request_count\", method=~\"ProbeBlockSet\", band=~\"\", encrypted=~\"\", network=~\"\", pod=~\"$pod\", queue=~\"\"}[$__rate_interval]))",
+                    "legendFormat": "p95",
+                    "refId": "C"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.9, rate({cluster=~\"$cluster\", __name__=~\"yt_rpc_server_failed_request_count\", method=~\"ProbeBlockSet\", band=~\"\", encrypted=~\"\", network=~\"\", pod=~\"$pod\", queue=~\"\"}[$__rate_interval]))",
+                    "legendFormat": "p90",
+                    "refId": "D"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.75, rate({cluster=~\"$cluster\", __name__=~\"yt_rpc_server_failed_request_count\", method=~\"ProbeBlockSet\", band=~\"\", encrypted=~\"\", network=~\"\", pod=~\"$pod\", queue=~\"\"}[$__rate_interval]))",
+                    "legendFormat": "p75",
+                    "refId": "E"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.5, rate({cluster=~\"$cluster\", __name__=~\"yt_rpc_server_failed_request_count\", method=~\"ProbeBlockSet\", band=~\"\", encrypted=~\"\", network=~\"\", pod=~\"$pod\", queue=~\"\"}[$__rate_interval]))",
+                    "legendFormat": "p50",
+                    "refId": "F"
+                }
+            ],
+            "title": "ProbeBlockSet failed request count rate",
+            "type": "timeseries"
+        },
+        {
+            "datasource": null,
+            "fieldConfig": {
+                "defaults": {
+                    "custom": {
+                        "hideFrom": {
+                            "legend": true
+                        }
+                    },
+                    "unit": "short"
+                },
+                "overrides": []
+            },
+            "gridPos": {
+                "h": 8,
+                "w": 8,
+                "x": 16,
+                "y": 57
+            },
+            "targets": [
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.999, rate({cluster=~\"$cluster\", __name__=~\"yt_rpc_server_timed_out_request_count\", method=~\"ProbeBlockSet\", band=~\"\", encrypted=~\"\", network=~\"\", pod=~\"$pod\", queue=~\"\"}[$__rate_interval]))",
+                    "legendFormat": "p99.9",
+                    "refId": "A"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.99, rate({cluster=~\"$cluster\", __name__=~\"yt_rpc_server_timed_out_request_count\", method=~\"ProbeBlockSet\", band=~\"\", encrypted=~\"\", network=~\"\", pod=~\"$pod\", queue=~\"\"}[$__rate_interval]))",
+                    "legendFormat": "p99",
+                    "refId": "B"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.95, rate({cluster=~\"$cluster\", __name__=~\"yt_rpc_server_timed_out_request_count\", method=~\"ProbeBlockSet\", band=~\"\", encrypted=~\"\", network=~\"\", pod=~\"$pod\", queue=~\"\"}[$__rate_interval]))",
+                    "legendFormat": "p95",
+                    "refId": "C"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.9, rate({cluster=~\"$cluster\", __name__=~\"yt_rpc_server_timed_out_request_count\", method=~\"ProbeBlockSet\", band=~\"\", encrypted=~\"\", network=~\"\", pod=~\"$pod\", queue=~\"\"}[$__rate_interval]))",
+                    "legendFormat": "p90",
+                    "refId": "D"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.75, rate({cluster=~\"$cluster\", __name__=~\"yt_rpc_server_timed_out_request_count\", method=~\"ProbeBlockSet\", band=~\"\", encrypted=~\"\", network=~\"\", pod=~\"$pod\", queue=~\"\"}[$__rate_interval]))",
+                    "legendFormat": "p75",
+                    "refId": "E"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.5, rate({cluster=~\"$cluster\", __name__=~\"yt_rpc_server_timed_out_request_count\", method=~\"ProbeBlockSet\", band=~\"\", encrypted=~\"\", network=~\"\", pod=~\"$pod\", queue=~\"\"}[$__rate_interval]))",
+                    "legendFormat": "p50",
+                    "refId": "F"
+                }
+            ],
+            "title": "ProbeBlockSet timed out request count rate",
+            "type": "timeseries"
+        },
+        {
+            "datasource": null,
+            "fieldConfig": {
+                "defaults": {
+                    "custom": {
+                        "hideFrom": {
+                            "legend": true
+                        }
+                    },
+                    "unit": "short"
+                },
+                "overrides": []
+            },
+            "gridPos": {
+                "h": 8,
+                "w": 8,
+                "x": 0,
+                "y": 65
+            },
+            "targets": [
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.999, rate({cluster=~\"$cluster\", __name__=~\"yt_rpc_server_request_count\", method=~\"GetBlockSet\", band=~\"\", encrypted=~\"\", network=~\"\", pod=~\"$pod\", queue=~\"\"}[$__rate_interval]))",
+                    "legendFormat": "p99.9",
+                    "refId": "A"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.99, rate({cluster=~\"$cluster\", __name__=~\"yt_rpc_server_request_count\", method=~\"GetBlockSet\", band=~\"\", encrypted=~\"\", network=~\"\", pod=~\"$pod\", queue=~\"\"}[$__rate_interval]))",
+                    "legendFormat": "p99",
+                    "refId": "B"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.95, rate({cluster=~\"$cluster\", __name__=~\"yt_rpc_server_request_count\", method=~\"GetBlockSet\", band=~\"\", encrypted=~\"\", network=~\"\", pod=~\"$pod\", queue=~\"\"}[$__rate_interval]))",
+                    "legendFormat": "p95",
+                    "refId": "C"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.9, rate({cluster=~\"$cluster\", __name__=~\"yt_rpc_server_request_count\", method=~\"GetBlockSet\", band=~\"\", encrypted=~\"\", network=~\"\", pod=~\"$pod\", queue=~\"\"}[$__rate_interval]))",
+                    "legendFormat": "p90",
+                    "refId": "D"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.75, rate({cluster=~\"$cluster\", __name__=~\"yt_rpc_server_request_count\", method=~\"GetBlockSet\", band=~\"\", encrypted=~\"\", network=~\"\", pod=~\"$pod\", queue=~\"\"}[$__rate_interval]))",
+                    "legendFormat": "p75",
+                    "refId": "E"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.5, rate({cluster=~\"$cluster\", __name__=~\"yt_rpc_server_request_count\", method=~\"GetBlockSet\", band=~\"\", encrypted=~\"\", network=~\"\", pod=~\"$pod\", queue=~\"\"}[$__rate_interval]))",
+                    "legendFormat": "p50",
+                    "refId": "F"
+                }
+            ],
+            "title": "GetBlockSet request count rate",
+            "type": "timeseries"
+        },
+        {
+            "datasource": null,
+            "fieldConfig": {
+                "defaults": {
+                    "custom": {
+                        "hideFrom": {
+                            "legend": true
+                        }
+                    },
+                    "unit": "short"
+                },
+                "overrides": []
+            },
+            "gridPos": {
+                "h": 8,
+                "w": 8,
+                "x": 8,
+                "y": 65
+            },
+            "targets": [
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.999, rate({cluster=~\"$cluster\", __name__=~\"yt_rpc_server_failed_request_count\", method=~\"GetBlockSet\", band=~\"\", encrypted=~\"\", network=~\"\", pod=~\"$pod\", queue=~\"\"}[$__rate_interval]))",
+                    "legendFormat": "p99.9",
+                    "refId": "A"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.99, rate({cluster=~\"$cluster\", __name__=~\"yt_rpc_server_failed_request_count\", method=~\"GetBlockSet\", band=~\"\", encrypted=~\"\", network=~\"\", pod=~\"$pod\", queue=~\"\"}[$__rate_interval]))",
+                    "legendFormat": "p99",
+                    "refId": "B"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.95, rate({cluster=~\"$cluster\", __name__=~\"yt_rpc_server_failed_request_count\", method=~\"GetBlockSet\", band=~\"\", encrypted=~\"\", network=~\"\", pod=~\"$pod\", queue=~\"\"}[$__rate_interval]))",
+                    "legendFormat": "p95",
+                    "refId": "C"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.9, rate({cluster=~\"$cluster\", __name__=~\"yt_rpc_server_failed_request_count\", method=~\"GetBlockSet\", band=~\"\", encrypted=~\"\", network=~\"\", pod=~\"$pod\", queue=~\"\"}[$__rate_interval]))",
+                    "legendFormat": "p90",
+                    "refId": "D"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.75, rate({cluster=~\"$cluster\", __name__=~\"yt_rpc_server_failed_request_count\", method=~\"GetBlockSet\", band=~\"\", encrypted=~\"\", network=~\"\", pod=~\"$pod\", queue=~\"\"}[$__rate_interval]))",
+                    "legendFormat": "p75",
+                    "refId": "E"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.5, rate({cluster=~\"$cluster\", __name__=~\"yt_rpc_server_failed_request_count\", method=~\"GetBlockSet\", band=~\"\", encrypted=~\"\", network=~\"\", pod=~\"$pod\", queue=~\"\"}[$__rate_interval]))",
+                    "legendFormat": "p50",
+                    "refId": "F"
+                }
+            ],
+            "title": "GetBlockSet failed request count rate",
+            "type": "timeseries"
+        },
+        {
+            "datasource": null,
+            "fieldConfig": {
+                "defaults": {
+                    "custom": {
+                        "hideFrom": {
+                            "legend": true
+                        }
+                    },
+                    "unit": "short"
+                },
+                "overrides": []
+            },
+            "gridPos": {
+                "h": 8,
+                "w": 8,
+                "x": 16,
+                "y": 65
+            },
+            "targets": [
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.999, rate({cluster=~\"$cluster\", __name__=~\"yt_rpc_server_timed_out_request_count\", method=~\"GetBlockSet\", band=~\"\", encrypted=~\"\", network=~\"\", pod=~\"$pod\", queue=~\"\"}[$__rate_interval]))",
+                    "legendFormat": "p99.9",
+                    "refId": "A"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.99, rate({cluster=~\"$cluster\", __name__=~\"yt_rpc_server_timed_out_request_count\", method=~\"GetBlockSet\", band=~\"\", encrypted=~\"\", network=~\"\", pod=~\"$pod\", queue=~\"\"}[$__rate_interval]))",
+                    "legendFormat": "p99",
+                    "refId": "B"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.95, rate({cluster=~\"$cluster\", __name__=~\"yt_rpc_server_timed_out_request_count\", method=~\"GetBlockSet\", band=~\"\", encrypted=~\"\", network=~\"\", pod=~\"$pod\", queue=~\"\"}[$__rate_interval]))",
+                    "legendFormat": "p95",
+                    "refId": "C"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.9, rate({cluster=~\"$cluster\", __name__=~\"yt_rpc_server_timed_out_request_count\", method=~\"GetBlockSet\", band=~\"\", encrypted=~\"\", network=~\"\", pod=~\"$pod\", queue=~\"\"}[$__rate_interval]))",
+                    "legendFormat": "p90",
+                    "refId": "D"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.75, rate({cluster=~\"$cluster\", __name__=~\"yt_rpc_server_timed_out_request_count\", method=~\"GetBlockSet\", band=~\"\", encrypted=~\"\", network=~\"\", pod=~\"$pod\", queue=~\"\"}[$__rate_interval]))",
+                    "legendFormat": "p75",
+                    "refId": "E"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.5, rate({cluster=~\"$cluster\", __name__=~\"yt_rpc_server_timed_out_request_count\", method=~\"GetBlockSet\", band=~\"\", encrypted=~\"\", network=~\"\", pod=~\"$pod\", queue=~\"\"}[$__rate_interval]))",
+                    "legendFormat": "p50",
+                    "refId": "F"
+                }
+            ],
+            "title": "GetBlockSet timed out request count rate",
+            "type": "timeseries"
+        },
+        {
+            "datasource": null,
+            "fieldConfig": {
+                "defaults": {
+                    "custom": {
+                        "hideFrom": {
+                            "legend": true
+                        }
+                    },
+                    "unit": "short"
+                },
+                "overrides": []
+            },
+            "gridPos": {
+                "h": 8,
+                "w": 8,
+                "x": 0,
+                "y": 73
+            },
+            "targets": [
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.999, rate({cluster=~\"$cluster\", __name__=~\"yt_rpc_server_request_count\", method=~\"GetChunkMeta\", band=~\"\", encrypted=~\"\", network=~\"\", pod=~\"$pod\", queue=~\"\"}[$__rate_interval]))",
+                    "legendFormat": "p99.9",
+                    "refId": "A"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.99, rate({cluster=~\"$cluster\", __name__=~\"yt_rpc_server_request_count\", method=~\"GetChunkMeta\", band=~\"\", encrypted=~\"\", network=~\"\", pod=~\"$pod\", queue=~\"\"}[$__rate_interval]))",
+                    "legendFormat": "p99",
+                    "refId": "B"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.95, rate({cluster=~\"$cluster\", __name__=~\"yt_rpc_server_request_count\", method=~\"GetChunkMeta\", band=~\"\", encrypted=~\"\", network=~\"\", pod=~\"$pod\", queue=~\"\"}[$__rate_interval]))",
+                    "legendFormat": "p95",
+                    "refId": "C"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.9, rate({cluster=~\"$cluster\", __name__=~\"yt_rpc_server_request_count\", method=~\"GetChunkMeta\", band=~\"\", encrypted=~\"\", network=~\"\", pod=~\"$pod\", queue=~\"\"}[$__rate_interval]))",
+                    "legendFormat": "p90",
+                    "refId": "D"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.75, rate({cluster=~\"$cluster\", __name__=~\"yt_rpc_server_request_count\", method=~\"GetChunkMeta\", band=~\"\", encrypted=~\"\", network=~\"\", pod=~\"$pod\", queue=~\"\"}[$__rate_interval]))",
+                    "legendFormat": "p75",
+                    "refId": "E"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.5, rate({cluster=~\"$cluster\", __name__=~\"yt_rpc_server_request_count\", method=~\"GetChunkMeta\", band=~\"\", encrypted=~\"\", network=~\"\", pod=~\"$pod\", queue=~\"\"}[$__rate_interval]))",
+                    "legendFormat": "p50",
+                    "refId": "F"
+                }
+            ],
+            "title": "GetChunkMeta request count rate",
+            "type": "timeseries"
+        },
+        {
+            "datasource": null,
+            "fieldConfig": {
+                "defaults": {
+                    "custom": {
+                        "hideFrom": {
+                            "legend": true
+                        }
+                    },
+                    "unit": "short"
+                },
+                "overrides": []
+            },
+            "gridPos": {
+                "h": 8,
+                "w": 8,
+                "x": 8,
+                "y": 73
+            },
+            "targets": [
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.999, rate({cluster=~\"$cluster\", __name__=~\"yt_rpc_server_failed_request_count\", method=~\"GetChunkMeta\", band=~\"\", encrypted=~\"\", network=~\"\", pod=~\"$pod\", queue=~\"\"}[$__rate_interval]))",
+                    "legendFormat": "p99.9",
+                    "refId": "A"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.99, rate({cluster=~\"$cluster\", __name__=~\"yt_rpc_server_failed_request_count\", method=~\"GetChunkMeta\", band=~\"\", encrypted=~\"\", network=~\"\", pod=~\"$pod\", queue=~\"\"}[$__rate_interval]))",
+                    "legendFormat": "p99",
+                    "refId": "B"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.95, rate({cluster=~\"$cluster\", __name__=~\"yt_rpc_server_failed_request_count\", method=~\"GetChunkMeta\", band=~\"\", encrypted=~\"\", network=~\"\", pod=~\"$pod\", queue=~\"\"}[$__rate_interval]))",
+                    "legendFormat": "p95",
+                    "refId": "C"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.9, rate({cluster=~\"$cluster\", __name__=~\"yt_rpc_server_failed_request_count\", method=~\"GetChunkMeta\", band=~\"\", encrypted=~\"\", network=~\"\", pod=~\"$pod\", queue=~\"\"}[$__rate_interval]))",
+                    "legendFormat": "p90",
+                    "refId": "D"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.75, rate({cluster=~\"$cluster\", __name__=~\"yt_rpc_server_failed_request_count\", method=~\"GetChunkMeta\", band=~\"\", encrypted=~\"\", network=~\"\", pod=~\"$pod\", queue=~\"\"}[$__rate_interval]))",
+                    "legendFormat": "p75",
+                    "refId": "E"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.5, rate({cluster=~\"$cluster\", __name__=~\"yt_rpc_server_failed_request_count\", method=~\"GetChunkMeta\", band=~\"\", encrypted=~\"\", network=~\"\", pod=~\"$pod\", queue=~\"\"}[$__rate_interval]))",
+                    "legendFormat": "p50",
+                    "refId": "F"
+                }
+            ],
+            "title": "GetChunkMeta failed request count rate",
+            "type": "timeseries"
+        },
+        {
+            "datasource": null,
+            "fieldConfig": {
+                "defaults": {
+                    "custom": {
+                        "hideFrom": {
+                            "legend": true
+                        }
+                    },
+                    "unit": "short"
+                },
+                "overrides": []
+            },
+            "gridPos": {
+                "h": 8,
+                "w": 8,
+                "x": 16,
+                "y": 73
+            },
+            "targets": [
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.999, rate({cluster=~\"$cluster\", __name__=~\"yt_rpc_server_timed_out_request_count\", method=~\"GetChunkMeta\", band=~\"\", encrypted=~\"\", network=~\"\", pod=~\"$pod\", queue=~\"\"}[$__rate_interval]))",
+                    "legendFormat": "p99.9",
+                    "refId": "A"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.99, rate({cluster=~\"$cluster\", __name__=~\"yt_rpc_server_timed_out_request_count\", method=~\"GetChunkMeta\", band=~\"\", encrypted=~\"\", network=~\"\", pod=~\"$pod\", queue=~\"\"}[$__rate_interval]))",
+                    "legendFormat": "p99",
+                    "refId": "B"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.95, rate({cluster=~\"$cluster\", __name__=~\"yt_rpc_server_timed_out_request_count\", method=~\"GetChunkMeta\", band=~\"\", encrypted=~\"\", network=~\"\", pod=~\"$pod\", queue=~\"\"}[$__rate_interval]))",
+                    "legendFormat": "p95",
+                    "refId": "C"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.9, rate({cluster=~\"$cluster\", __name__=~\"yt_rpc_server_timed_out_request_count\", method=~\"GetChunkMeta\", band=~\"\", encrypted=~\"\", network=~\"\", pod=~\"$pod\", queue=~\"\"}[$__rate_interval]))",
+                    "legendFormat": "p90",
+                    "refId": "D"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.75, rate({cluster=~\"$cluster\", __name__=~\"yt_rpc_server_timed_out_request_count\", method=~\"GetChunkMeta\", band=~\"\", encrypted=~\"\", network=~\"\", pod=~\"$pod\", queue=~\"\"}[$__rate_interval]))",
+                    "legendFormat": "p75",
+                    "refId": "E"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.5, rate({cluster=~\"$cluster\", __name__=~\"yt_rpc_server_timed_out_request_count\", method=~\"GetChunkMeta\", band=~\"\", encrypted=~\"\", network=~\"\", pod=~\"$pod\", queue=~\"\"}[$__rate_interval]))",
+                    "legendFormat": "p50",
+                    "refId": "F"
+                }
+            ],
+            "title": "GetChunkMeta timed out request count rate",
+            "type": "timeseries"
+        },
+        {
+            "datasource": null,
+            "fieldConfig": {
+                "defaults": {
+                    "custom": {
+                        "hideFrom": {
+                            "legend": true
+                        }
+                    },
+                    "unit": "short"
+                },
+                "overrides": []
+            },
+            "gridPos": {
+                "h": 8,
+                "w": 8,
+                "x": 0,
+                "y": 81
+            },
+            "targets": [
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.999, rate({cluster=~\"$cluster\", __name__=~\"yt_rpc_server_request_count\", method=~\"StartChunk\", band=~\"\", encrypted=~\"\", network=~\"\", pod=~\"$pod\", queue=~\"\"}[$__rate_interval]))",
+                    "legendFormat": "p99.9",
+                    "refId": "A"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.99, rate({cluster=~\"$cluster\", __name__=~\"yt_rpc_server_request_count\", method=~\"StartChunk\", band=~\"\", encrypted=~\"\", network=~\"\", pod=~\"$pod\", queue=~\"\"}[$__rate_interval]))",
+                    "legendFormat": "p99",
+                    "refId": "B"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.95, rate({cluster=~\"$cluster\", __name__=~\"yt_rpc_server_request_count\", method=~\"StartChunk\", band=~\"\", encrypted=~\"\", network=~\"\", pod=~\"$pod\", queue=~\"\"}[$__rate_interval]))",
+                    "legendFormat": "p95",
+                    "refId": "C"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.9, rate({cluster=~\"$cluster\", __name__=~\"yt_rpc_server_request_count\", method=~\"StartChunk\", band=~\"\", encrypted=~\"\", network=~\"\", pod=~\"$pod\", queue=~\"\"}[$__rate_interval]))",
+                    "legendFormat": "p90",
+                    "refId": "D"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.75, rate({cluster=~\"$cluster\", __name__=~\"yt_rpc_server_request_count\", method=~\"StartChunk\", band=~\"\", encrypted=~\"\", network=~\"\", pod=~\"$pod\", queue=~\"\"}[$__rate_interval]))",
+                    "legendFormat": "p75",
+                    "refId": "E"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.5, rate({cluster=~\"$cluster\", __name__=~\"yt_rpc_server_request_count\", method=~\"StartChunk\", band=~\"\", encrypted=~\"\", network=~\"\", pod=~\"$pod\", queue=~\"\"}[$__rate_interval]))",
+                    "legendFormat": "p50",
+                    "refId": "F"
+                }
+            ],
+            "title": "StartChunk request count rate",
+            "type": "timeseries"
+        },
+        {
+            "datasource": null,
+            "fieldConfig": {
+                "defaults": {
+                    "custom": {
+                        "hideFrom": {
+                            "legend": true
+                        }
+                    },
+                    "unit": "short"
+                },
+                "overrides": []
+            },
+            "gridPos": {
+                "h": 8,
+                "w": 8,
+                "x": 8,
+                "y": 81
+            },
+            "targets": [
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.999, rate({cluster=~\"$cluster\", __name__=~\"yt_rpc_server_failed_request_count\", method=~\"StartChunk\", band=~\"\", encrypted=~\"\", network=~\"\", pod=~\"$pod\", queue=~\"\"}[$__rate_interval]))",
+                    "legendFormat": "p99.9",
+                    "refId": "A"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.99, rate({cluster=~\"$cluster\", __name__=~\"yt_rpc_server_failed_request_count\", method=~\"StartChunk\", band=~\"\", encrypted=~\"\", network=~\"\", pod=~\"$pod\", queue=~\"\"}[$__rate_interval]))",
+                    "legendFormat": "p99",
+                    "refId": "B"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.95, rate({cluster=~\"$cluster\", __name__=~\"yt_rpc_server_failed_request_count\", method=~\"StartChunk\", band=~\"\", encrypted=~\"\", network=~\"\", pod=~\"$pod\", queue=~\"\"}[$__rate_interval]))",
+                    "legendFormat": "p95",
+                    "refId": "C"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.9, rate({cluster=~\"$cluster\", __name__=~\"yt_rpc_server_failed_request_count\", method=~\"StartChunk\", band=~\"\", encrypted=~\"\", network=~\"\", pod=~\"$pod\", queue=~\"\"}[$__rate_interval]))",
+                    "legendFormat": "p90",
+                    "refId": "D"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.75, rate({cluster=~\"$cluster\", __name__=~\"yt_rpc_server_failed_request_count\", method=~\"StartChunk\", band=~\"\", encrypted=~\"\", network=~\"\", pod=~\"$pod\", queue=~\"\"}[$__rate_interval]))",
+                    "legendFormat": "p75",
+                    "refId": "E"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.5, rate({cluster=~\"$cluster\", __name__=~\"yt_rpc_server_failed_request_count\", method=~\"StartChunk\", band=~\"\", encrypted=~\"\", network=~\"\", pod=~\"$pod\", queue=~\"\"}[$__rate_interval]))",
+                    "legendFormat": "p50",
+                    "refId": "F"
+                }
+            ],
+            "title": "StartChunk failed request count rate",
+            "type": "timeseries"
+        },
+        {
+            "datasource": null,
+            "fieldConfig": {
+                "defaults": {
+                    "custom": {
+                        "hideFrom": {
+                            "legend": true
+                        }
+                    },
+                    "unit": "short"
+                },
+                "overrides": []
+            },
+            "gridPos": {
+                "h": 8,
+                "w": 8,
+                "x": 16,
+                "y": 81
+            },
+            "targets": [
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.999, rate({cluster=~\"$cluster\", __name__=~\"yt_rpc_server_timed_out_request_count\", method=~\"StartChunk\", band=~\"\", encrypted=~\"\", network=~\"\", pod=~\"$pod\", queue=~\"\"}[$__rate_interval]))",
+                    "legendFormat": "p99.9",
+                    "refId": "A"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.99, rate({cluster=~\"$cluster\", __name__=~\"yt_rpc_server_timed_out_request_count\", method=~\"StartChunk\", band=~\"\", encrypted=~\"\", network=~\"\", pod=~\"$pod\", queue=~\"\"}[$__rate_interval]))",
+                    "legendFormat": "p99",
+                    "refId": "B"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.95, rate({cluster=~\"$cluster\", __name__=~\"yt_rpc_server_timed_out_request_count\", method=~\"StartChunk\", band=~\"\", encrypted=~\"\", network=~\"\", pod=~\"$pod\", queue=~\"\"}[$__rate_interval]))",
+                    "legendFormat": "p95",
+                    "refId": "C"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.9, rate({cluster=~\"$cluster\", __name__=~\"yt_rpc_server_timed_out_request_count\", method=~\"StartChunk\", band=~\"\", encrypted=~\"\", network=~\"\", pod=~\"$pod\", queue=~\"\"}[$__rate_interval]))",
+                    "legendFormat": "p90",
+                    "refId": "D"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.75, rate({cluster=~\"$cluster\", __name__=~\"yt_rpc_server_timed_out_request_count\", method=~\"StartChunk\", band=~\"\", encrypted=~\"\", network=~\"\", pod=~\"$pod\", queue=~\"\"}[$__rate_interval]))",
+                    "legendFormat": "p75",
+                    "refId": "E"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.5, rate({cluster=~\"$cluster\", __name__=~\"yt_rpc_server_timed_out_request_count\", method=~\"StartChunk\", band=~\"\", encrypted=~\"\", network=~\"\", pod=~\"$pod\", queue=~\"\"}[$__rate_interval]))",
+                    "legendFormat": "p50",
+                    "refId": "F"
+                }
+            ],
+            "title": "StartChunk timed out request count rate",
+            "type": "timeseries"
+        },
+        {
+            "datasource": null,
+            "fieldConfig": {
+                "defaults": {
+                    "custom": {
+                        "hideFrom": {
+                            "legend": true
+                        }
+                    },
+                    "unit": "short"
+                },
+                "overrides": []
+            },
+            "gridPos": {
+                "h": 8,
+                "w": 8,
+                "x": 0,
+                "y": 89
+            },
+            "targets": [
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.999, rate({cluster=~\"$cluster\", __name__=~\"yt_rpc_server_request_count\", method=~\"PutBlocks\", band=~\"\", encrypted=~\"\", network=~\"\", pod=~\"$pod\", queue=~\"\"}[$__rate_interval]))",
+                    "legendFormat": "p99.9",
+                    "refId": "A"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.99, rate({cluster=~\"$cluster\", __name__=~\"yt_rpc_server_request_count\", method=~\"PutBlocks\", band=~\"\", encrypted=~\"\", network=~\"\", pod=~\"$pod\", queue=~\"\"}[$__rate_interval]))",
+                    "legendFormat": "p99",
+                    "refId": "B"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.95, rate({cluster=~\"$cluster\", __name__=~\"yt_rpc_server_request_count\", method=~\"PutBlocks\", band=~\"\", encrypted=~\"\", network=~\"\", pod=~\"$pod\", queue=~\"\"}[$__rate_interval]))",
+                    "legendFormat": "p95",
+                    "refId": "C"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.9, rate({cluster=~\"$cluster\", __name__=~\"yt_rpc_server_request_count\", method=~\"PutBlocks\", band=~\"\", encrypted=~\"\", network=~\"\", pod=~\"$pod\", queue=~\"\"}[$__rate_interval]))",
+                    "legendFormat": "p90",
+                    "refId": "D"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.75, rate({cluster=~\"$cluster\", __name__=~\"yt_rpc_server_request_count\", method=~\"PutBlocks\", band=~\"\", encrypted=~\"\", network=~\"\", pod=~\"$pod\", queue=~\"\"}[$__rate_interval]))",
+                    "legendFormat": "p75",
+                    "refId": "E"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.5, rate({cluster=~\"$cluster\", __name__=~\"yt_rpc_server_request_count\", method=~\"PutBlocks\", band=~\"\", encrypted=~\"\", network=~\"\", pod=~\"$pod\", queue=~\"\"}[$__rate_interval]))",
+                    "legendFormat": "p50",
+                    "refId": "F"
+                }
+            ],
+            "title": "PutBlocks request count rate",
+            "type": "timeseries"
+        },
+        {
+            "datasource": null,
+            "fieldConfig": {
+                "defaults": {
+                    "custom": {
+                        "hideFrom": {
+                            "legend": true
+                        }
+                    },
+                    "unit": "short"
+                },
+                "overrides": []
+            },
+            "gridPos": {
+                "h": 8,
+                "w": 8,
+                "x": 8,
+                "y": 89
+            },
+            "targets": [
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.999, rate({cluster=~\"$cluster\", __name__=~\"yt_rpc_server_failed_request_count\", method=~\"PutBlocks\", band=~\"\", encrypted=~\"\", network=~\"\", pod=~\"$pod\", queue=~\"\"}[$__rate_interval]))",
+                    "legendFormat": "p99.9",
+                    "refId": "A"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.99, rate({cluster=~\"$cluster\", __name__=~\"yt_rpc_server_failed_request_count\", method=~\"PutBlocks\", band=~\"\", encrypted=~\"\", network=~\"\", pod=~\"$pod\", queue=~\"\"}[$__rate_interval]))",
+                    "legendFormat": "p99",
+                    "refId": "B"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.95, rate({cluster=~\"$cluster\", __name__=~\"yt_rpc_server_failed_request_count\", method=~\"PutBlocks\", band=~\"\", encrypted=~\"\", network=~\"\", pod=~\"$pod\", queue=~\"\"}[$__rate_interval]))",
+                    "legendFormat": "p95",
+                    "refId": "C"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.9, rate({cluster=~\"$cluster\", __name__=~\"yt_rpc_server_failed_request_count\", method=~\"PutBlocks\", band=~\"\", encrypted=~\"\", network=~\"\", pod=~\"$pod\", queue=~\"\"}[$__rate_interval]))",
+                    "legendFormat": "p90",
+                    "refId": "D"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.75, rate({cluster=~\"$cluster\", __name__=~\"yt_rpc_server_failed_request_count\", method=~\"PutBlocks\", band=~\"\", encrypted=~\"\", network=~\"\", pod=~\"$pod\", queue=~\"\"}[$__rate_interval]))",
+                    "legendFormat": "p75",
+                    "refId": "E"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.5, rate({cluster=~\"$cluster\", __name__=~\"yt_rpc_server_failed_request_count\", method=~\"PutBlocks\", band=~\"\", encrypted=~\"\", network=~\"\", pod=~\"$pod\", queue=~\"\"}[$__rate_interval]))",
+                    "legendFormat": "p50",
+                    "refId": "F"
+                }
+            ],
+            "title": "PutBlocks failed request count rate",
+            "type": "timeseries"
+        },
+        {
+            "datasource": null,
+            "fieldConfig": {
+                "defaults": {
+                    "custom": {
+                        "hideFrom": {
+                            "legend": true
+                        }
+                    },
+                    "unit": "short"
+                },
+                "overrides": []
+            },
+            "gridPos": {
+                "h": 8,
+                "w": 8,
+                "x": 16,
+                "y": 89
+            },
+            "targets": [
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.999, rate({cluster=~\"$cluster\", __name__=~\"yt_rpc_server_timed_out_request_count\", method=~\"PutBlocks\", band=~\"\", encrypted=~\"\", network=~\"\", pod=~\"$pod\", queue=~\"\"}[$__rate_interval]))",
+                    "legendFormat": "p99.9",
+                    "refId": "A"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.99, rate({cluster=~\"$cluster\", __name__=~\"yt_rpc_server_timed_out_request_count\", method=~\"PutBlocks\", band=~\"\", encrypted=~\"\", network=~\"\", pod=~\"$pod\", queue=~\"\"}[$__rate_interval]))",
+                    "legendFormat": "p99",
+                    "refId": "B"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.95, rate({cluster=~\"$cluster\", __name__=~\"yt_rpc_server_timed_out_request_count\", method=~\"PutBlocks\", band=~\"\", encrypted=~\"\", network=~\"\", pod=~\"$pod\", queue=~\"\"}[$__rate_interval]))",
+                    "legendFormat": "p95",
+                    "refId": "C"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.9, rate({cluster=~\"$cluster\", __name__=~\"yt_rpc_server_timed_out_request_count\", method=~\"PutBlocks\", band=~\"\", encrypted=~\"\", network=~\"\", pod=~\"$pod\", queue=~\"\"}[$__rate_interval]))",
+                    "legendFormat": "p90",
+                    "refId": "D"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.75, rate({cluster=~\"$cluster\", __name__=~\"yt_rpc_server_timed_out_request_count\", method=~\"PutBlocks\", band=~\"\", encrypted=~\"\", network=~\"\", pod=~\"$pod\", queue=~\"\"}[$__rate_interval]))",
+                    "legendFormat": "p75",
+                    "refId": "E"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.5, rate({cluster=~\"$cluster\", __name__=~\"yt_rpc_server_timed_out_request_count\", method=~\"PutBlocks\", band=~\"\", encrypted=~\"\", network=~\"\", pod=~\"$pod\", queue=~\"\"}[$__rate_interval]))",
+                    "legendFormat": "p50",
+                    "refId": "F"
+                }
+            ],
+            "title": "PutBlocks timed out request count rate",
+            "type": "timeseries"
+        },
+        {
+            "datasource": null,
+            "fieldConfig": {
+                "defaults": {
+                    "custom": {
+                        "hideFrom": {
+                            "legend": true
+                        }
+                    },
+                    "unit": "short"
+                },
+                "overrides": []
+            },
+            "gridPos": {
+                "h": 8,
+                "w": 8,
+                "x": 0,
+                "y": 97
+            },
+            "targets": [
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.999, rate({cluster=~\"$cluster\", __name__=~\"yt_rpc_server_request_count\", method=~\"SendBlocks\", band=~\"\", encrypted=~\"\", network=~\"\", pod=~\"$pod\", queue=~\"\"}[$__rate_interval]))",
+                    "legendFormat": "p99.9",
+                    "refId": "A"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.99, rate({cluster=~\"$cluster\", __name__=~\"yt_rpc_server_request_count\", method=~\"SendBlocks\", band=~\"\", encrypted=~\"\", network=~\"\", pod=~\"$pod\", queue=~\"\"}[$__rate_interval]))",
+                    "legendFormat": "p99",
+                    "refId": "B"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.95, rate({cluster=~\"$cluster\", __name__=~\"yt_rpc_server_request_count\", method=~\"SendBlocks\", band=~\"\", encrypted=~\"\", network=~\"\", pod=~\"$pod\", queue=~\"\"}[$__rate_interval]))",
+                    "legendFormat": "p95",
+                    "refId": "C"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.9, rate({cluster=~\"$cluster\", __name__=~\"yt_rpc_server_request_count\", method=~\"SendBlocks\", band=~\"\", encrypted=~\"\", network=~\"\", pod=~\"$pod\", queue=~\"\"}[$__rate_interval]))",
+                    "legendFormat": "p90",
+                    "refId": "D"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.75, rate({cluster=~\"$cluster\", __name__=~\"yt_rpc_server_request_count\", method=~\"SendBlocks\", band=~\"\", encrypted=~\"\", network=~\"\", pod=~\"$pod\", queue=~\"\"}[$__rate_interval]))",
+                    "legendFormat": "p75",
+                    "refId": "E"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.5, rate({cluster=~\"$cluster\", __name__=~\"yt_rpc_server_request_count\", method=~\"SendBlocks\", band=~\"\", encrypted=~\"\", network=~\"\", pod=~\"$pod\", queue=~\"\"}[$__rate_interval]))",
+                    "legendFormat": "p50",
+                    "refId": "F"
+                }
+            ],
+            "title": "SendBlocks request count rate",
+            "type": "timeseries"
+        },
+        {
+            "datasource": null,
+            "fieldConfig": {
+                "defaults": {
+                    "custom": {
+                        "hideFrom": {
+                            "legend": true
+                        }
+                    },
+                    "unit": "short"
+                },
+                "overrides": []
+            },
+            "gridPos": {
+                "h": 8,
+                "w": 8,
+                "x": 8,
+                "y": 97
+            },
+            "targets": [
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.999, rate({cluster=~\"$cluster\", __name__=~\"yt_rpc_server_failed_request_count\", method=~\"SendBlocks\", band=~\"\", encrypted=~\"\", network=~\"\", pod=~\"$pod\", queue=~\"\"}[$__rate_interval]))",
+                    "legendFormat": "p99.9",
+                    "refId": "A"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.99, rate({cluster=~\"$cluster\", __name__=~\"yt_rpc_server_failed_request_count\", method=~\"SendBlocks\", band=~\"\", encrypted=~\"\", network=~\"\", pod=~\"$pod\", queue=~\"\"}[$__rate_interval]))",
+                    "legendFormat": "p99",
+                    "refId": "B"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.95, rate({cluster=~\"$cluster\", __name__=~\"yt_rpc_server_failed_request_count\", method=~\"SendBlocks\", band=~\"\", encrypted=~\"\", network=~\"\", pod=~\"$pod\", queue=~\"\"}[$__rate_interval]))",
+                    "legendFormat": "p95",
+                    "refId": "C"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.9, rate({cluster=~\"$cluster\", __name__=~\"yt_rpc_server_failed_request_count\", method=~\"SendBlocks\", band=~\"\", encrypted=~\"\", network=~\"\", pod=~\"$pod\", queue=~\"\"}[$__rate_interval]))",
+                    "legendFormat": "p90",
+                    "refId": "D"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.75, rate({cluster=~\"$cluster\", __name__=~\"yt_rpc_server_failed_request_count\", method=~\"SendBlocks\", band=~\"\", encrypted=~\"\", network=~\"\", pod=~\"$pod\", queue=~\"\"}[$__rate_interval]))",
+                    "legendFormat": "p75",
+                    "refId": "E"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.5, rate({cluster=~\"$cluster\", __name__=~\"yt_rpc_server_failed_request_count\", method=~\"SendBlocks\", band=~\"\", encrypted=~\"\", network=~\"\", pod=~\"$pod\", queue=~\"\"}[$__rate_interval]))",
+                    "legendFormat": "p50",
+                    "refId": "F"
+                }
+            ],
+            "title": "SendBlocks failed request count rate",
+            "type": "timeseries"
+        },
+        {
+            "datasource": null,
+            "fieldConfig": {
+                "defaults": {
+                    "custom": {
+                        "hideFrom": {
+                            "legend": true
+                        }
+                    },
+                    "unit": "short"
+                },
+                "overrides": []
+            },
+            "gridPos": {
+                "h": 8,
+                "w": 8,
+                "x": 16,
+                "y": 97
+            },
+            "targets": [
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.999, rate({cluster=~\"$cluster\", __name__=~\"yt_rpc_server_timed_out_request_count\", method=~\"SendBlocks\", band=~\"\", encrypted=~\"\", network=~\"\", pod=~\"$pod\", queue=~\"\"}[$__rate_interval]))",
+                    "legendFormat": "p99.9",
+                    "refId": "A"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.99, rate({cluster=~\"$cluster\", __name__=~\"yt_rpc_server_timed_out_request_count\", method=~\"SendBlocks\", band=~\"\", encrypted=~\"\", network=~\"\", pod=~\"$pod\", queue=~\"\"}[$__rate_interval]))",
+                    "legendFormat": "p99",
+                    "refId": "B"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.95, rate({cluster=~\"$cluster\", __name__=~\"yt_rpc_server_timed_out_request_count\", method=~\"SendBlocks\", band=~\"\", encrypted=~\"\", network=~\"\", pod=~\"$pod\", queue=~\"\"}[$__rate_interval]))",
+                    "legendFormat": "p95",
+                    "refId": "C"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.9, rate({cluster=~\"$cluster\", __name__=~\"yt_rpc_server_timed_out_request_count\", method=~\"SendBlocks\", band=~\"\", encrypted=~\"\", network=~\"\", pod=~\"$pod\", queue=~\"\"}[$__rate_interval]))",
+                    "legendFormat": "p90",
+                    "refId": "D"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.75, rate({cluster=~\"$cluster\", __name__=~\"yt_rpc_server_timed_out_request_count\", method=~\"SendBlocks\", band=~\"\", encrypted=~\"\", network=~\"\", pod=~\"$pod\", queue=~\"\"}[$__rate_interval]))",
+                    "legendFormat": "p75",
+                    "refId": "E"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.5, rate({cluster=~\"$cluster\", __name__=~\"yt_rpc_server_timed_out_request_count\", method=~\"SendBlocks\", band=~\"\", encrypted=~\"\", network=~\"\", pod=~\"$pod\", queue=~\"\"}[$__rate_interval]))",
+                    "legendFormat": "p50",
+                    "refId": "F"
+                }
+            ],
+            "title": "SendBlocks timed out request count rate",
+            "type": "timeseries"
+        },
+        {
+            "gridPos": {
+                "h": 3,
+                "w": 24,
+                "x": 0,
+                "y": 105
+            },
+            "options": {
+                "content": "Rpc server attachments",
+                "mode": "markdown"
+            },
+            "title": "",
+            "type": "text"
+        },
+        {
+            "datasource": null,
+            "fieldConfig": {
+                "defaults": {
+                    "custom": {
+                        "fillOpacity": 100,
+                        "hideFrom": {
+                            "legend": true
+                        },
+                        "stacking": {
+                            "group": "A",
+                            "mode": "normal"
+                        }
+                    },
+                    "unit": "short"
+                },
+                "overrides": []
+            },
+            "gridPos": {
+                "h": 8,
+                "w": 8,
+                "x": 0,
+                "y": 108
+            },
+            "targets": [
+                {
+                    "datasource": null,
+                    "expr": "sum by(queue) (rate(label_replace({cluster=~\"$cluster\", __name__=~\"yt_rpc_server_response_message_body_bytes|yt_rpc_server_response_message_attachment_bytes\", method=~\"GetChunkMeta\", pod=~\"$pod\", queue=~\".+\"}, \"name\", \"$1\", \"__name__\", \"(.*)\")[$__rate_interval:]))",
+                    "refId": "A"
+                }
+            ],
+            "title": "GetChunkMeta Rpc attachment size",
+            "type": "timeseries"
+        },
+        {
+            "datasource": null,
+            "fieldConfig": {
+                "defaults": {
+                    "custom": {
+                        "fillOpacity": 100,
+                        "hideFrom": {
+                            "legend": true
+                        },
+                        "stacking": {
+                            "group": "A",
+                            "mode": "normal"
+                        }
+                    },
+                    "unit": "short"
+                },
+                "overrides": []
+            },
+            "gridPos": {
+                "h": 8,
+                "w": 8,
+                "x": 8,
+                "y": 108
+            },
+            "targets": [
+                {
+                    "datasource": null,
+                    "expr": "sum by(queue) (rate(label_replace({cluster=~\"$cluster\", __name__=~\"yt_rpc_server_response_message_body_bytes|yt_rpc_server_response_message_attachment_bytes\", method=~\"GetBlockSet\", pod=~\"$pod\", queue=~\".+\"}, \"name\", \"$1\", \"__name__\", \"(.*)\")[$__rate_interval:]))",
+                    "refId": "A"
+                }
+            ],
+            "title": "GetBlockSet Rpc attachment size",
+            "type": "timeseries"
+        },
+        {
+            "datasource": null,
+            "fieldConfig": {
+                "defaults": {
+                    "custom": {
+                        "fillOpacity": 100,
+                        "hideFrom": {
+                            "legend": true
+                        },
+                        "stacking": {
+                            "group": "A",
+                            "mode": "normal"
+                        }
+                    },
+                    "unit": "short"
+                },
+                "overrides": []
+            },
+            "gridPos": {
+                "h": 8,
+                "w": 8,
+                "x": 16,
+                "y": 108
+            },
+            "targets": [
+                {
+                    "datasource": null,
+                    "expr": "sum by() (rate(label_replace({cluster=~\"$cluster\", __name__=~\"yt_rpc_server_request_message_attachment_bytes|yt_rpc_server_request_message_body_bytes\", method=~\"PutBlocks\", pod=~\"$pod\", queue=~\"\"}, \"name\", \"$1\", \"__name__\", \"(.*)\")[$__rate_interval:]))",
+                    "refId": "A"
+                }
+            ],
+            "title": "PutBlocks Rpc attachment size",
+            "type": "timeseries"
+        },
+        {
+            "gridPos": {
+                "h": 3,
+                "w": 24,
+                "x": 0,
+                "y": 116
+            },
+            "options": {
+                "content": "CPU",
+                "mode": "markdown"
+            },
+            "title": "",
+            "type": "text"
+        },
+        {
+            "datasource": null,
+            "fieldConfig": {
+                "defaults": {
+                    "custom": {
+                        "hideFrom": {
+                            "legend": true
+                        }
+                    },
+                    "unit": "short"
+                },
+                "overrides": []
+            },
+            "gridPos": {
+                "h": 8,
+                "w": 8,
+                "x": 0,
+                "y": 119
+            },
+            "targets": [
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.999, {cluster=~\"$cluster\", __name__=~\"yt_porto_cpu_total\", container_category=~\"pod\", pod=~\"$pod\"})",
+                    "legendFormat": "p99.9",
+                    "refId": "A"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.99, {cluster=~\"$cluster\", __name__=~\"yt_porto_cpu_total\", container_category=~\"pod\", pod=~\"$pod\"})",
+                    "legendFormat": "p99",
+                    "refId": "B"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.95, {cluster=~\"$cluster\", __name__=~\"yt_porto_cpu_total\", container_category=~\"pod\", pod=~\"$pod\"})",
+                    "legendFormat": "p95",
+                    "refId": "C"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.9, {cluster=~\"$cluster\", __name__=~\"yt_porto_cpu_total\", container_category=~\"pod\", pod=~\"$pod\"})",
+                    "legendFormat": "p90",
+                    "refId": "D"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.75, {cluster=~\"$cluster\", __name__=~\"yt_porto_cpu_total\", container_category=~\"pod\", pod=~\"$pod\"})",
+                    "legendFormat": "p75",
+                    "refId": "E"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.5, {cluster=~\"$cluster\", __name__=~\"yt_porto_cpu_total\", container_category=~\"pod\", pod=~\"$pod\"})",
+                    "legendFormat": "p50",
+                    "refId": "F"
+                }
+            ],
+            "title": "Porto cpu total",
+            "type": "timeseries"
+        },
+        {
+            "datasource": null,
+            "fieldConfig": {
+                "defaults": {
+                    "custom": {
+                        "hideFrom": {
+                            "legend": true
+                        }
+                    },
+                    "unit": "short"
+                },
+                "overrides": []
+            },
+            "gridPos": {
+                "h": 8,
+                "w": 8,
+                "x": 8,
+                "y": 119
+            },
+            "targets": [
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.999, {cluster=~\"$cluster\", __name__=~\"yt_porto_cpu_throttled\", container_category=~\"pod\", pod=~\"$pod\"})",
+                    "legendFormat": "p99.9",
+                    "refId": "A"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.99, {cluster=~\"$cluster\", __name__=~\"yt_porto_cpu_throttled\", container_category=~\"pod\", pod=~\"$pod\"})",
+                    "legendFormat": "p99",
+                    "refId": "B"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.95, {cluster=~\"$cluster\", __name__=~\"yt_porto_cpu_throttled\", container_category=~\"pod\", pod=~\"$pod\"})",
+                    "legendFormat": "p95",
+                    "refId": "C"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.9, {cluster=~\"$cluster\", __name__=~\"yt_porto_cpu_throttled\", container_category=~\"pod\", pod=~\"$pod\"})",
+                    "legendFormat": "p90",
+                    "refId": "D"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.75, {cluster=~\"$cluster\", __name__=~\"yt_porto_cpu_throttled\", container_category=~\"pod\", pod=~\"$pod\"})",
+                    "legendFormat": "p75",
+                    "refId": "E"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.5, {cluster=~\"$cluster\", __name__=~\"yt_porto_cpu_throttled\", container_category=~\"pod\", pod=~\"$pod\"})",
+                    "legendFormat": "p50",
+                    "refId": "F"
+                }
+            ],
+            "title": "Porto cpu throttled",
+            "type": "timeseries"
+        },
+        {
+            "datasource": null,
+            "fieldConfig": {
+                "defaults": {
+                    "custom": {
+                        "hideFrom": {
+                            "legend": true
+                        }
+                    },
+                    "unit": "short"
+                },
+                "overrides": []
+            },
+            "gridPos": {
+                "h": 8,
+                "w": 8,
+                "x": 16,
+                "y": 119
+            },
+            "targets": [
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.999, {cluster=~\"$cluster\", __name__=~\"yt_porto_cpu_wait\", container_category=~\"pod\", pod=~\"$pod\"})",
+                    "legendFormat": "p99.9",
+                    "refId": "A"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.99, {cluster=~\"$cluster\", __name__=~\"yt_porto_cpu_wait\", container_category=~\"pod\", pod=~\"$pod\"})",
+                    "legendFormat": "p99",
+                    "refId": "B"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.95, {cluster=~\"$cluster\", __name__=~\"yt_porto_cpu_wait\", container_category=~\"pod\", pod=~\"$pod\"})",
+                    "legendFormat": "p95",
+                    "refId": "C"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.9, {cluster=~\"$cluster\", __name__=~\"yt_porto_cpu_wait\", container_category=~\"pod\", pod=~\"$pod\"})",
+                    "legendFormat": "p90",
+                    "refId": "D"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.75, {cluster=~\"$cluster\", __name__=~\"yt_porto_cpu_wait\", container_category=~\"pod\", pod=~\"$pod\"})",
+                    "legendFormat": "p75",
+                    "refId": "E"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.5, {cluster=~\"$cluster\", __name__=~\"yt_porto_cpu_wait\", container_category=~\"pod\", pod=~\"$pod\"})",
+                    "legendFormat": "p50",
+                    "refId": "F"
+                }
+            ],
+            "title": "Porto cpu wait",
+            "type": "timeseries"
+        },
+        {
+            "gridPos": {
+                "h": 3,
+                "w": 24,
+                "x": 0,
+                "y": 127
+            },
+            "options": {
+                "content": "BusXferFS Thread",
+                "mode": "markdown"
+            },
+            "title": "",
+            "type": "text"
+        },
+        {
+            "datasource": null,
+            "fieldConfig": {
+                "defaults": {
+                    "custom": {
+                        "hideFrom": {
+                            "legend": true
+                        }
+                    },
+                    "unit": "short"
+                },
+                "overrides": []
+            },
+            "gridPos": {
+                "h": 8,
+                "w": 8,
+                "x": 0,
+                "y": 130
+            },
+            "targets": [
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.999, {cluster=~\"$cluster\", __name__=~\"yt_resource_tracker_total_cpu\", pod=~\"$pod\", thread=~\"BusXferFS\"})",
+                    "legendFormat": "p99.9",
+                    "refId": "A"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.99, {cluster=~\"$cluster\", __name__=~\"yt_resource_tracker_total_cpu\", pod=~\"$pod\", thread=~\"BusXferFS\"})",
+                    "legendFormat": "p99",
+                    "refId": "B"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.95, {cluster=~\"$cluster\", __name__=~\"yt_resource_tracker_total_cpu\", pod=~\"$pod\", thread=~\"BusXferFS\"})",
+                    "legendFormat": "p95",
+                    "refId": "C"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.9, {cluster=~\"$cluster\", __name__=~\"yt_resource_tracker_total_cpu\", pod=~\"$pod\", thread=~\"BusXferFS\"})",
+                    "legendFormat": "p90",
+                    "refId": "D"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.75, {cluster=~\"$cluster\", __name__=~\"yt_resource_tracker_total_cpu\", pod=~\"$pod\", thread=~\"BusXferFS\"})",
+                    "legendFormat": "p75",
+                    "refId": "E"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.5, {cluster=~\"$cluster\", __name__=~\"yt_resource_tracker_total_cpu\", pod=~\"$pod\", thread=~\"BusXferFS\"})",
+                    "legendFormat": "p50",
+                    "refId": "F"
+                }
+            ],
+            "title": "BusXferFS cpu total",
+            "type": "timeseries"
+        },
+        {
+            "datasource": null,
+            "fieldConfig": {
+                "defaults": {
+                    "custom": {
+                        "hideFrom": {
+                            "legend": true
+                        }
+                    },
+                    "unit": "short"
+                },
+                "overrides": []
+            },
+            "gridPos": {
+                "h": 8,
+                "w": 8,
+                "x": 8,
+                "y": 130
+            },
+            "targets": [
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.999, {cluster=~\"$cluster\", __name__=~\"yt_resource_tracker_utilization\", pod=~\"$pod\", thread=~\"BusXferFS\"})",
+                    "legendFormat": "p99.9",
+                    "refId": "A"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.99, {cluster=~\"$cluster\", __name__=~\"yt_resource_tracker_utilization\", pod=~\"$pod\", thread=~\"BusXferFS\"})",
+                    "legendFormat": "p99",
+                    "refId": "B"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.95, {cluster=~\"$cluster\", __name__=~\"yt_resource_tracker_utilization\", pod=~\"$pod\", thread=~\"BusXferFS\"})",
+                    "legendFormat": "p95",
+                    "refId": "C"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.9, {cluster=~\"$cluster\", __name__=~\"yt_resource_tracker_utilization\", pod=~\"$pod\", thread=~\"BusXferFS\"})",
+                    "legendFormat": "p90",
+                    "refId": "D"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.75, {cluster=~\"$cluster\", __name__=~\"yt_resource_tracker_utilization\", pod=~\"$pod\", thread=~\"BusXferFS\"})",
+                    "legendFormat": "p75",
+                    "refId": "E"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.5, {cluster=~\"$cluster\", __name__=~\"yt_resource_tracker_utilization\", pod=~\"$pod\", thread=~\"BusXferFS\"})",
+                    "legendFormat": "p50",
+                    "refId": "F"
+                }
+            ],
+            "title": "BusXferFS cpu util",
+            "type": "timeseries"
+        },
+        {
+            "datasource": null,
+            "fieldConfig": {
+                "defaults": {
+                    "custom": {
+                        "hideFrom": {
+                            "legend": true
+                        }
+                    },
+                    "unit": "short"
+                },
+                "overrides": []
+            },
+            "gridPos": {
+                "h": 8,
+                "w": 8,
+                "x": 16,
+                "y": 130
+            },
+            "targets": [
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.999, {cluster=~\"$cluster\", __name__=~\"yt_resource_tracker_cpu_wait\", pod=~\"$pod\", thread=~\"BusXferFS\"})",
+                    "legendFormat": "p99.9",
+                    "refId": "A"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.99, {cluster=~\"$cluster\", __name__=~\"yt_resource_tracker_cpu_wait\", pod=~\"$pod\", thread=~\"BusXferFS\"})",
+                    "legendFormat": "p99",
+                    "refId": "B"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.95, {cluster=~\"$cluster\", __name__=~\"yt_resource_tracker_cpu_wait\", pod=~\"$pod\", thread=~\"BusXferFS\"})",
+                    "legendFormat": "p95",
+                    "refId": "C"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.9, {cluster=~\"$cluster\", __name__=~\"yt_resource_tracker_cpu_wait\", pod=~\"$pod\", thread=~\"BusXferFS\"})",
+                    "legendFormat": "p90",
+                    "refId": "D"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.75, {cluster=~\"$cluster\", __name__=~\"yt_resource_tracker_cpu_wait\", pod=~\"$pod\", thread=~\"BusXferFS\"})",
+                    "legendFormat": "p75",
+                    "refId": "E"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.5, {cluster=~\"$cluster\", __name__=~\"yt_resource_tracker_cpu_wait\", pod=~\"$pod\", thread=~\"BusXferFS\"})",
+                    "legendFormat": "p50",
+                    "refId": "F"
+                }
+            ],
+            "title": "BusXferFS cpu wait",
+            "type": "timeseries"
+        },
+        {
+            "datasource": null,
+            "fieldConfig": {
+                "defaults": {
+                    "custom": {
+                        "hideFrom": {
+                            "legend": true
+                        }
+                    },
+                    "unit": "short"
+                },
+                "overrides": []
+            },
+            "gridPos": {
+                "h": 8,
+                "w": 8,
+                "x": 4,
+                "y": 138
+            },
+            "targets": [
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.999, {cluster=~\"$cluster\", __name__=~\"yt_fair_share_queue_time_exec_avg\", pod=~\"$pod\", thread=~\"BusXferFS\"})",
+                    "legendFormat": "p99.9",
+                    "refId": "A"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.99, {cluster=~\"$cluster\", __name__=~\"yt_fair_share_queue_time_exec_avg\", pod=~\"$pod\", thread=~\"BusXferFS\"})",
+                    "legendFormat": "p99",
+                    "refId": "B"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.95, {cluster=~\"$cluster\", __name__=~\"yt_fair_share_queue_time_exec_avg\", pod=~\"$pod\", thread=~\"BusXferFS\"})",
+                    "legendFormat": "p95",
+                    "refId": "C"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.9, {cluster=~\"$cluster\", __name__=~\"yt_fair_share_queue_time_exec_avg\", pod=~\"$pod\", thread=~\"BusXferFS\"})",
+                    "legendFormat": "p90",
+                    "refId": "D"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.75, {cluster=~\"$cluster\", __name__=~\"yt_fair_share_queue_time_exec_avg\", pod=~\"$pod\", thread=~\"BusXferFS\"})",
+                    "legendFormat": "p75",
+                    "refId": "E"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.5, {cluster=~\"$cluster\", __name__=~\"yt_fair_share_queue_time_exec_avg\", pod=~\"$pod\", thread=~\"BusXferFS\"})",
+                    "legendFormat": "p50",
+                    "refId": "F"
+                }
+            ],
+            "title": "BusXferFS avg exec time",
+            "type": "timeseries"
+        },
+        {
+            "datasource": null,
+            "fieldConfig": {
+                "defaults": {
+                    "custom": {
+                        "hideFrom": {
+                            "legend": true
+                        }
+                    },
+                    "unit": "short"
+                },
+                "overrides": []
+            },
+            "gridPos": {
+                "h": 8,
+                "w": 8,
+                "x": 12,
+                "y": 138
+            },
+            "targets": [
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.999, {cluster=~\"$cluster\", __name__=~\"yt_fair_share_queue_time_exec_max\", pod=~\"$pod\", thread=~\"BusXferFS\"})",
+                    "legendFormat": "p99.9",
+                    "refId": "A"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.99, {cluster=~\"$cluster\", __name__=~\"yt_fair_share_queue_time_exec_max\", pod=~\"$pod\", thread=~\"BusXferFS\"})",
+                    "legendFormat": "p99",
+                    "refId": "B"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.95, {cluster=~\"$cluster\", __name__=~\"yt_fair_share_queue_time_exec_max\", pod=~\"$pod\", thread=~\"BusXferFS\"})",
+                    "legendFormat": "p95",
+                    "refId": "C"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.9, {cluster=~\"$cluster\", __name__=~\"yt_fair_share_queue_time_exec_max\", pod=~\"$pod\", thread=~\"BusXferFS\"})",
+                    "legendFormat": "p90",
+                    "refId": "D"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.75, {cluster=~\"$cluster\", __name__=~\"yt_fair_share_queue_time_exec_max\", pod=~\"$pod\", thread=~\"BusXferFS\"})",
+                    "legendFormat": "p75",
+                    "refId": "E"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.5, {cluster=~\"$cluster\", __name__=~\"yt_fair_share_queue_time_exec_max\", pod=~\"$pod\", thread=~\"BusXferFS\"})",
+                    "legendFormat": "p50",
+                    "refId": "F"
+                }
+            ],
+            "title": "BusXferFS max exec time",
+            "type": "timeseries"
+        },
+        {
+            "datasource": null,
+            "fieldConfig": {
+                "defaults": {
+                    "custom": {
+                        "hideFrom": {
+                            "legend": true
+                        }
+                    },
+                    "unit": "short"
+                },
+                "overrides": []
+            },
+            "gridPos": {
+                "h": 8,
+                "w": 8,
+                "x": 4,
+                "y": 146
+            },
+            "targets": [
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.999, {cluster=~\"$cluster\", __name__=~\"yt_fair_share_queue_time_wait_avg\", pod=~\"$pod\", thread=~\"BusXferFS\"})",
+                    "legendFormat": "p99.9",
+                    "refId": "A"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.99, {cluster=~\"$cluster\", __name__=~\"yt_fair_share_queue_time_wait_avg\", pod=~\"$pod\", thread=~\"BusXferFS\"})",
+                    "legendFormat": "p99",
+                    "refId": "B"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.95, {cluster=~\"$cluster\", __name__=~\"yt_fair_share_queue_time_wait_avg\", pod=~\"$pod\", thread=~\"BusXferFS\"})",
+                    "legendFormat": "p95",
+                    "refId": "C"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.9, {cluster=~\"$cluster\", __name__=~\"yt_fair_share_queue_time_wait_avg\", pod=~\"$pod\", thread=~\"BusXferFS\"})",
+                    "legendFormat": "p90",
+                    "refId": "D"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.75, {cluster=~\"$cluster\", __name__=~\"yt_fair_share_queue_time_wait_avg\", pod=~\"$pod\", thread=~\"BusXferFS\"})",
+                    "legendFormat": "p75",
+                    "refId": "E"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.5, {cluster=~\"$cluster\", __name__=~\"yt_fair_share_queue_time_wait_avg\", pod=~\"$pod\", thread=~\"BusXferFS\"})",
+                    "legendFormat": "p50",
+                    "refId": "F"
+                }
+            ],
+            "title": "BusXferFS avg wait time",
+            "type": "timeseries"
+        },
+        {
+            "datasource": null,
+            "fieldConfig": {
+                "defaults": {
+                    "custom": {
+                        "hideFrom": {
+                            "legend": true
+                        }
+                    },
+                    "unit": "short"
+                },
+                "overrides": []
+            },
+            "gridPos": {
+                "h": 8,
+                "w": 8,
+                "x": 12,
+                "y": 146
+            },
+            "targets": [
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.999, {cluster=~\"$cluster\", __name__=~\"yt_fair_share_queue_time_wait_max\", pod=~\"$pod\", thread=~\"BusXferFS\"})",
+                    "legendFormat": "p99.9",
+                    "refId": "A"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.99, {cluster=~\"$cluster\", __name__=~\"yt_fair_share_queue_time_wait_max\", pod=~\"$pod\", thread=~\"BusXferFS\"})",
+                    "legendFormat": "p99",
+                    "refId": "B"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.95, {cluster=~\"$cluster\", __name__=~\"yt_fair_share_queue_time_wait_max\", pod=~\"$pod\", thread=~\"BusXferFS\"})",
+                    "legendFormat": "p95",
+                    "refId": "C"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.9, {cluster=~\"$cluster\", __name__=~\"yt_fair_share_queue_time_wait_max\", pod=~\"$pod\", thread=~\"BusXferFS\"})",
+                    "legendFormat": "p90",
+                    "refId": "D"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.75, {cluster=~\"$cluster\", __name__=~\"yt_fair_share_queue_time_wait_max\", pod=~\"$pod\", thread=~\"BusXferFS\"})",
+                    "legendFormat": "p75",
+                    "refId": "E"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.5, {cluster=~\"$cluster\", __name__=~\"yt_fair_share_queue_time_wait_max\", pod=~\"$pod\", thread=~\"BusXferFS\"})",
+                    "legendFormat": "p50",
+                    "refId": "F"
+                }
+            ],
+            "title": "BusXferFS max wait time",
+            "type": "timeseries"
+        },
+        {
+            "gridPos": {
+                "h": 3,
+                "w": 24,
+                "x": 0,
+                "y": 154
+            },
+            "options": {
+                "content": "StorageLight Thread",
+                "mode": "markdown"
+            },
+            "title": "",
+            "type": "text"
+        },
+        {
+            "datasource": null,
+            "fieldConfig": {
+                "defaults": {
+                    "custom": {
+                        "hideFrom": {
+                            "legend": true
+                        }
+                    },
+                    "unit": "short"
+                },
+                "overrides": []
+            },
+            "gridPos": {
+                "h": 8,
+                "w": 8,
+                "x": 0,
+                "y": 157
+            },
+            "targets": [
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.999, {cluster=~\"$cluster\", __name__=~\"yt_resource_tracker_total_cpu\", pod=~\"$pod\", thread=~\"StorageLight\"})",
+                    "legendFormat": "p99.9",
+                    "refId": "A"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.99, {cluster=~\"$cluster\", __name__=~\"yt_resource_tracker_total_cpu\", pod=~\"$pod\", thread=~\"StorageLight\"})",
+                    "legendFormat": "p99",
+                    "refId": "B"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.95, {cluster=~\"$cluster\", __name__=~\"yt_resource_tracker_total_cpu\", pod=~\"$pod\", thread=~\"StorageLight\"})",
+                    "legendFormat": "p95",
+                    "refId": "C"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.9, {cluster=~\"$cluster\", __name__=~\"yt_resource_tracker_total_cpu\", pod=~\"$pod\", thread=~\"StorageLight\"})",
+                    "legendFormat": "p90",
+                    "refId": "D"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.75, {cluster=~\"$cluster\", __name__=~\"yt_resource_tracker_total_cpu\", pod=~\"$pod\", thread=~\"StorageLight\"})",
+                    "legendFormat": "p75",
+                    "refId": "E"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.5, {cluster=~\"$cluster\", __name__=~\"yt_resource_tracker_total_cpu\", pod=~\"$pod\", thread=~\"StorageLight\"})",
+                    "legendFormat": "p50",
+                    "refId": "F"
+                }
+            ],
+            "title": "StorageLight cpu total",
+            "type": "timeseries"
+        },
+        {
+            "datasource": null,
+            "fieldConfig": {
+                "defaults": {
+                    "custom": {
+                        "hideFrom": {
+                            "legend": true
+                        }
+                    },
+                    "unit": "short"
+                },
+                "overrides": []
+            },
+            "gridPos": {
+                "h": 8,
+                "w": 8,
+                "x": 8,
+                "y": 157
+            },
+            "targets": [
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.999, {cluster=~\"$cluster\", __name__=~\"yt_resource_tracker_utilization\", pod=~\"$pod\", thread=~\"StorageLight\"})",
+                    "legendFormat": "p99.9",
+                    "refId": "A"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.99, {cluster=~\"$cluster\", __name__=~\"yt_resource_tracker_utilization\", pod=~\"$pod\", thread=~\"StorageLight\"})",
+                    "legendFormat": "p99",
+                    "refId": "B"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.95, {cluster=~\"$cluster\", __name__=~\"yt_resource_tracker_utilization\", pod=~\"$pod\", thread=~\"StorageLight\"})",
+                    "legendFormat": "p95",
+                    "refId": "C"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.9, {cluster=~\"$cluster\", __name__=~\"yt_resource_tracker_utilization\", pod=~\"$pod\", thread=~\"StorageLight\"})",
+                    "legendFormat": "p90",
+                    "refId": "D"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.75, {cluster=~\"$cluster\", __name__=~\"yt_resource_tracker_utilization\", pod=~\"$pod\", thread=~\"StorageLight\"})",
+                    "legendFormat": "p75",
+                    "refId": "E"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.5, {cluster=~\"$cluster\", __name__=~\"yt_resource_tracker_utilization\", pod=~\"$pod\", thread=~\"StorageLight\"})",
+                    "legendFormat": "p50",
+                    "refId": "F"
+                }
+            ],
+            "title": "StorageLight cpu util",
+            "type": "timeseries"
+        },
+        {
+            "datasource": null,
+            "fieldConfig": {
+                "defaults": {
+                    "custom": {
+                        "hideFrom": {
+                            "legend": true
+                        }
+                    },
+                    "unit": "short"
+                },
+                "overrides": []
+            },
+            "gridPos": {
+                "h": 8,
+                "w": 8,
+                "x": 16,
+                "y": 157
+            },
+            "targets": [
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.999, {cluster=~\"$cluster\", __name__=~\"yt_resource_tracker_cpu_wait\", pod=~\"$pod\", thread=~\"StorageLight\"})",
+                    "legendFormat": "p99.9",
+                    "refId": "A"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.99, {cluster=~\"$cluster\", __name__=~\"yt_resource_tracker_cpu_wait\", pod=~\"$pod\", thread=~\"StorageLight\"})",
+                    "legendFormat": "p99",
+                    "refId": "B"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.95, {cluster=~\"$cluster\", __name__=~\"yt_resource_tracker_cpu_wait\", pod=~\"$pod\", thread=~\"StorageLight\"})",
+                    "legendFormat": "p95",
+                    "refId": "C"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.9, {cluster=~\"$cluster\", __name__=~\"yt_resource_tracker_cpu_wait\", pod=~\"$pod\", thread=~\"StorageLight\"})",
+                    "legendFormat": "p90",
+                    "refId": "D"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.75, {cluster=~\"$cluster\", __name__=~\"yt_resource_tracker_cpu_wait\", pod=~\"$pod\", thread=~\"StorageLight\"})",
+                    "legendFormat": "p75",
+                    "refId": "E"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.5, {cluster=~\"$cluster\", __name__=~\"yt_resource_tracker_cpu_wait\", pod=~\"$pod\", thread=~\"StorageLight\"})",
+                    "legendFormat": "p50",
+                    "refId": "F"
+                }
+            ],
+            "title": "StorageLight cpu wait",
+            "type": "timeseries"
+        },
+        {
+            "datasource": null,
+            "fieldConfig": {
+                "defaults": {
+                    "custom": {
+                        "hideFrom": {
+                            "legend": true
+                        }
+                    },
+                    "unit": "short"
+                },
+                "overrides": []
+            },
+            "gridPos": {
+                "h": 8,
+                "w": 8,
+                "x": 4,
+                "y": 165
+            },
+            "targets": [
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.999, {cluster=~\"$cluster\", __name__=~\"yt_action_queue_time_exec_avg\", pod=~\"$pod\", thread=~\"StorageLight\"})",
+                    "legendFormat": "p99.9",
+                    "refId": "A"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.99, {cluster=~\"$cluster\", __name__=~\"yt_action_queue_time_exec_avg\", pod=~\"$pod\", thread=~\"StorageLight\"})",
+                    "legendFormat": "p99",
+                    "refId": "B"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.95, {cluster=~\"$cluster\", __name__=~\"yt_action_queue_time_exec_avg\", pod=~\"$pod\", thread=~\"StorageLight\"})",
+                    "legendFormat": "p95",
+                    "refId": "C"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.9, {cluster=~\"$cluster\", __name__=~\"yt_action_queue_time_exec_avg\", pod=~\"$pod\", thread=~\"StorageLight\"})",
+                    "legendFormat": "p90",
+                    "refId": "D"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.75, {cluster=~\"$cluster\", __name__=~\"yt_action_queue_time_exec_avg\", pod=~\"$pod\", thread=~\"StorageLight\"})",
+                    "legendFormat": "p75",
+                    "refId": "E"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.5, {cluster=~\"$cluster\", __name__=~\"yt_action_queue_time_exec_avg\", pod=~\"$pod\", thread=~\"StorageLight\"})",
+                    "legendFormat": "p50",
+                    "refId": "F"
+                }
+            ],
+            "title": "StorageLight avg exec time",
+            "type": "timeseries"
+        },
+        {
+            "datasource": null,
+            "fieldConfig": {
+                "defaults": {
+                    "custom": {
+                        "hideFrom": {
+                            "legend": true
+                        }
+                    },
+                    "unit": "short"
+                },
+                "overrides": []
+            },
+            "gridPos": {
+                "h": 8,
+                "w": 8,
+                "x": 12,
+                "y": 165
+            },
+            "targets": [
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.999, {cluster=~\"$cluster\", __name__=~\"yt_action_queue_time_exec_max\", pod=~\"$pod\", thread=~\"StorageLight\"})",
+                    "legendFormat": "p99.9",
+                    "refId": "A"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.99, {cluster=~\"$cluster\", __name__=~\"yt_action_queue_time_exec_max\", pod=~\"$pod\", thread=~\"StorageLight\"})",
+                    "legendFormat": "p99",
+                    "refId": "B"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.95, {cluster=~\"$cluster\", __name__=~\"yt_action_queue_time_exec_max\", pod=~\"$pod\", thread=~\"StorageLight\"})",
+                    "legendFormat": "p95",
+                    "refId": "C"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.9, {cluster=~\"$cluster\", __name__=~\"yt_action_queue_time_exec_max\", pod=~\"$pod\", thread=~\"StorageLight\"})",
+                    "legendFormat": "p90",
+                    "refId": "D"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.75, {cluster=~\"$cluster\", __name__=~\"yt_action_queue_time_exec_max\", pod=~\"$pod\", thread=~\"StorageLight\"})",
+                    "legendFormat": "p75",
+                    "refId": "E"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.5, {cluster=~\"$cluster\", __name__=~\"yt_action_queue_time_exec_max\", pod=~\"$pod\", thread=~\"StorageLight\"})",
+                    "legendFormat": "p50",
+                    "refId": "F"
+                }
+            ],
+            "title": "StorageLight max exec time",
+            "type": "timeseries"
+        },
+        {
+            "datasource": null,
+            "fieldConfig": {
+                "defaults": {
+                    "custom": {
+                        "hideFrom": {
+                            "legend": true
+                        }
+                    },
+                    "unit": "short"
+                },
+                "overrides": []
+            },
+            "gridPos": {
+                "h": 8,
+                "w": 8,
+                "x": 4,
+                "y": 173
+            },
+            "targets": [
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.999, {cluster=~\"$cluster\", __name__=~\"yt_action_queue_time_wait_avg\", pod=~\"$pod\", thread=~\"StorageLight\"})",
+                    "legendFormat": "p99.9",
+                    "refId": "A"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.99, {cluster=~\"$cluster\", __name__=~\"yt_action_queue_time_wait_avg\", pod=~\"$pod\", thread=~\"StorageLight\"})",
+                    "legendFormat": "p99",
+                    "refId": "B"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.95, {cluster=~\"$cluster\", __name__=~\"yt_action_queue_time_wait_avg\", pod=~\"$pod\", thread=~\"StorageLight\"})",
+                    "legendFormat": "p95",
+                    "refId": "C"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.9, {cluster=~\"$cluster\", __name__=~\"yt_action_queue_time_wait_avg\", pod=~\"$pod\", thread=~\"StorageLight\"})",
+                    "legendFormat": "p90",
+                    "refId": "D"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.75, {cluster=~\"$cluster\", __name__=~\"yt_action_queue_time_wait_avg\", pod=~\"$pod\", thread=~\"StorageLight\"})",
+                    "legendFormat": "p75",
+                    "refId": "E"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.5, {cluster=~\"$cluster\", __name__=~\"yt_action_queue_time_wait_avg\", pod=~\"$pod\", thread=~\"StorageLight\"})",
+                    "legendFormat": "p50",
+                    "refId": "F"
+                }
+            ],
+            "title": "StorageLight avg wait time",
+            "type": "timeseries"
+        },
+        {
+            "datasource": null,
+            "fieldConfig": {
+                "defaults": {
+                    "custom": {
+                        "hideFrom": {
+                            "legend": true
+                        }
+                    },
+                    "unit": "short"
+                },
+                "overrides": []
+            },
+            "gridPos": {
+                "h": 8,
+                "w": 8,
+                "x": 12,
+                "y": 173
+            },
+            "targets": [
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.999, {cluster=~\"$cluster\", __name__=~\"yt_action_queue_time_wait_max\", pod=~\"$pod\", thread=~\"StorageLight\"})",
+                    "legendFormat": "p99.9",
+                    "refId": "A"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.99, {cluster=~\"$cluster\", __name__=~\"yt_action_queue_time_wait_max\", pod=~\"$pod\", thread=~\"StorageLight\"})",
+                    "legendFormat": "p99",
+                    "refId": "B"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.95, {cluster=~\"$cluster\", __name__=~\"yt_action_queue_time_wait_max\", pod=~\"$pod\", thread=~\"StorageLight\"})",
+                    "legendFormat": "p95",
+                    "refId": "C"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.9, {cluster=~\"$cluster\", __name__=~\"yt_action_queue_time_wait_max\", pod=~\"$pod\", thread=~\"StorageLight\"})",
+                    "legendFormat": "p90",
+                    "refId": "D"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.75, {cluster=~\"$cluster\", __name__=~\"yt_action_queue_time_wait_max\", pod=~\"$pod\", thread=~\"StorageLight\"})",
+                    "legendFormat": "p75",
+                    "refId": "E"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.5, {cluster=~\"$cluster\", __name__=~\"yt_action_queue_time_wait_max\", pod=~\"$pod\", thread=~\"StorageLight\"})",
+                    "legendFormat": "p50",
+                    "refId": "F"
+                }
+            ],
+            "title": "StorageLight max wait time",
+            "type": "timeseries"
+        },
+        {
+            "gridPos": {
+                "h": 3,
+                "w": 24,
+                "x": 0,
+                "y": 181
+            },
+            "options": {
+                "content": "StorageHeavy Thread",
+                "mode": "markdown"
+            },
+            "title": "",
+            "type": "text"
+        },
+        {
+            "datasource": null,
+            "fieldConfig": {
+                "defaults": {
+                    "custom": {
+                        "hideFrom": {
+                            "legend": true
+                        }
+                    },
+                    "unit": "short"
+                },
+                "overrides": []
+            },
+            "gridPos": {
+                "h": 8,
+                "w": 8,
+                "x": 0,
+                "y": 184
+            },
+            "targets": [
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.999, {cluster=~\"$cluster\", __name__=~\"yt_resource_tracker_total_cpu\", pod=~\"$pod\", thread=~\"StorageHeavy\"})",
+                    "legendFormat": "p99.9",
+                    "refId": "A"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.99, {cluster=~\"$cluster\", __name__=~\"yt_resource_tracker_total_cpu\", pod=~\"$pod\", thread=~\"StorageHeavy\"})",
+                    "legendFormat": "p99",
+                    "refId": "B"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.95, {cluster=~\"$cluster\", __name__=~\"yt_resource_tracker_total_cpu\", pod=~\"$pod\", thread=~\"StorageHeavy\"})",
+                    "legendFormat": "p95",
+                    "refId": "C"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.9, {cluster=~\"$cluster\", __name__=~\"yt_resource_tracker_total_cpu\", pod=~\"$pod\", thread=~\"StorageHeavy\"})",
+                    "legendFormat": "p90",
+                    "refId": "D"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.75, {cluster=~\"$cluster\", __name__=~\"yt_resource_tracker_total_cpu\", pod=~\"$pod\", thread=~\"StorageHeavy\"})",
+                    "legendFormat": "p75",
+                    "refId": "E"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.5, {cluster=~\"$cluster\", __name__=~\"yt_resource_tracker_total_cpu\", pod=~\"$pod\", thread=~\"StorageHeavy\"})",
+                    "legendFormat": "p50",
+                    "refId": "F"
+                }
+            ],
+            "title": "StorageHeavy cpu total",
+            "type": "timeseries"
+        },
+        {
+            "datasource": null,
+            "fieldConfig": {
+                "defaults": {
+                    "custom": {
+                        "hideFrom": {
+                            "legend": true
+                        }
+                    },
+                    "unit": "short"
+                },
+                "overrides": []
+            },
+            "gridPos": {
+                "h": 8,
+                "w": 8,
+                "x": 8,
+                "y": 184
+            },
+            "targets": [
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.999, {cluster=~\"$cluster\", __name__=~\"yt_resource_tracker_utilization\", pod=~\"$pod\", thread=~\"StorageHeavy\"})",
+                    "legendFormat": "p99.9",
+                    "refId": "A"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.99, {cluster=~\"$cluster\", __name__=~\"yt_resource_tracker_utilization\", pod=~\"$pod\", thread=~\"StorageHeavy\"})",
+                    "legendFormat": "p99",
+                    "refId": "B"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.95, {cluster=~\"$cluster\", __name__=~\"yt_resource_tracker_utilization\", pod=~\"$pod\", thread=~\"StorageHeavy\"})",
+                    "legendFormat": "p95",
+                    "refId": "C"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.9, {cluster=~\"$cluster\", __name__=~\"yt_resource_tracker_utilization\", pod=~\"$pod\", thread=~\"StorageHeavy\"})",
+                    "legendFormat": "p90",
+                    "refId": "D"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.75, {cluster=~\"$cluster\", __name__=~\"yt_resource_tracker_utilization\", pod=~\"$pod\", thread=~\"StorageHeavy\"})",
+                    "legendFormat": "p75",
+                    "refId": "E"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.5, {cluster=~\"$cluster\", __name__=~\"yt_resource_tracker_utilization\", pod=~\"$pod\", thread=~\"StorageHeavy\"})",
+                    "legendFormat": "p50",
+                    "refId": "F"
+                }
+            ],
+            "title": "StorageHeavy cpu util",
+            "type": "timeseries"
+        },
+        {
+            "datasource": null,
+            "fieldConfig": {
+                "defaults": {
+                    "custom": {
+                        "hideFrom": {
+                            "legend": true
+                        }
+                    },
+                    "unit": "short"
+                },
+                "overrides": []
+            },
+            "gridPos": {
+                "h": 8,
+                "w": 8,
+                "x": 16,
+                "y": 184
+            },
+            "targets": [
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.999, {cluster=~\"$cluster\", __name__=~\"yt_resource_tracker_cpu_wait\", pod=~\"$pod\", thread=~\"StorageHeavy\"})",
+                    "legendFormat": "p99.9",
+                    "refId": "A"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.99, {cluster=~\"$cluster\", __name__=~\"yt_resource_tracker_cpu_wait\", pod=~\"$pod\", thread=~\"StorageHeavy\"})",
+                    "legendFormat": "p99",
+                    "refId": "B"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.95, {cluster=~\"$cluster\", __name__=~\"yt_resource_tracker_cpu_wait\", pod=~\"$pod\", thread=~\"StorageHeavy\"})",
+                    "legendFormat": "p95",
+                    "refId": "C"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.9, {cluster=~\"$cluster\", __name__=~\"yt_resource_tracker_cpu_wait\", pod=~\"$pod\", thread=~\"StorageHeavy\"})",
+                    "legendFormat": "p90",
+                    "refId": "D"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.75, {cluster=~\"$cluster\", __name__=~\"yt_resource_tracker_cpu_wait\", pod=~\"$pod\", thread=~\"StorageHeavy\"})",
+                    "legendFormat": "p75",
+                    "refId": "E"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.5, {cluster=~\"$cluster\", __name__=~\"yt_resource_tracker_cpu_wait\", pod=~\"$pod\", thread=~\"StorageHeavy\"})",
+                    "legendFormat": "p50",
+                    "refId": "F"
+                }
+            ],
+            "title": "StorageHeavy cpu wait",
+            "type": "timeseries"
+        },
+        {
+            "datasource": null,
+            "fieldConfig": {
+                "defaults": {
+                    "custom": {
+                        "hideFrom": {
+                            "legend": true
+                        }
+                    },
+                    "unit": "short"
+                },
+                "overrides": []
+            },
+            "gridPos": {
+                "h": 8,
+                "w": 8,
+                "x": 4,
+                "y": 192
+            },
+            "targets": [
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.999, {cluster=~\"$cluster\", __name__=~\"yt_action_queue_time_exec_avg\", pod=~\"$pod\", thread=~\"StorageHeavy\"})",
+                    "legendFormat": "p99.9",
+                    "refId": "A"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.99, {cluster=~\"$cluster\", __name__=~\"yt_action_queue_time_exec_avg\", pod=~\"$pod\", thread=~\"StorageHeavy\"})",
+                    "legendFormat": "p99",
+                    "refId": "B"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.95, {cluster=~\"$cluster\", __name__=~\"yt_action_queue_time_exec_avg\", pod=~\"$pod\", thread=~\"StorageHeavy\"})",
+                    "legendFormat": "p95",
+                    "refId": "C"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.9, {cluster=~\"$cluster\", __name__=~\"yt_action_queue_time_exec_avg\", pod=~\"$pod\", thread=~\"StorageHeavy\"})",
+                    "legendFormat": "p90",
+                    "refId": "D"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.75, {cluster=~\"$cluster\", __name__=~\"yt_action_queue_time_exec_avg\", pod=~\"$pod\", thread=~\"StorageHeavy\"})",
+                    "legendFormat": "p75",
+                    "refId": "E"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.5, {cluster=~\"$cluster\", __name__=~\"yt_action_queue_time_exec_avg\", pod=~\"$pod\", thread=~\"StorageHeavy\"})",
+                    "legendFormat": "p50",
+                    "refId": "F"
+                }
+            ],
+            "title": "StorageHeavy avg exec time",
+            "type": "timeseries"
+        },
+        {
+            "datasource": null,
+            "fieldConfig": {
+                "defaults": {
+                    "custom": {
+                        "hideFrom": {
+                            "legend": true
+                        }
+                    },
+                    "unit": "short"
+                },
+                "overrides": []
+            },
+            "gridPos": {
+                "h": 8,
+                "w": 8,
+                "x": 12,
+                "y": 192
+            },
+            "targets": [
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.999, {cluster=~\"$cluster\", __name__=~\"yt_action_queue_time_exec_max\", pod=~\"$pod\", thread=~\"StorageHeavy\"})",
+                    "legendFormat": "p99.9",
+                    "refId": "A"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.99, {cluster=~\"$cluster\", __name__=~\"yt_action_queue_time_exec_max\", pod=~\"$pod\", thread=~\"StorageHeavy\"})",
+                    "legendFormat": "p99",
+                    "refId": "B"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.95, {cluster=~\"$cluster\", __name__=~\"yt_action_queue_time_exec_max\", pod=~\"$pod\", thread=~\"StorageHeavy\"})",
+                    "legendFormat": "p95",
+                    "refId": "C"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.9, {cluster=~\"$cluster\", __name__=~\"yt_action_queue_time_exec_max\", pod=~\"$pod\", thread=~\"StorageHeavy\"})",
+                    "legendFormat": "p90",
+                    "refId": "D"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.75, {cluster=~\"$cluster\", __name__=~\"yt_action_queue_time_exec_max\", pod=~\"$pod\", thread=~\"StorageHeavy\"})",
+                    "legendFormat": "p75",
+                    "refId": "E"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.5, {cluster=~\"$cluster\", __name__=~\"yt_action_queue_time_exec_max\", pod=~\"$pod\", thread=~\"StorageHeavy\"})",
+                    "legendFormat": "p50",
+                    "refId": "F"
+                }
+            ],
+            "title": "StorageHeavy max exec time",
+            "type": "timeseries"
+        },
+        {
+            "datasource": null,
+            "fieldConfig": {
+                "defaults": {
+                    "custom": {
+                        "hideFrom": {
+                            "legend": true
+                        }
+                    },
+                    "unit": "short"
+                },
+                "overrides": []
+            },
+            "gridPos": {
+                "h": 8,
+                "w": 8,
+                "x": 4,
+                "y": 200
+            },
+            "targets": [
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.999, {cluster=~\"$cluster\", __name__=~\"yt_action_queue_time_wait_avg\", pod=~\"$pod\", thread=~\"StorageHeavy\"})",
+                    "legendFormat": "p99.9",
+                    "refId": "A"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.99, {cluster=~\"$cluster\", __name__=~\"yt_action_queue_time_wait_avg\", pod=~\"$pod\", thread=~\"StorageHeavy\"})",
+                    "legendFormat": "p99",
+                    "refId": "B"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.95, {cluster=~\"$cluster\", __name__=~\"yt_action_queue_time_wait_avg\", pod=~\"$pod\", thread=~\"StorageHeavy\"})",
+                    "legendFormat": "p95",
+                    "refId": "C"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.9, {cluster=~\"$cluster\", __name__=~\"yt_action_queue_time_wait_avg\", pod=~\"$pod\", thread=~\"StorageHeavy\"})",
+                    "legendFormat": "p90",
+                    "refId": "D"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.75, {cluster=~\"$cluster\", __name__=~\"yt_action_queue_time_wait_avg\", pod=~\"$pod\", thread=~\"StorageHeavy\"})",
+                    "legendFormat": "p75",
+                    "refId": "E"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.5, {cluster=~\"$cluster\", __name__=~\"yt_action_queue_time_wait_avg\", pod=~\"$pod\", thread=~\"StorageHeavy\"})",
+                    "legendFormat": "p50",
+                    "refId": "F"
+                }
+            ],
+            "title": "StorageHeavy avg wait time",
+            "type": "timeseries"
+        },
+        {
+            "datasource": null,
+            "fieldConfig": {
+                "defaults": {
+                    "custom": {
+                        "hideFrom": {
+                            "legend": true
+                        }
+                    },
+                    "unit": "short"
+                },
+                "overrides": []
+            },
+            "gridPos": {
+                "h": 8,
+                "w": 8,
+                "x": 12,
+                "y": 200
+            },
+            "targets": [
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.999, {cluster=~\"$cluster\", __name__=~\"yt_action_queue_time_wait_max\", pod=~\"$pod\", thread=~\"StorageHeavy\"})",
+                    "legendFormat": "p99.9",
+                    "refId": "A"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.99, {cluster=~\"$cluster\", __name__=~\"yt_action_queue_time_wait_max\", pod=~\"$pod\", thread=~\"StorageHeavy\"})",
+                    "legendFormat": "p99",
+                    "refId": "B"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.95, {cluster=~\"$cluster\", __name__=~\"yt_action_queue_time_wait_max\", pod=~\"$pod\", thread=~\"StorageHeavy\"})",
+                    "legendFormat": "p95",
+                    "refId": "C"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.9, {cluster=~\"$cluster\", __name__=~\"yt_action_queue_time_wait_max\", pod=~\"$pod\", thread=~\"StorageHeavy\"})",
+                    "legendFormat": "p90",
+                    "refId": "D"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.75, {cluster=~\"$cluster\", __name__=~\"yt_action_queue_time_wait_max\", pod=~\"$pod\", thread=~\"StorageHeavy\"})",
+                    "legendFormat": "p75",
+                    "refId": "E"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.5, {cluster=~\"$cluster\", __name__=~\"yt_action_queue_time_wait_max\", pod=~\"$pod\", thread=~\"StorageHeavy\"})",
+                    "legendFormat": "p50",
+                    "refId": "F"
+                }
+            ],
+            "title": "StorageHeavy max wait time",
+            "type": "timeseries"
+        },
+        {
+            "gridPos": {
+                "h": 3,
+                "w": 24,
+                "x": 0,
+                "y": 208
+            },
+            "options": {
+                "content": "System jobs",
+                "mode": "markdown"
+            },
+            "title": "",
+            "type": "text"
+        },
+        {
+            "datasource": null,
+            "fieldConfig": {
+                "defaults": {
+                    "custom": {
+                        "fillOpacity": 100,
+                        "hideFrom": {
+                            "legend": true
+                        },
+                        "stacking": {
+                            "group": "A",
+                            "mode": "normal"
+                        }
+                    },
+                    "unit": "short"
+                },
+                "overrides": []
+            },
+            "gridPos": {
+                "h": 8,
+                "w": 8,
+                "x": 4,
+                "y": 211
+            },
+            "targets": [
+                {
+                    "datasource": null,
+                    "expr": "sum by() ({cluster=~\"$cluster\", __name__=~\"yt_job_controller_resource_usage_repair_slots\", pod=~\"$pod\", state=~\"acquired\"})",
+                    "refId": "A"
+                },
+                {
+                    "datasource": null,
+                    "expr": "sum by() ({cluster=~\"$cluster\", __name__=~\"yt_job_controller_resource_usage_replication_slots\", pod=~\"$pod\", state=~\"acquired\"})",
+                    "refId": "B"
+                },
+                {
+                    "datasource": null,
+                    "expr": "sum by() ({cluster=~\"$cluster\", __name__=~\"yt_job_controller_resource_usage_merge_slots\", pod=~\"$pod\", state=~\"acquired\"})",
+                    "refId": "C"
+                }
+            ],
+            "title": "Important system jobs",
+            "type": "timeseries"
+        },
+        {
+            "datasource": null,
+            "fieldConfig": {
+                "defaults": {
+                    "custom": {
+                        "hideFrom": {
+                            "legend": true
+                        }
+                    },
+                    "unit": "short"
+                },
+                "overrides": []
+            },
+            "gridPos": {
+                "h": 8,
+                "w": 8,
+                "x": 12,
+                "y": 211
+            },
+            "targets": [
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.999, {cluster=~\"$cluster\", __name__=~\"yt_cluster_node_memory_usage_used\", category=~\"system_jobs\", pod=~\"$pod\", state=~\"acquired\"})",
+                    "legendFormat": "p99.9",
+                    "refId": "A"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.99, {cluster=~\"$cluster\", __name__=~\"yt_cluster_node_memory_usage_used\", category=~\"system_jobs\", pod=~\"$pod\", state=~\"acquired\"})",
+                    "legendFormat": "p99",
+                    "refId": "B"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.95, {cluster=~\"$cluster\", __name__=~\"yt_cluster_node_memory_usage_used\", category=~\"system_jobs\", pod=~\"$pod\", state=~\"acquired\"})",
+                    "legendFormat": "p95",
+                    "refId": "C"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.9, {cluster=~\"$cluster\", __name__=~\"yt_cluster_node_memory_usage_used\", category=~\"system_jobs\", pod=~\"$pod\", state=~\"acquired\"})",
+                    "legendFormat": "p90",
+                    "refId": "D"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.75, {cluster=~\"$cluster\", __name__=~\"yt_cluster_node_memory_usage_used\", category=~\"system_jobs\", pod=~\"$pod\", state=~\"acquired\"})",
+                    "legendFormat": "p75",
+                    "refId": "E"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.5, {cluster=~\"$cluster\", __name__=~\"yt_cluster_node_memory_usage_used\", category=~\"system_jobs\", pod=~\"$pod\", state=~\"acquired\"})",
+                    "legendFormat": "p50",
+                    "refId": "F"
+                }
+            ],
+            "title": "System Jobs",
+            "type": "timeseries"
+        },
+        {
+            "datasource": null,
+            "fieldConfig": {
+                "defaults": {
+                    "custom": {
+                        "hideFrom": {
+                            "legend": true
+                        }
+                    },
+                    "unit": "short"
+                },
+                "overrides": []
+            },
+            "gridPos": {
+                "h": 8,
+                "w": 8,
+                "x": 0,
+                "y": 219
+            },
+            "targets": [
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.999, {cluster=~\"$cluster\", __name__=~\"yt_job_controller_resource_usage_replication_slots\", pod=~\"$pod\", state=~\"acquired\"})",
+                    "legendFormat": "p99.9",
+                    "refId": "A"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.99, {cluster=~\"$cluster\", __name__=~\"yt_job_controller_resource_usage_replication_slots\", pod=~\"$pod\", state=~\"acquired\"})",
+                    "legendFormat": "p99",
+                    "refId": "B"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.95, {cluster=~\"$cluster\", __name__=~\"yt_job_controller_resource_usage_replication_slots\", pod=~\"$pod\", state=~\"acquired\"})",
+                    "legendFormat": "p95",
+                    "refId": "C"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.9, {cluster=~\"$cluster\", __name__=~\"yt_job_controller_resource_usage_replication_slots\", pod=~\"$pod\", state=~\"acquired\"})",
+                    "legendFormat": "p90",
+                    "refId": "D"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.75, {cluster=~\"$cluster\", __name__=~\"yt_job_controller_resource_usage_replication_slots\", pod=~\"$pod\", state=~\"acquired\"})",
+                    "legendFormat": "p75",
+                    "refId": "E"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.5, {cluster=~\"$cluster\", __name__=~\"yt_job_controller_resource_usage_replication_slots\", pod=~\"$pod\", state=~\"acquired\"})",
+                    "legendFormat": "p50",
+                    "refId": "F"
+                }
+            ],
+            "title": "Replication jobs",
+            "type": "timeseries"
+        },
+        {
+            "datasource": null,
+            "fieldConfig": {
+                "defaults": {
+                    "custom": {
+                        "hideFrom": {
+                            "legend": true
+                        }
+                    },
+                    "unit": "short"
+                },
+                "overrides": []
+            },
+            "gridPos": {
+                "h": 8,
+                "w": 8,
+                "x": 8,
+                "y": 219
+            },
+            "targets": [
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.999, {cluster=~\"$cluster\", __name__=~\"yt_job_controller_resource_usage_repair_slots\", pod=~\"$pod\", state=~\"acquired\"})",
+                    "legendFormat": "p99.9",
+                    "refId": "A"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.99, {cluster=~\"$cluster\", __name__=~\"yt_job_controller_resource_usage_repair_slots\", pod=~\"$pod\", state=~\"acquired\"})",
+                    "legendFormat": "p99",
+                    "refId": "B"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.95, {cluster=~\"$cluster\", __name__=~\"yt_job_controller_resource_usage_repair_slots\", pod=~\"$pod\", state=~\"acquired\"})",
+                    "legendFormat": "p95",
+                    "refId": "C"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.9, {cluster=~\"$cluster\", __name__=~\"yt_job_controller_resource_usage_repair_slots\", pod=~\"$pod\", state=~\"acquired\"})",
+                    "legendFormat": "p90",
+                    "refId": "D"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.75, {cluster=~\"$cluster\", __name__=~\"yt_job_controller_resource_usage_repair_slots\", pod=~\"$pod\", state=~\"acquired\"})",
+                    "legendFormat": "p75",
+                    "refId": "E"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.5, {cluster=~\"$cluster\", __name__=~\"yt_job_controller_resource_usage_repair_slots\", pod=~\"$pod\", state=~\"acquired\"})",
+                    "legendFormat": "p50",
+                    "refId": "F"
+                }
+            ],
+            "title": "Repair jobs",
+            "type": "timeseries"
+        },
+        {
+            "datasource": null,
+            "fieldConfig": {
+                "defaults": {
+                    "custom": {
+                        "hideFrom": {
+                            "legend": true
+                        }
+                    },
+                    "unit": "short"
+                },
+                "overrides": []
+            },
+            "gridPos": {
+                "h": 8,
+                "w": 8,
+                "x": 16,
+                "y": 219
+            },
+            "targets": [
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.999, {cluster=~\"$cluster\", __name__=~\"yt_job_controller_resource_usage_merge_slots\", pod=~\"$pod\", state=~\"acquired\"})",
+                    "legendFormat": "p99.9",
+                    "refId": "A"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.99, {cluster=~\"$cluster\", __name__=~\"yt_job_controller_resource_usage_merge_slots\", pod=~\"$pod\", state=~\"acquired\"})",
+                    "legendFormat": "p99",
+                    "refId": "B"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.95, {cluster=~\"$cluster\", __name__=~\"yt_job_controller_resource_usage_merge_slots\", pod=~\"$pod\", state=~\"acquired\"})",
+                    "legendFormat": "p95",
+                    "refId": "C"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.9, {cluster=~\"$cluster\", __name__=~\"yt_job_controller_resource_usage_merge_slots\", pod=~\"$pod\", state=~\"acquired\"})",
+                    "legendFormat": "p90",
+                    "refId": "D"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.75, {cluster=~\"$cluster\", __name__=~\"yt_job_controller_resource_usage_merge_slots\", pod=~\"$pod\", state=~\"acquired\"})",
+                    "legendFormat": "p75",
+                    "refId": "E"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.5, {cluster=~\"$cluster\", __name__=~\"yt_job_controller_resource_usage_merge_slots\", pod=~\"$pod\", state=~\"acquired\"})",
+                    "legendFormat": "p50",
+                    "refId": "F"
+                }
+            ],
+            "title": "Merge jobs",
+            "type": "timeseries"
+        },
+        {
+            "datasource": null,
+            "fieldConfig": {
+                "defaults": {
+                    "custom": {
+                        "hideFrom": {
+                            "legend": true
+                        }
+                    },
+                    "unit": "short"
+                },
+                "overrides": []
+            },
+            "gridPos": {
+                "h": 8,
+                "w": 8,
+                "x": 0,
+                "y": 227
+            },
+            "targets": [
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.999, {cluster=~\"$cluster\", __name__=~\"yt_job_controller_resource_usage_removal_slots\", pod=~\"$pod\", state=~\"acquired\"})",
+                    "legendFormat": "p99.9",
+                    "refId": "A"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.99, {cluster=~\"$cluster\", __name__=~\"yt_job_controller_resource_usage_removal_slots\", pod=~\"$pod\", state=~\"acquired\"})",
+                    "legendFormat": "p99",
+                    "refId": "B"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.95, {cluster=~\"$cluster\", __name__=~\"yt_job_controller_resource_usage_removal_slots\", pod=~\"$pod\", state=~\"acquired\"})",
+                    "legendFormat": "p95",
+                    "refId": "C"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.9, {cluster=~\"$cluster\", __name__=~\"yt_job_controller_resource_usage_removal_slots\", pod=~\"$pod\", state=~\"acquired\"})",
+                    "legendFormat": "p90",
+                    "refId": "D"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.75, {cluster=~\"$cluster\", __name__=~\"yt_job_controller_resource_usage_removal_slots\", pod=~\"$pod\", state=~\"acquired\"})",
+                    "legendFormat": "p75",
+                    "refId": "E"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.5, {cluster=~\"$cluster\", __name__=~\"yt_job_controller_resource_usage_removal_slots\", pod=~\"$pod\", state=~\"acquired\"})",
+                    "legendFormat": "p50",
+                    "refId": "F"
+                }
+            ],
+            "title": "Removal jobs",
+            "type": "timeseries"
+        },
+        {
+            "datasource": null,
+            "fieldConfig": {
+                "defaults": {
+                    "custom": {
+                        "hideFrom": {
+                            "legend": true
+                        }
+                    },
+                    "unit": "short"
+                },
+                "overrides": []
+            },
+            "gridPos": {
+                "h": 8,
+                "w": 8,
+                "x": 8,
+                "y": 227
+            },
+            "targets": [
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.999, {cluster=~\"$cluster\", __name__=~\"yt_job_controller_resource_usage_reincarnation_slots\", pod=~\"$pod\", state=~\"acquired\"})",
+                    "legendFormat": "p99.9",
+                    "refId": "A"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.99, {cluster=~\"$cluster\", __name__=~\"yt_job_controller_resource_usage_reincarnation_slots\", pod=~\"$pod\", state=~\"acquired\"})",
+                    "legendFormat": "p99",
+                    "refId": "B"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.95, {cluster=~\"$cluster\", __name__=~\"yt_job_controller_resource_usage_reincarnation_slots\", pod=~\"$pod\", state=~\"acquired\"})",
+                    "legendFormat": "p95",
+                    "refId": "C"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.9, {cluster=~\"$cluster\", __name__=~\"yt_job_controller_resource_usage_reincarnation_slots\", pod=~\"$pod\", state=~\"acquired\"})",
+                    "legendFormat": "p90",
+                    "refId": "D"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.75, {cluster=~\"$cluster\", __name__=~\"yt_job_controller_resource_usage_reincarnation_slots\", pod=~\"$pod\", state=~\"acquired\"})",
+                    "legendFormat": "p75",
+                    "refId": "E"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.5, {cluster=~\"$cluster\", __name__=~\"yt_job_controller_resource_usage_reincarnation_slots\", pod=~\"$pod\", state=~\"acquired\"})",
+                    "legendFormat": "p50",
+                    "refId": "F"
+                }
+            ],
+            "title": "Reincarnation jobs",
+            "type": "timeseries"
+        },
+        {
+            "datasource": null,
+            "fieldConfig": {
+                "defaults": {
+                    "custom": {
+                        "hideFrom": {
+                            "legend": true
+                        }
+                    },
+                    "unit": "short"
+                },
+                "overrides": []
+            },
+            "gridPos": {
+                "h": 8,
+                "w": 8,
+                "x": 16,
+                "y": 227
+            },
+            "targets": [
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.999, {cluster=~\"$cluster\", __name__=~\"yt_job_controller_resource_usage_autotomy_slots\", pod=~\"$pod\", state=~\"acquired\"})",
+                    "legendFormat": "p99.9",
+                    "refId": "A"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.99, {cluster=~\"$cluster\", __name__=~\"yt_job_controller_resource_usage_autotomy_slots\", pod=~\"$pod\", state=~\"acquired\"})",
+                    "legendFormat": "p99",
+                    "refId": "B"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.95, {cluster=~\"$cluster\", __name__=~\"yt_job_controller_resource_usage_autotomy_slots\", pod=~\"$pod\", state=~\"acquired\"})",
+                    "legendFormat": "p95",
+                    "refId": "C"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.9, {cluster=~\"$cluster\", __name__=~\"yt_job_controller_resource_usage_autotomy_slots\", pod=~\"$pod\", state=~\"acquired\"})",
+                    "legendFormat": "p90",
+                    "refId": "D"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.75, {cluster=~\"$cluster\", __name__=~\"yt_job_controller_resource_usage_autotomy_slots\", pod=~\"$pod\", state=~\"acquired\"})",
+                    "legendFormat": "p75",
+                    "refId": "E"
+                },
+                {
+                    "datasource": null,
+                    "expr": "quantile(0.5, {cluster=~\"$cluster\", __name__=~\"yt_job_controller_resource_usage_autotomy_slots\", pod=~\"$pod\", state=~\"acquired\"})",
+                    "legendFormat": "p50",
+                    "refId": "F"
+                }
+            ],
+            "title": "Autotomy jobs",
+            "type": "timeseries"
+        },
+        {
+            "gridPos": {
+                "h": 3,
+                "w": 24,
+                "x": 0,
+                "y": 235
+            },
+            "options": {
+                "content": "IO",
+                "mode": "markdown"
+            },
+            "title": "",
+            "type": "text"
+        },
+        {
+            "datasource": null,
+            "fieldConfig": {
+                "defaults": {
+                    "custom": {
+                        "hideFrom": {
+                            "legend": true
+                        }
+                    },
+                    "unit": "short"
+                },
+                "overrides": []
+            },
+            "gridPos": {
+                "h": 8,
+                "w": 12,
+                "x": 0,
+                "y": 238
+            },
+            "targets": [
+                {
+                    "datasource": null,
+                    "expr": "((100) * (sum by(medium) (rate({cluster=~\"$cluster\", __name__=~\"yt_location_throttled_writes\", location_type=~\"store\", location_id=~\"\", medium=~\".+\", pod=~\"$pod\"}[$__rate_interval])))) / ((sum by(medium) (rate({cluster=~\"$cluster\", __name__=~\"yt_location_throttled_writes\", location_type=~\"store\", location_id=~\"\", medium=~\".+\", pod=~\"$pod\"}[$__rate_interval]))) + (sum by(medium) (rate({cluster=~\"$cluster\", __name__=~\"yt_location_write_request_count\", location_type=~\"store\", location_id=~\"\", medium=~\".+\", pod=~\"$pod\"}[$__rate_interval]))))",
+                    "legendFormat": "{{medium}}",
+                    "refId": "A"
+                }
+            ],
+            "title": "Throttling Writes",
+            "type": "timeseries"
+        },
+        {
+            "datasource": null,
+            "fieldConfig": {
+                "defaults": {
+                    "custom": {
+                        "hideFrom": {
+                            "legend": true
+                        }
+                    },
+                    "unit": "short"
+                },
+                "overrides": []
+            },
+            "gridPos": {
+                "h": 8,
+                "w": 12,
+                "x": 12,
+                "y": 238
+            },
+            "targets": [
+                {
+                    "datasource": null,
+                    "expr": "((100) * (sum by(medium) (rate({cluster=~\"$cluster\", __name__=~\"yt_location_throttled_reads\", location_type=~\"store\", location_id=~\"\", medium=~\".+\", pod=~\"$pod\"}[$__rate_interval])))) / ((sum by(medium) (rate({cluster=~\"$cluster\", __name__=~\"yt_location_throttled_reads\", location_type=~\"store\", location_id=~\"\", medium=~\".+\", pod=~\"$pod\"}[$__rate_interval]))) + (sum by(medium) (rate({cluster=~\"$cluster\", __name__=~\"yt_location_read_request_count\", location_type=~\"store\", location_id=~\"\", medium=~\".+\", pod=~\"$pod\"}[$__rate_interval]))))",
+                    "legendFormat": "{{medium}}",
+                    "refId": "A"
+                }
+            ],
+            "title": "Throttling Reads",
+            "type": "timeseries"
+        },
+        {
+            "datasource": null,
+            "fieldConfig": {
+                "defaults": {
+                    "custom": {
+                        "fillOpacity": 100,
+                        "hideFrom": {
+                            "legend": true
+                        },
+                        "stacking": {
+                            "group": "A",
+                            "mode": "normal"
+                        }
+                    },
+                    "unit": "short"
+                },
+                "overrides": []
+            },
+            "gridPos": {
+                "h": 8,
+                "w": 12,
+                "x": 0,
+                "y": 246
+            },
+            "targets": [
+                {
+                    "datasource": null,
+                    "expr": "sum by(medium, __name__) ({cluster=~\"$cluster\", __name__=~\"yt_location_disk_throttler_.*in.*_queue_size\", location_type=~\"store\", location_id=~\"\", medium=~\".+\", pod=~\"$pod\"})",
+                    "refId": "A"
+                }
+            ],
+            "title": "Disk in queue size",
+            "type": "timeseries"
+        },
+        {
+            "datasource": null,
+            "fieldConfig": {
+                "defaults": {
+                    "custom": {
+                        "fillOpacity": 100,
+                        "hideFrom": {
+                            "legend": true
+                        },
+                        "stacking": {
+                            "group": "A",
+                            "mode": "normal"
+                        }
+                    },
+                    "unit": "short"
+                },
+                "overrides": []
+            },
+            "gridPos": {
+                "h": 8,
+                "w": 12,
+                "x": 12,
+                "y": 246
+            },
+            "targets": [
+                {
+                    "datasource": null,
+                    "expr": "sum by(medium, __name__) ({cluster=~\"$cluster\", __name__=~\"yt_location_disk_throttler_.*out.*_queue_size\", location_type=~\"store\", location_id=~\"\", medium=~\".+\", pod=~\"$pod\"})",
+                    "refId": "A"
+                }
+            ],
+            "title": "Disk out queue size",
+            "type": "timeseries"
+        },
+        {
+            "datasource": null,
+            "fieldConfig": {
+                "defaults": {
+                    "custom": {
+                        "fillOpacity": 100,
+                        "hideFrom": {
+                            "legend": true
+                        },
+                        "stacking": {
+                            "group": "A",
+                            "mode": "normal"
+                        }
+                    },
+                    "unit": "short"
+                },
+                "overrides": []
+            },
+            "gridPos": {
+                "h": 8,
+                "w": 12,
+                "x": 0,
+                "y": 254
+            },
+            "targets": [
+                {
+                    "datasource": null,
+                    "expr": "sum by(medium, name) (rate(label_replace({cluster=~\"$cluster\", __name__=~\"yt_location_disk_throttler_.*in.*_value\", location_type=~\"store\", location_id=~\"\", medium=~\".+\", disk_family=~\".+\", pod=~\"$pod\"}, \"name\", \"$1\", \"__name__\", \"(.*)\")[$__rate_interval:]))",
+                    "refId": "A"
+                }
+            ],
+            "title": "Disk in value rate",
+            "type": "timeseries"
+        },
+        {
+            "datasource": null,
+            "fieldConfig": {
+                "defaults": {
+                    "custom": {
+                        "fillOpacity": 100,
+                        "hideFrom": {
+                            "legend": true
+                        },
+                        "stacking": {
+                            "group": "A",
+                            "mode": "normal"
+                        }
+                    },
+                    "unit": "short"
+                },
+                "overrides": []
+            },
+            "gridPos": {
+                "h": 8,
+                "w": 12,
+                "x": 12,
+                "y": 254
+            },
+            "targets": [
+                {
+                    "datasource": null,
+                    "expr": "sum by(medium, name) (rate(label_replace({cluster=~\"$cluster\", __name__=~\"yt_location_disk_throttler_.*out.*_value\", location_type=~\"store\", location_id=~\"\", medium=~\".+\", disk_family=~\".+\", pod=~\"$pod\"}, \"name\", \"$1\", \"__name__\", \"(.*)\")[$__rate_interval:]))",
+                    "refId": "A"
+                }
+            ],
+            "title": "Disk out value rate",
+            "type": "timeseries"
+        },
+        {
+            "datasource": null,
+            "fieldConfig": {
+                "defaults": {
+                    "custom": {
+                        "fillOpacity": 100,
+                        "hideFrom": {
+                            "legend": true
+                        },
+                        "stacking": {
+                            "group": "A",
+                            "mode": "normal"
+                        }
+                    },
+                    "unit": "short"
+                },
+                "overrides": []
+            },
+            "gridPos": {
+                "h": 8,
+                "w": 12,
+                "x": 0,
+                "y": 262
+            },
+            "targets": [
+                {
+                    "datasource": null,
+                    "expr": "sum by(medium, category, direction, __name__) ({cluster=~\"$cluster\", __name__=~\"yt_location_used_memory\", location_type=~\"store\", medium=~\".+\", category=~\".+\", direction=~\"write\", pod=~\"$pod\"})",
+                    "refId": "A"
+                }
+            ],
+            "title": "Used memory for writes",
+            "type": "timeseries"
+        },
+        {
+            "datasource": null,
+            "fieldConfig": {
+                "defaults": {
+                    "custom": {
+                        "fillOpacity": 100,
+                        "hideFrom": {
+                            "legend": true
+                        },
+                        "stacking": {
+                            "group": "A",
+                            "mode": "normal"
+                        }
+                    },
+                    "unit": "short"
+                },
+                "overrides": []
+            },
+            "gridPos": {
+                "h": 8,
+                "w": 12,
+                "x": 12,
+                "y": 262
+            },
+            "targets": [
+                {
+                    "datasource": null,
+                    "expr": "sum by(medium, category, direction, __name__) ({cluster=~\"$cluster\", __name__=~\"yt_location_used_memory\", location_type=~\"store\", medium=~\".+\", category=~\".+\", direction=~\"read\", pod=~\"$pod\"})",
+                    "refId": "A"
+                }
+            ],
+            "title": "Used memory for reads",
+            "type": "timeseries"
+        }
+    ],
+    "tags": [],
+    "templating": {
+        "list": [
+            {
+                "allFormat": "glob",
+                "current": {
+                    "selected": true,
+                    "text": ".*",
+                    "value": ".*"
+                },
+                "hide": 0,
+                "label": "Cluster",
+                "name": "cluster",
+                "options": [
+                    {
+                        "selected": true,
+                        "text": ".*",
+                        "value": ".*"
+                    }
+                ],
+                "query": ".*",
+                "skipUrlSync": false,
+                "type": "textbox"
+            },
+            {
+                "allFormat": "glob",
+                "current": {
+                    "selected": true,
+                    "text": ".*",
+                    "value": ".*"
+                },
+                "default_for_ui": ".*",
+                "discover_values": {
+                    "label": "pod",
+                    "match": "{cluster=~\"$cluster\"}"
+                },
+                "hide": 0,
+                "label": "Pod",
+                "name": "pod",
+                "options": [
+                    {
+                        "selected": true,
+                        "text": ".*",
+                        "value": ".*"
+                    }
+                ],
+                "query": ".*",
+                "skipUrlSync": false,
+                "type": "textbox"
+            }
+        ]
+    },
+    "title": "Data Nodes Common [Autogenerated]"
+}

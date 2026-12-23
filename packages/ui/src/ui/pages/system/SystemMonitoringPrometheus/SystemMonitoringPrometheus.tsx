@@ -19,6 +19,7 @@ const SYSTEM_DASHBOARDS = [
     'cluster-resources',
     'master-global',
     'master-local',
+    'data-nodes-common',
 ] as const satisfies Array<PrometheusDashboardType>;
 
 export function SystemMonitoringPrometheus() {
