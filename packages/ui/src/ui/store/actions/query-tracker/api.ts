@@ -189,14 +189,24 @@ export function getQuery(query_id: string): ThunkAction<Promise<QueryItem>, Root
     return (_dispatch, getState) => {
         const state = getState();
         const {stage} = selectQueryTrackerRequestOptions(state);
-        return ytApiV4Id.getQuery(YTApiId.getQuery, {
-            parameters: {stage, ...makeGetQueryParams(query_id)},
-            setup: {
-                ...getQTApiSetup(),
-                JSONSerializer,
-            },
-        });
+        return fetchQuery({queryId: query_id, stage});
     };
+}
+
+export function fetchQuery({
+    queryId,
+    stage,
+}: {
+    queryId: string;
+    stage?: string;
+}): Promise<QueryItem> {
+    return ytApiV4Id.getQuery(YTApiId.getQuery, {
+        parameters: {stage, ...makeGetQueryParams(queryId)},
+        setup: {
+            ...getQTApiSetup(),
+            JSONSerializer,
+        },
+    });
 }
 
 export function startQuery(

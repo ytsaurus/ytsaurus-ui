@@ -53,9 +53,7 @@ export function HistoryTab() {
     const filter = useSelector(selectQueriesFilters);
     const customFilterChanged = useSelector(selectHasCustomHistoryFilters);
     const visibleFields = useHistoryVisibleFields();
-    const {items, loading, error, onRetry, hasMore, isPaused, onLoadMore} = useHistoryList(
-        filter.filter,
-    );
+    const {items, loading, error, onRetry, hasMore, isPaused, onLoadMore} = useHistoryList();
     const search = useHistorySearch(filter.filter ?? '');
     const {editing, getRowActions} = useHistoryEditing();
 
