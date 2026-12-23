@@ -1,4 +1,5 @@
 import {combineReducers} from 'redux';
+import {queryWorkspaceReducer} from './queryWorkspaceSlice';
 import queryList from './queryListSlice';
 import {query as queryReducer} from './query';
 import {queryResult as queryResultsReducer} from './queryResult';
@@ -21,4 +22,5 @@ export const queryTracker = combineReducers({
     queryChart: queryChartReducer,
     queryDashboard: queryDashboardReducer,
     tabs: queryTabsReducer,
+    workspace: queryWorkspaceReducer,
 });
