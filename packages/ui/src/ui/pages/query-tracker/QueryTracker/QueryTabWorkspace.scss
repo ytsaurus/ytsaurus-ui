@@ -8,5 +8,10 @@
     &__panel {
         position: relative;
         min-height: 0;
+        min-width: 0;
+
+        &_hidden {
+            display: none;
+        }
     }
 }

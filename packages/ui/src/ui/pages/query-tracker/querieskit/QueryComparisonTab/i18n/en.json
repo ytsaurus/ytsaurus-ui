@@ -1,0 +1,6 @@
+{
+  "title_configuration": "Configuration",
+  "title_query": "Query",
+  "alert_load-error": "Could not load query {{name}}",
+  "action_retry": "Retry"
+}
