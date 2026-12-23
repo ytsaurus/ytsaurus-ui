@@ -2,6 +2,7 @@ import isEmpty_ from 'lodash/isEmpty';
 import {renderDocHelpLink} from '../../../../components/HelpLink/renderDocHelpLink';
 import sortedIndexOf_ from 'lodash/sortedIndexOf';
 import React, {useCallback, useMemo, useState} from 'react';
+import UIFactory from '../../../../UIFactory';
 import Button from '../../../../components/Button/Button';
 import {type FormApi, YTDFDialog} from '../../../../containers/Dialog';
 import {YTErrorBlock} from '../../../../containers/Block/Block';
@@ -52,7 +53,7 @@ export default function CreatePoolButton() {
     );
 }
 
-interface FormValues {
+export interface CreatePoolFormValues {
     name: string;
     tree: string;
     parent: string;
@@ -82,7 +83,7 @@ function CreatePoolDialog(props: {onClose: () => void}) {
     const pool = useSelector(selectPool);
 
     const handleCreateConfirm = useCallback(
-        (form: FormApi<FormValues>) => {
+        (form: FormApi<CreatePoolFormValues>) => {
             const {values} = form.getState();
             return dispatch(createPool(values));
         },
@@ -119,23 +120,15 @@ function CreatePoolDialog(props: {onClose: () => void}) {
     const {sortedFlatTree} = useSelector(selectCreatePoolDialogFlatTreeItems);
 
     const validateForm = React.useCallback(
-        (values: FormValues): null | {name?: string} => {
+        async (values: CreatePoolFormValues) => {
             const poolName = values.name;
-            const res: Partial<Record<keyof FormValues, string>> = {};
+            const res = {...(await UIFactory.validateCreatePoolForm(values))};
             if (-1 !== sortedIndexOf_(sortedFlatTree, poolName)) {
                 res.name = i18n('alert_name-not-unique');
             }
             return isEmpty_(res) ? null : res;
         },
         [sortedFlatTree],
-    );
-
-    const isApplyDisabled = React.useMemo(
-        () => (form: {values: FormValues}) => {
-            const errors = validateForm(form.values);
-            return Boolean(errors);
-        },
-        [validateForm],
     );
 
     return (
@@ -151,7 +144,6 @@ function CreatePoolDialog(props: {onClose: () => void}) {
                 name,
             }}
             validate={validateForm as FIX_MY_TYPE}
-            isApplyDisabled={isApplyDisabled}
             pristineSubmittable={true}
             fields={[
                 {
@@ -202,6 +194,7 @@ function CreatePoolDialog(props: {onClose: () => void}) {
                     caption: i18n('field_parent'),
                     tooltip: i18n('context_parent'),
                     required: !allowRoot,
+                    touched: Boolean(pool),
                     extras: {
                         placeholder: i18n('field_select-parent'),
                     },

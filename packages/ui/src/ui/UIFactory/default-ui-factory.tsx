@@ -219,6 +219,10 @@ export const defaultUIFactory: UIFactory = {
         return undefined;
     },
 
+    validateCreatePoolForm() {
+        return undefined;
+    },
+
     getExtraMetaTableItemsForComponentsNode() {
         return undefined;
     },
