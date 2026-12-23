@@ -1,7 +1,10 @@
 import React from 'react';
 import block from 'bem-cn-lite';
 import {createHistoryFilter} from '@gravity-ui/querieskit/components/HistoryFilter';
-import {QueriesHistory} from '@gravity-ui/querieskit/modules/QueriesHistory';
+import {
+    QueriesHistory,
+    useQueryComparisonSelection,
+} from '@gravity-ui/querieskit/modules/QueriesHistory';
 import {type QueryListLinkRenderer} from '@gravity-ui/querieskit';
 import {Button, Flex} from '@gravity-ui/uikit';
 
@@ -22,6 +25,11 @@ import {type HistoryItem} from './adapters';
 import {useHistoryVisibleFields} from './useHistoryVisibleFields';
 import {useHistoryList} from './useHistoryList';
 import {useHistorySearch} from './useHistorySearch';
+import {
+    EDITOR_TAB_ID,
+    openComparison,
+    selectWorkspaceTab,
+} from '../../../../store/reducers/query-tracker/queryWorkspaceSlice';
 import {useHistoryEditing} from './useHistoryEditing';
 import {RoutedLink} from '../../../../containers/RoutedLink/RoutedLink';
 import tabsI18n from '../../QueriesList/i18n';
@@ -43,10 +51,6 @@ const defaultHistoryFilters: QueriesListFilter = {
 
 const b = block('yt-querieskit-history-tab');
 
-const renderLink: QueryListLinkRenderer = ({href = '', ...props}) => (
-    <RoutedLink {...props} href={href} disablePreserveLocation />
-);
-
 export function HistoryTab() {
     const dispatch = useDispatch();
     const selectedId = useSelector(selectQuery)?.id;
@@ -56,6 +60,45 @@ export function HistoryTab() {
     const {items, loading, error, onRetry, hasMore, isPaused, onLoadMore} = useHistoryList();
     const search = useHistorySearch(filter.filter ?? '');
     const {editing, getRowActions} = useHistoryEditing();
+
+    const {comparison, getComparisonActions} = useQueryComparisonSelection<HistoryItem>({
+        items,
+        onCompare: ({original, modified}) => {
+            dispatch(
+                openComparison({
+                    baseline: {id: String(original.id), title: original.title},
+                    competitor: {id: String(modified.id), title: modified.title},
+                }),
+            );
+        },
+    });
+    const isFullTextSearch = Boolean(
+        search.fullSearchAvailable !== false && search.fullSearch && search.value?.trim(),
+    );
+
+    const renderLink: QueryListLinkRenderer = ({href = '', onClick, ...props}) => (
+        <RoutedLink
+            {...props}
+            href={href}
+            disablePreserveLocation
+            onClick={(event) => {
+                onClick?.(event);
+                if (
+                    event.defaultPrevented ||
+                    event.ctrlKey ||
+                    event.metaKey ||
+                    event.shiftKey ||
+                    event.altKey
+                ) {
+                    return;
+                }
+                // A link to the current query does not change the route's pathname.
+                if (event.currentTarget.pathname === window.location.pathname) {
+                    dispatch(selectWorkspaceTab(EDITOR_TAB_ID));
+                }
+            }}
+        />
+    );
 
     let listMessage;
     if (error) {
@@ -73,7 +116,7 @@ export function HistoryTab() {
     }
 
     return (
-        <Flex direction="column" className={b()}>
+        <Flex direction="column" className={b()} qa="query-history">
             <QueriesHistory<HistoryItem>
                 className={b('list')}
                 rowMinWidth={320}
@@ -122,14 +165,18 @@ export function HistoryTab() {
                 })}
                 search={search}
                 items={items}
-                selectedRowId={selectedId}
+                selectedRowId={comparison.enabled ? undefined : selectedId}
                 visibleFields={visibleFields}
                 loading={loading}
                 error={listMessage}
                 hasMore={hasMore}
                 onLoadMore={onLoadMore}
                 renderLink={renderLink}
-                getRowActions={getRowActions}
+                comparison={comparison}
+                getRowActions={(item) => [
+                    ...(isFullTextSearch ? [] : (getRowActions?.(item) ?? [])),
+                    ...getComparisonActions(item),
+                ]}
                 editing={editing}
             />
         </Flex>
