@@ -5,6 +5,12 @@
 
     $self: &;
 
+    &__pool-indicator {
+        display: inline-flex;
+        flex-shrink: 0;
+        margin-left: var(--g-spacing-1);
+    }
+
     &__pool-edit {
         margin: -5px 0;
         margin-left: 4px;
