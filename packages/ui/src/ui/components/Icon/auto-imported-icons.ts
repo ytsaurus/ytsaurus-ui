@@ -1,8 +1,7 @@
-/* !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!! */
-/* !!!! DO NOT EDIT THE FILE MANUALLY !!! */
-/* !!!!!!!!! AUTO GENERATED FILE !!!!!!!! */
-/* !!!!!! USE: npm run update:icons !!!!! */
-/* !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!! */
+/**
+ * Legacy icon registry. Do not add new icons here.
+ * Import icons directly from @gravity-ui/icons or local SVGs and remove unused entries.
+ */
 import AclNamespaceMap from '../../assets/img/svg/icons/acl-namespace-map.svg';
 import AclNamespace from '../../assets/img/svg/icons/acl-namespace.svg';
 import AclObject from '../../assets/img/svg/icons/acl-object.svg';
