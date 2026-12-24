@@ -65,6 +65,7 @@ export function NameCell({row}: {row: RowData}) {
                             tree,
                             isLightweight: row.isEffectiveLightweight,
                             isEphemeral: row.isEphemeral,
+                            createEphemeralSubpools: row.createEphemeralSubpools,
                         }}
                         theme="primary"
                     />

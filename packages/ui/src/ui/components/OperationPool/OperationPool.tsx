@@ -1,5 +1,7 @@
 import React from 'react';
 import cn from 'bem-cn-lite';
+import {Ghost} from '@gravity-ui/icons';
+import {Icon as UIKitIcon} from '@gravity-ui/uikit';
 
 import Icon from '../../components/Icon/Icon';
 import Link from '../../containers/Link/Link';
@@ -8,6 +10,7 @@ import {Tooltip} from '@ytsaurus/components';
 
 import {Page} from '../../constants/index';
 import {SchedulingTab} from '../../constants/scheduling';
+import ghostPlusSvg from '../../assets/img/svg/ghost-plus.svg';
 
 import {LightWeightIcon} from './LightWeightIcon';
 import i18n from './i18n';
@@ -54,6 +57,7 @@ export type OperationPoolProps = {
         pool: string;
         tree: string;
         isEphemeral?: boolean;
+        createEphemeralSubpools?: boolean;
         isLightweight?: boolean;
         weight?: number;
     };
@@ -87,7 +91,7 @@ export function OperationPool({
 
     const isCorrectState = state !== 'completed' && state !== 'failed' && state !== 'aborted';
     const title = `${pool.pool} [${pool.tree}]`;
-    const {isEphemeral, isLightweight} = pool;
+    const {isEphemeral, createEphemeralSubpools, isLightweight} = pool;
 
     return (
         <li className={block(null, className)} key={pool.tree}>
@@ -119,11 +123,22 @@ export function OperationPool({
             </span>
 
             {!hideIcon && isEphemeral && (
-                <Tooltip content={i18n('context_ephemeral-pool')}>
-                    <Icon awesome="ghost" size={14} />
+                <Tooltip
+                    className={block('pool-indicator')}
+                    content={i18n('context_ephemeral-pool')}
+                >
+                    <UIKitIcon data={Ghost} size={14} />
                 </Tooltip>
             )}
-            {!hideIcon && isLightweight && <LightWeightIcon />}
+            {!hideIcon && createEphemeralSubpools && (
+                <Tooltip
+                    className={block('pool-indicator')}
+                    content={i18n('context_allows-ephemeral-subpools')}
+                >
+                    <UIKitIcon data={ghostPlusSvg} size={14} />
+                </Tooltip>
+            )}
+            {!hideIcon && isLightweight && <LightWeightIcon className={block('pool-indicator')} />}
             {isCorrectState &&
                 renderButton(onEdit, {
                     detachable: allowDetachEditBtn,

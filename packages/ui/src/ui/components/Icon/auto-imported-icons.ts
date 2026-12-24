@@ -63,7 +63,6 @@ import FolderOpen from '../../assets/img/svg/icons/folder-open.svg';
 import FolderTree from '../../assets/img/svg/icons/folder-tree.svg';
 import Folder from '../../assets/img/svg/icons/folder.svg';
 import Folders from '../../assets/img/svg/icons/folders.svg';
-import Ghost from '../../assets/img/svg/icons/ghost.svg';
 import HandPaper from '../../assets/img/svg/icons/hand-paper.svg';
 import Hashtag from '../../assets/img/svg/icons/hashtag.svg';
 import Intersection from '../../assets/img/svg/icons/intersection.svg';
@@ -174,7 +173,6 @@ export const autoIcons = {
     ['folder-tree']: FolderTree,
     ['folder']: Folder,
     ['folders']: Folders,
-    ['ghost']: Ghost,
     ['hand-paper']: HandPaper,
     ['hashtag']: Hashtag,
     ['intersection']: Intersection,

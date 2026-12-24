@@ -1,7 +1,8 @@
-import {Page, expect, test} from '@playwright/test';
+import {type Page, expect, test} from '@playwright/test';
 import {MOCK_DATE, makeClusterUrl} from '../../../utils';
 import {BasePage} from '../../../widgets/BasePage';
 import {replaceInnerHtml} from '../../../utils/dom';
+import {waitForStoreWithoutActions} from '../../../utils/store';
 
 class OperationsPage extends BasePage {
     async waitForRunningOperation() {
@@ -19,6 +20,7 @@ class OperationsPage extends BasePage {
     }
 
     async replaceMetaData() {
+        await waitForStoreWithoutActions(this.page);
         await replaceInnerHtml(this.page, {
             '.meta-table-item__value_key_id .meta-table-item__id .g-text':
                 '00000000-11111111-22222-33333333',
