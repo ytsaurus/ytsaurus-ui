@@ -13,6 +13,7 @@ import {
 } from '../../../../constants/navigation/content/replicated-table';
 import {YTApiId, ytApiV3, ytApiV3Id} from '../../../../rum/rum-wrap-api';
 import {selectPath, selectTransaction} from '../../../../store/selectors/navigation';
+import {selectCluster} from '../../../selectors/global';
 import {type YTError} from '../../../../types';
 import CancelHelper, {isCancelled} from '../../../../utils/cancel-helper';
 import {prepareRequest} from '../../../../utils/navigation';
@@ -43,9 +44,8 @@ export function loadReplicas(): ReplicatedTableThunkAction<Promise<void>> {
         const state = getState();
         const path = selectPath(state);
         const transaction = selectTransaction(state);
-
-        dispatch({type: LOAD_REPLICAS_REQUEST});
-        requests.removeAllRequests();
+        const cluster = selectCluster(state);
+        dispatch({type: LOAD_REPLICAS_REQUEST, data: {cluster, path, transaction}});
 
         return ytApiV3Id
             .get(YTApiId.navigationRTReplicas, {
@@ -56,7 +56,7 @@ export function loadReplicas(): ReplicatedTableThunkAction<Promise<void>> {
                     }),
                     output_format: TYPED_OUTPUT_FORMAT,
                 },
-                cancellation: requests.saveCancelToken,
+                cancellation: requests.removeAllAndSave,
             })
             .then((data) => {
                 const replicas = hammer.utils.mapToYSONList(data);
@@ -69,13 +69,12 @@ export function loadReplicas(): ReplicatedTableThunkAction<Promise<void>> {
             })
             .catch((error: YTError) => {
                 if (isCancelled(error)) {
-                    dispatch({type: LOAD_REPLICAS_CANCELLED});
-                } else {
-                    dispatch({
-                        type: LOAD_REPLICAS_FAILURE,
-                        data: {error},
-                    });
+                    return;
                 }
+                dispatch({
+                    type: LOAD_REPLICAS_FAILURE,
+                    data: {error},
+                });
             });
     };
 }

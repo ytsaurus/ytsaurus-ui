@@ -19,9 +19,12 @@ import {StickyContainer} from '../../../../components/StickyContainer/StickyCont
 import {Toolbar} from '../../../../components/WithStickyToolbar/Toolbar/Toolbar';
 import {Page} from '../../../../constants/index';
 import {ReplicatedTableSettingsButton} from './ReplicatedTableSettings';
+import {ReplicaStatusesCell} from './ReplicaStatusesCell/ReplicaStatusesCell';
 import {NAVIGATION_REPLICATED_TABLE_ID} from '../../../../constants/navigation/content/replicated-table';
+import {getQueueConsumerRole} from '../../../../utils/navigation/getQueueConsumerRole';
 import {CypressNodeTypes} from '../../../../utils/cypress-attributes';
 import {type ReplicaInfo} from '../../../../store/reducers/navigation/content/replicated-table';
+import {type ReplicaStatuses} from '../../../../store/api/navigation/replica-statuses/endpoints';
 import {type ColumnInfo} from '../../../../components/ElementsTable/ElementsTableHeader';
 import {type ReplicatedTableConnectedProps} from './ReplicatedTable';
 import i18n from './i18n';
@@ -36,6 +39,7 @@ const tableSets = {
             'content_type',
             'mode',
             'error_count',
+            'diagnostics',
             'replication_lag_time',
             'state',
             'actions',
@@ -48,6 +52,7 @@ const tableSets = {
             'content_type',
             'mode',
             'error_count',
+            'diagnostics',
             'replication_lag_time',
             'automatic_mode_switch',
             'state',
@@ -56,11 +61,14 @@ const tableSets = {
     },
 };
 
-type Props = ReplicatedTableConnectedProps;
+type Props = ReplicatedTableConnectedProps & {diagnostics?: ReplicaStatuses};
 
 type ReplicaColumn = ColumnInfo & {
     allowUnordered?: boolean;
-    get?: (replica: ReplicaInfo) => string | number | boolean | null | undefined;
+    get?: (
+        replica: ReplicaInfo,
+        diagnostics?: ReplicaStatuses,
+    ) => string | number | boolean | number[] | null | undefined;
 };
 
 export class ReplicatedTableBase extends Component<Props> {
@@ -118,15 +126,13 @@ export class ReplicatedTableBase extends Component<Props> {
                 return i18n('field_error-count');
             },
         },
-        errors: {
+        diagnostics: {
             align: 'left',
             sort: true,
             allowUnordered: true,
-            get(replica) {
-                return ypath.getValue(replica, '/@errors');
-            },
-            get caption() {
-                return i18n('field_errors');
+            get(replica, diagnostics) {
+                const output = diagnostics?.[replica.$value]?.output;
+                return [output?.errors.length ?? 0, output?.alerts.length ?? 0];
             },
         },
         replication_lag_time: {
@@ -228,10 +234,6 @@ export class ReplicatedTableBase extends Component<Props> {
         );
     }
 
-    static renderErrors() {
-        return hammer.format.NO_VALUE; // No more supported by server
-    }
-
     static renderState(item: ReplicaInfo) {
         const state: 'enabled' | 'disabled' = ypath.getValue(item, '/@state');
 
@@ -264,20 +266,6 @@ export class ReplicatedTableBase extends Component<Props> {
             </Tooltip>
         );
     }
-    override componentDidMount() {
-        this.props.loadReplicas();
-    }
-
-    override componentDidUpdate(prevProps: Props) {
-        if (prevProps.path !== this.props.path) {
-            this.props.loadReplicas();
-        }
-    }
-
-    override componentWillUnmount() {
-        this.props.abortAndReset();
-    }
-
     getSortedReplicas(): ReplicaInfo[] {
         const {replicas, sortState} = this.props;
 
@@ -285,6 +273,11 @@ export class ReplicatedTableBase extends Component<Props> {
             return replicas;
         }
         const {field, asc} = sortState;
+        if (field === 'diagnostics') {
+            return hammer.utils.sort(replicas, sortState, ReplicatedTableBase.tableItems, {
+                addGetParams: [this.props.diagnostics],
+            });
+        }
         const getValueByField =
             field === 'cluster_name' || field === 'replica_path'
                 ? (replica: ReplicaInfo) => ypath.getValue(replica, `/@${field}`)
@@ -333,8 +326,25 @@ export class ReplicatedTableBase extends Component<Props> {
     get tableSettings() {
         const {loading, loaded, tableMode, enable_replicated_table_tracker} = this.props;
 
+        const role = getQueueConsumerRole(this.props.attributes);
         const items = {
             ...ReplicatedTableBase.tableItems,
+            diagnostics: role
+                ? {
+                      ...ReplicatedTableBase.tableItems.diagnostics,
+                      caption: (
+                          <Tooltip content={i18n('context_queue-consumer-health')}>
+                              <span>
+                                  {i18n(
+                                      role === 'queue'
+                                          ? 'field_queue-health'
+                                          : 'field_consumer-health',
+                                  )}
+                              </span>
+                          </Tooltip>
+                      ),
+                  }
+                : undefined,
             name: {
                 ...ReplicatedTableBase.tableItems.name,
                 renderHeader: this.renderNameHeader,
@@ -359,7 +369,9 @@ export class ReplicatedTableBase extends Component<Props> {
                 cluster: ReplicatedTableBase.renderField,
                 content_type: ReplicatedTableBase.renderField,
                 mode: ReplicatedTableBase.renderField,
-                errors: ReplicatedTableBase.renderErrors,
+                diagnostics: (replica: ReplicaInfo) => (
+                    <ReplicaStatusesCell result={this.props.diagnostics?.[replica.$value]} />
+                ),
                 error_count: ReplicatedTableBase.renderAsReadableField,
                 state: ReplicatedTableBase.renderState,
                 automatic_mode_switch: ReplicatedTableBase.renderAutomaticModeSwitch.bind(

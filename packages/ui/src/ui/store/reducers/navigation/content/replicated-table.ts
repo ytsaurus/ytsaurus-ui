@@ -7,7 +7,14 @@ import {
     LOAD_REPLICAS_SUCCESS,
 } from '../../../../constants/navigation/content/replicated-table';
 
+export type ReplicatedTableContext = {
+    cluster: string;
+    path: string;
+    transaction: string | undefined;
+};
+
 export interface ReplicatedTableState {
+    context?: ReplicatedTableContext;
     loading: boolean;
     loaded: boolean;
     error: boolean;
@@ -45,8 +52,18 @@ export default function replicatedTable(
     action: ReplicatedTableAction,
 ): ReplicatedTableState {
     switch (action.type) {
-        case LOAD_REPLICAS_REQUEST:
-            return {...state, loading: true};
+        case LOAD_REPLICAS_REQUEST: {
+            const context = action.data;
+            const sameContext =
+                state.context?.cluster === context.cluster &&
+                state.context?.path === context.path &&
+                state.context?.transaction === context.transaction;
+            return {
+                ...(sameContext ? state : initialState),
+                context,
+                loading: true,
+            };
+        }
 
         case LOAD_REPLICAS_SUCCESS: {
             const {replicas} = action.data;
@@ -57,6 +74,7 @@ export default function replicatedTable(
                 loaded: true,
                 loading: false,
                 error: false,
+                errorData: undefined,
             };
         }
 
@@ -77,7 +95,7 @@ export default function replicatedTable(
 }
 
 export type ReplicatedTableAction =
-    | Action<typeof LOAD_REPLICAS_REQUEST>
+    | ActionD<typeof LOAD_REPLICAS_REQUEST, ReplicatedTableContext>
     | ActionD<typeof LOAD_REPLICAS_SUCCESS, Pick<ReplicatedTableState, 'replicas'>>
     | ActionD<typeof LOAD_REPLICAS_FAILURE, {error: ReplicatedTableState['errorData']}>
     | Action<typeof LOAD_REPLICAS_CANCELLED>;

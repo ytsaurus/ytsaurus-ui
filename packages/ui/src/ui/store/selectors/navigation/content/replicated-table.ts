@@ -19,11 +19,11 @@ export const selectNavigationReplicatedTableLoadingStatus = createSelector(
     },
 );
 
-export const selectReplicatedTableReplicas = (state: RootState) =>
-    state.navigation.content.replicatedTable.replicas;
-
 export const selectReplicatedTableData = (state: RootState) =>
     state.navigation.content.replicatedTable;
+
+export const selectReplicatedTableReplicas = (state: RootState) =>
+    selectReplicatedTableData(state).replicas;
 
 export const selectAllowEnableReplicatedTracker = createSelector(
     [selectReplicatedTableReplicas],

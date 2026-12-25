@@ -2,7 +2,7 @@
   "field_cluster": "Cluster",
   "field_content-type": "Content type",
   "field_error-count": "Error count",
-  "field_errors": "Errors",
+  "alert_failed-to-load": "Failed to load",
   "field_replicated-table-tracker": "Replicated table tracker",
   "field_replication-lag-time": "Replication lag time",
   "action_copy-replica-path": "Copy replica path",
@@ -20,5 +20,8 @@
   "field_mode": "Mode",
   "value_async": "Async",
   "value_sync": "Sync",
-  "field_automatic-mode-switch": "Automatic mode switch"
+  "field_automatic-mode-switch": "Automatic mode switch",
+  "field_queue-health": "Queue health",
+  "field_consumer-health": "Consumer health",
+  "context_queue-consumer-health": "Queue/Consumer errors and warnings"
 }
