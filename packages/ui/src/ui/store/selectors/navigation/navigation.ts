@@ -18,6 +18,7 @@ import {type ValueOf, type YTError} from '../../../types';
 import UIFactory from '../../../UIFactory';
 import {type ParsedPath, prepareNavigationState} from '../../../utils/navigation';
 import {isPipelineNode} from '../../../utils/navigation/isPipelineNode';
+import {getQueueConsumerRole} from '../../../utils/navigation/getQueueConsumerRole';
 import {type PreparedTab, insertTab} from '../../../utils/tabs';
 import {selectAttributes, selectParsedPath, selectPath, selectTransaction} from './index';
 
@@ -123,23 +124,11 @@ export const selectSupportedTabs = createSelector(
             supportedByAttribute.push(Tab.TABLETS);
         }
 
-        const schema = ypath.getValue(attributes?.schema);
-        const hasSortedColumns = schema?.some((item: {sort_order?: unknown}) => {
-            return Boolean(item.sort_order);
-        });
-
-        if (
-            isDynamic &&
-            schema?.length > 0 &&
-            !hasSortedColumns &&
-            (attributes?.type === 'table' ||
-                attributes?.type === 'replicated_table' ||
-                attributes?.type === 'chaos_replicated_table')
-        ) {
+        const queueConsumerRole = getQueueConsumerRole(attributes);
+        if (queueConsumerRole === 'queue') {
             supportedByAttribute.push(Tab.QUEUE);
         }
-
-        if (attributes?.type === 'queue_consumer' || attributes?.treat_as_queue_consumer) {
+        if (queueConsumerRole === 'consumer') {
             supportedByAttribute.push(Tab.CONSUMER);
         }
 
