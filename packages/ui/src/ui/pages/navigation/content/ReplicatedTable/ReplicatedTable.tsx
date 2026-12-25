@@ -12,8 +12,8 @@ import {
     loadReplicas,
     performReplicaAction,
     toggleReplicatedTableSortOrder,
-    updateEnableReplicatedTableTracker,
 } from '../../../../store/actions/navigation/content/replicated-table';
+import {updateEnableReplicatedTableTracker} from '../../../../store/actions/navigation/content/replicated-table-tracker';
 import {selectAttributes, selectPath} from '../../../../store/selectors/navigation';
 import {useRumMeasureStop} from '../../../../rum/RumUiContext';
 import {RumMeasureTypes} from '../../../../rum/rum-measure-types';
