@@ -4,5 +4,7 @@
   "field_family": "Family",
   "field_queue-agent-host": "Queue agent host",
   "field_write-row-count-rate": "Rows write rate",
-  "field_write-data-weight-rate": "Data weight write rate"
+  "field_write-data-weight-rate": "Data weight write rate",
+  "field_errors": "Errors",
+  "field_warnings": "Warnings"
 }
