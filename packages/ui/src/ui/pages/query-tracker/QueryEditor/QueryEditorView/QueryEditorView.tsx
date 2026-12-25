@@ -30,6 +30,8 @@ import i18n from './i18n';
 import {type EditorPanel, QueryEditorToolbar} from './QueryEditorToolbar';
 import {isAbortable} from '../../utils/query';
 import NotRenderUntilFirstVisible from '../../NotRenderUntilFirstVisible/NotRenderUntilFirstVisible';
+import {EDITOR_TAB_ID} from '../../../../store/reducers/query-tracker/queryWorkspaceSlice';
+import {selectActiveWorkspaceTabId} from '../../../../store/selectors/query-tracker/queryWorkspace';
 import {QuerySidePanel} from '../../querieskit/QuerySidePanel/QuerySidePanel';
 import filesI18n from '../../QueryFilesButton/QueryFilesButton/i18n';
 import {QueryAttachments} from '../../querieskit/QueryAttachments/QueryAttachments';
@@ -65,6 +67,7 @@ export const QueryEditorView = memo<Props>(function QueryEditorView({
     const queryCluster = useSelector(selectQueryDraftCluster);
     const shouldPollClique = useSelector(selectShouldPollCliqueWhenInactive);
     const isACOSupported = useSelector(selectIsSupportedQtACO);
+    const isEditorActive = useSelector(selectActiveWorkspaceTabId) === EDITOR_TAB_ID;
     const isRunButtonActive = useSelector(selectIsQueryButtonActive);
     const dispatch = useDispatch();
 
@@ -96,6 +99,10 @@ export const QueryEditorView = memo<Props>(function QueryEditorView({
     }, [setEditor]);
 
     useEffect(() => {
+        if (!isEditorActive) {
+            return;
+        }
+
         const runQueryByKey = (e: KeyboardEvent) => {
             if (!isRunButtonActive || showStop) return;
             const isCtrlOrMetaPressed = e.ctrlKey || e.metaKey;
@@ -113,7 +120,7 @@ export const QueryEditorView = memo<Props>(function QueryEditorView({
         return () => {
             document.removeEventListener('keydown', runQueryByKey, true);
         };
-    }, [isRunButtonActive, runQueryCallback, showStop]);
+    }, [isEditorActive, isRunButtonActive, runQueryCallback, showStop]);
 
     const validateQueryCallback = useCallback(
         function () {

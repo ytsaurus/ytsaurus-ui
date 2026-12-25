@@ -1,4 +1,5 @@
-import {useCallback, useMemo, useState} from 'react';
+import {useCallback, useState} from 'react';
+import {createSelector} from 'reselect';
 
 import {useDispatch, useSelector} from '../../../../store/redux-hooks';
 import {
@@ -9,7 +10,9 @@ import {
     selectQueriesFilters,
     selectQueriesList,
     selectQueriesListError,
+    selectQueriesListMode,
 } from '../../../../store/selectors/query-tracker/queriesList';
+import {QueriesListMode} from '../../../../types/query-tracker/queryList';
 import {selectCluster} from '../../../../store/selectors/global';
 import {SHARED_QUERY_ACO} from '../../../../store/selectors/query-tracker/query';
 import {
@@ -18,44 +21,61 @@ import {
 } from '../../../../store/actions/query-tracker/queriesList';
 import {useUpdater} from '../../../../hooks/use-updater';
 import {QUERY_POLLING_INTERVAL} from '../../../../constants/queries';
-import {prepareHistoryItems} from './adapters';
+import {type HistoryItem, prepareHistoryItems} from './adapters';
 import {matchesHistoryFilters} from './matchesHistoryFilters';
 import i18n from './i18n';
 
 const MAX_PAGES_WITHOUT_MATCHES = 5;
 
-export function useHistoryList(search: string | undefined) {
+const selectHistoryEntries = createSelector(
+    [
+        selectQueriesList,
+        selectQueriesFilters,
+        selectCluster,
+        selectIsFullTextSearchMode,
+        selectQueriesListMode,
+    ],
+    (queries, filters, cluster, fullTextSearch, listMode) => {
+        // The sidebar reuses the same Redux list for tutorials.
+        if (listMode !== QueriesListMode.History) {
+            return [];
+        }
+
+        return prepareHistoryItems({
+            queries: queries.filter((query) => matchesHistoryFilters(query, filters)),
+            cluster,
+            fullTextSearch,
+            filter: filters.filter,
+            noNameTitle: i18n('field_no-name'),
+            sharedQueryAco: SHARED_QUERY_ACO,
+        });
+    },
+);
+
+const selectHistoryItems = createSelector([selectHistoryEntries], (entries) =>
+    entries.filter((entry): entry is HistoryItem => 'id' in entry),
+);
+
+export function useHistoryItems() {
+    return useSelector(selectHistoryItems);
+}
+
+export function useHistoryList() {
     const dispatch = useDispatch();
-    const queries = useSelector(selectQueriesList);
+    const items = useSelector(selectHistoryEntries);
     const filters = useSelector(selectQueriesFilters);
     const {states, engines, executionModes} = filters;
-    const cluster = useSelector(selectCluster);
     const loading = useSelector(selectIsQueriesListLoading);
     const hasLoaded = useSelector(selectHasQueriesListLoaded);
     const error = useSelector(selectQueriesListError);
     const morePages = useSelector(selectHasNextPage);
     const hasMore =
         morePages && states?.length !== 0 && engines?.length !== 0 && executionModes?.length !== 0;
-    const fullTextSearch = useSelector(selectIsFullTextSearchMode);
-    const noNameTitle = i18n('field_no-name');
 
     const update = useCallback(() => {
         dispatch(requestQueriesList(true));
     }, [dispatch]);
     useUpdater(update, {timeout: QUERY_POLLING_INTERVAL});
-
-    const items = useMemo(
-        () =>
-            prepareHistoryItems({
-                queries: queries.filter((query) => matchesHistoryFilters(query, filters)),
-                cluster,
-                fullTextSearch,
-                filter: search,
-                noNameTitle,
-                sharedQueryAco: SHARED_QUERY_ACO,
-            }),
-        [queries, filters, cluster, fullTextSearch, search, noNameTitle],
-    );
 
     // QueriesKit keeps loading while the end of the filtered list is visible.
     const [pagination, setPagination] = useState({filters, itemCount: 0, pages: 1});
