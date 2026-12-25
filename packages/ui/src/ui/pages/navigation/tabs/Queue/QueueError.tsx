@@ -14,7 +14,14 @@ import i18n from './i18n';
 const QUEUE_IS_NOT_MAPPED = 3105;
 const MAPPING_TIMEOUT = 5 * 60 * 1000;
 
-export function QueueError({error, ...rest}: Omit<YTErrorBlockProps, 'error'> & {error: YTError}) {
+export function QueueError({
+    error,
+    children,
+    ...rest
+}: Omit<YTErrorBlockProps, 'error'> & {
+    error: YTError;
+    children?: React.ReactNode;
+}) {
     const {modification_time} = useSelector(selectNavigationPathAttributes);
 
     const isMappingError = React.useMemo(() => {
@@ -29,5 +36,5 @@ export function QueueError({error, ...rest}: Omit<YTErrorBlockProps, 'error'> & 
         return <Info>{i18n('alert_mapping-in-progress')}</Info>;
     }
 
-    return <YTErrorBlock error={error} {...rest} />;
+    return children ?? <YTErrorBlock error={error} {...rest} />;
 }

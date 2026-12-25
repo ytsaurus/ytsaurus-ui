@@ -22,13 +22,16 @@ export const selectReadRowCountRate = (state: RootState) =>
     state.navigation.tabs.queue.status.statusData?.read_row_count_rate ?? emptyRate;
 
 export const selectWriteDataWeightRate = (state: RootState) =>
-    state.navigation.tabs.queue.status.statusData?.write_data_weight_rate ?? emptyRate;
+    state.navigation.tabs.queue.status.statusData?.write_data_weight_rate;
 
 export const selectWriteRowCountRate = (state: RootState) =>
-    state.navigation.tabs.queue.status.statusData?.write_row_count_rate ?? emptyRate;
+    state.navigation.tabs.queue.status.statusData?.write_row_count_rate;
+
+export const selectStatusRequestError = (state: RootState) =>
+    state.navigation.tabs.queue.status.statusError;
 
 export const selectStatusError = (state: RootState) =>
-    state.navigation.tabs.queue.status.statusError;
+    state.navigation.tabs.queue.status.statusData?.error;
 
 export const selectStatusLoading = (state: RootState) =>
     state.navigation.tabs.queue.status.statusLoading;
