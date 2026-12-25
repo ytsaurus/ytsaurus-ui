@@ -6,17 +6,20 @@ import {type QueryItem} from '../../../../../types/query-tracker/api';
 
 export function adaptQueryMeta(
     query: QueryItem,
+    firstItems: {name: string; value: ReactNode}[],
     renderValue: (value: QueryItem[keyof QueryItem], key: string) => ReactNode,
 ): NavigationMetaConfig {
     return {
         groups: [
             {
-                items: Object.entries(query)
-                    .filter(([key]) => key !== 'query' && key !== 'access_control_object')
-                    .map(([key, value]) => ({
-                        name: hammer.format.Readable(key),
-                        value: renderValue(value, key),
-                    })),
+                items: firstItems.concat(
+                    Object.entries(query)
+                        .filter(([key]) => key !== 'query' && key !== 'access_control_object')
+                        .map(([key, value]) => ({
+                            name: hammer.format.Readable(key),
+                            value: renderValue(value, key),
+                        })),
+                ),
             },
         ],
     };

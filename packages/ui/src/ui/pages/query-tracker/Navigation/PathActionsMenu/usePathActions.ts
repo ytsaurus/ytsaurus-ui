@@ -120,7 +120,9 @@ export function usePathActions({node, engine, grouped}: Options) {
             onClick: () => handleEditorInsert(path, 'path'),
         },
     ];
-    if (tableNode && (dynamic || engine !== QueryEngine.YT_QL)) {
+    // a table is declared with CREATE TABLE in Flink SQL: there is no SELECT by a path
+    const selectByPath = engine !== QueryEngine.FLYT && (dynamic || engine !== QueryEngine.YT_QL);
+    if (tableNode && selectByPath) {
         insertActions.push({
             id: 'select',
             title: i18n('value_select'),

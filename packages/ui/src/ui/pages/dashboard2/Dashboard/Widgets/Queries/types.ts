@@ -15,4 +15,4 @@ export type QueriesWidgetProps = PluginWidgetProps & {
     data?: QueriesWidgetData;
 };
 
-export type QueryEngine = 'yql' | 'ql' | 'spyt' | 'chyt';
+export type QueryEngine = 'yql' | 'ql' | 'spyt' | 'chyt' | 'flyt';

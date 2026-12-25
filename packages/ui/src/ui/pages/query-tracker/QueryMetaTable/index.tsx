@@ -4,11 +4,12 @@ import hammer from '../../../common/hammer';
 
 import './index.scss';
 import {type QueryItem} from '../../../types/query-tracker/api';
-import {Button} from '@gravity-ui/uikit';
+import {Button, Link} from '@gravity-ui/uikit';
 import {Yson} from '../../../components/Yson/Yson';
 import SimpleModal from '../../../components/Modal/SimpleModal';
 import {ClipboardButton} from '@ytsaurus/components';
 import i18n from './i18n';
+import {getQueryOperation} from './getQueryOperation';
 
 interface MetaTableProps {
     query: QueryItem;
@@ -38,7 +39,8 @@ export default function QueryMetaTable({query, className}: MetaTableProps) {
     const [modalOpened, setModalOpened] = useState<boolean>(false);
 
     const items: QueryMetaItem[] = useMemo(() => {
-        return Object.entries(query)
+        const operation = getQueryOperation(query);
+        const fields = Object.entries(query)
             .filter(([key]) => {
                 return !exceptFields.includes(key as keyof QueryItem);
             })
@@ -61,11 +63,20 @@ export default function QueryMetaTable({query, className}: MetaTableProps) {
                 }
 
                 return {
-                    title,
+                    title: hammer.format.Readable(title),
                     value: finalValue,
                     showCopy: FIELD_WITH_COPY_BUTTON === title,
                 };
             });
+        if (!operation) {
+            return fields;
+        }
+        const link = (
+            <Link href={operation.url} target="_blank">
+                {operation.id}
+            </Link>
+        );
+        return [{title: i18n('field_operation'), value: link, showCopy: false}, ...fields];
     }, [query]);
 
     return (
@@ -75,7 +86,7 @@ export default function QueryMetaTable({query, className}: MetaTableProps) {
                     const valueItems = Array.isArray(item.value) ? item.value : [item.value];
                     return (
                         <React.Fragment key={item.title}>
-                            <dt className={titleClassName}>{hammer.format.Readable(item.title)}</dt>
+                            <dt className={titleClassName}>{item.title}</dt>
                             {valueItems.map((value, index) => (
                                 <dd key={index} className={valueClassName}>
                                     {typeof value === 'boolean' ? String(value) : value}
