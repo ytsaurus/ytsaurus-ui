@@ -1,7 +1,9 @@
 import React from 'react';
-import {connect} from 'react-redux';
+import {type ResolveThunks, connect} from 'react-redux';
 import {useSelector} from '../../../../store/redux-hooks';
-import ypath from '@ytsaurus/interface-helpers/lib/ypath';
+import ypath from '../../../../common/thor/ypath';
+import {type RootState} from '../../../../store/reducers';
+import {type getQueueConsumerRole} from '../../../../utils/navigation/getQueueConsumerRole';
 
 import {useDisableMaxContentWidth} from '../../../../containers/MaxContentWidth';
 
@@ -28,17 +30,22 @@ import {
 import './ReplicatedTable.scss';
 
 import {ReplicatedTableBase} from './ReplicatedTableBase';
-const mapStateToProps = (state) => {
+const mapStateToProps = (state: RootState) => {
     const {loading, loaded, error, errorData, replicas} = selectReplicatedTableData(state);
     const allowEnableReplicatedTracker = selectAllowEnableReplicatedTracker(state);
-    const path = selectPath(state);
-    const attributes = selectAttributes(state);
+    const path: string = selectPath(state);
+    const attributes: Parameters<typeof getQueueConsumerRole>[0] & {atomicity?: string} =
+        selectAttributes(state);
     const sortState = selectReplicatedTableSortSettings(state);
 
-    const [enable_replicated_table_tracker, type] = ypath.getValues(attributes, [
+    const enable_replicated_table_tracker: boolean | undefined = ypath.getValue(
+        attributes,
         '/replicated_table_options/enable_replicated_table_tracker',
-        '/type',
-    ]);
+    );
+    const type: string = ypath.getValue(attributes, '/type');
+    const tableMode: 'with-auto-switch' | 'default' = allowEnableReplicatedTracker
+        ? 'with-auto-switch'
+        : 'default';
 
     return {
         loading,
@@ -48,7 +55,7 @@ const mapStateToProps = (state) => {
         path,
         replicas,
         attributes,
-        tableMode: allowEnableReplicatedTracker ? 'with-auto-switch' : 'default',
+        tableMode,
         enable_replicated_table_tracker,
         type,
         sortState,
@@ -62,6 +69,9 @@ const mapDispatchToProps = {
     updateEnableReplicatedTableTracker,
     toggleReplicatedTableSortOrder,
 };
+
+export type ReplicatedTableConnectedProps = ReturnType<typeof mapStateToProps> &
+    ResolveThunks<typeof mapDispatchToProps>;
 
 const ReplicatedTableConnected = connect(mapStateToProps, mapDispatchToProps)(ReplicatedTableBase);
 

@@ -1,6 +1,5 @@
 import React, {Component} from 'react';
-import PropTypes from 'prop-types';
-import ypath from '@ytsaurus/interface-helpers/lib/ypath';
+import ypath from '../../../../common/thor/ypath';
 import hammer from '../../../../common/hammer';
 import sortBy_ from 'lodash/sortBy';
 import cn from 'bem-cn-lite';
@@ -22,6 +21,9 @@ import {Page} from '../../../../constants/index';
 import {ReplicatedTableSettingsButton} from './ReplicatedTableSettings';
 import {NAVIGATION_REPLICATED_TABLE_ID} from '../../../../constants/navigation/content/replicated-table';
 import {CypressNodeTypes} from '../../../../utils/cypress-attributes';
+import {type ReplicaInfo} from '../../../../store/reducers/navigation/content/replicated-table';
+import {type ColumnInfo} from '../../../../components/ElementsTable/ElementsTableHeader';
+import {type ReplicatedTableConnectedProps} from './ReplicatedTable';
 import i18n from './i18n';
 
 const block = cn('navigation-replicated-table');
@@ -54,27 +56,15 @@ const tableSets = {
     },
 };
 
-export class ReplicatedTableBase extends Component {
-    static propTypes = {
-        // from connect
-        loading: PropTypes.bool.isRequired,
-        loaded: PropTypes.bool.isRequired,
-        error: PropTypes.bool.isRequired,
-        errorData: PropTypes.object,
+type Props = ReplicatedTableConnectedProps;
 
-        path: PropTypes.string.isRequired,
-        replicas: PropTypes.array.isRequired,
-        attributes: PropTypes.object.isRequired,
+type ReplicaColumn = ColumnInfo & {
+    allowUnordered?: boolean;
+    get?: (replica: ReplicaInfo) => string | number | boolean | null | undefined;
+};
 
-        loadReplicas: PropTypes.func.isRequired,
-        abortAndReset: PropTypes.func.isRequired,
-        performReplicaAction: PropTypes.func.isRequired,
-        type: PropTypes.string.isRequired,
-        sortState: PropTypes.object,
-        toggleReplicatedTableSortOrder: PropTypes.func.isRequired,
-    };
-
-    static tableItems = {
+export class ReplicatedTableBase extends Component<Props> {
+    static tableItems: Record<string, ReplicaColumn> = {
         name: {
             align: 'left',
             get(replica) {
@@ -180,25 +170,25 @@ export class ReplicatedTableBase extends Component {
         },
     };
 
-    static renderField(item, columnName) {
-        const value = ReplicatedTableBase.tableItems[columnName].get(item);
+    static renderField(item: ReplicaInfo, columnName: string) {
+        const value = ReplicatedTableBase.tableItems[columnName]?.get?.(item);
 
         return !value ? hammer.format.NO_VALUE : value;
     }
 
-    static renderAsReadableField(item, columnName) {
-        const value = ReplicatedTableBase.tableItems[columnName].get(item);
+    static renderAsReadableField(item: ReplicaInfo, columnName: string) {
+        const value = ReplicatedTableBase.tableItems[columnName]?.get?.(item);
 
         return hammer.format['ReadableField'](value);
     }
 
-    static renderAsTimeDuration(item, columnName) {
-        const value = ReplicatedTableBase.tableItems[columnName].get(item);
+    static renderAsTimeDuration(item: ReplicaInfo, columnName: string) {
+        const value = ReplicatedTableBase.tableItems[columnName]?.get?.(item);
 
         return hammer.format['TimeDuration'](Number(value));
     }
 
-    static renderName(replica) {
+    static renderName(replica: ReplicaInfo) {
         const value = ypath.getValue(replica, '');
         const attributes = ypath.getValue(replica, '/@');
         const [path, cluster] = ypath.getValues(attributes, ['/replica_path', '/cluster_name']);
@@ -242,15 +232,19 @@ export class ReplicatedTableBase extends Component {
         return hammer.format.NO_VALUE; // No more supported by server
     }
 
-    static renderState(item, columnName) {
-        const state = ReplicatedTableBase.tableItems[columnName].get(item);
+    static renderState(item: ReplicaInfo) {
+        const state: 'enabled' | 'disabled' = ypath.getValue(item, '/@state');
 
         return <StatusBulb theme={state} />;
     }
 
-    static renderAutomaticModeSwitch(enableTableTracker, item, columnName) {
-        const value = ReplicatedTableBase.tableItems[columnName].get(item);
-        let theme = 'unknown';
+    static renderAutomaticModeSwitch(
+        enableTableTracker: boolean | undefined,
+        item: ReplicaInfo,
+        columnName: string,
+    ) {
+        const value = ReplicatedTableBase.tableItems[columnName]?.get?.(item);
+        let theme: React.ComponentProps<typeof StatusBulb>['theme'] = 'unknown';
         if (enableTableTracker) {
             theme = value ? 'enabled' : 'disabled';
         }
@@ -259,7 +253,7 @@ export class ReplicatedTableBase extends Component {
             <Tooltip
                 content={enableTableTracker ? title : i18n('context_disabled-by-table-settings')}
             >
-                <StatusBulb theme={theme} className={block('auto-switch', {})} />
+                <StatusBulb theme={theme} />
                 {!enableTableTracker && (
                     <Icon
                         color="secondary"
@@ -270,21 +264,21 @@ export class ReplicatedTableBase extends Component {
             </Tooltip>
         );
     }
-    componentDidMount() {
+    override componentDidMount() {
         this.props.loadReplicas();
     }
 
-    componentDidUpdate(prevProps) {
+    override componentDidUpdate(prevProps: Props) {
         if (prevProps.path !== this.props.path) {
             this.props.loadReplicas();
         }
     }
 
-    componentWillUnmount() {
+    override componentWillUnmount() {
         this.props.abortAndReset();
     }
 
-    getSortedReplicas() {
+    getSortedReplicas(): ReplicaInfo[] {
         const {replicas, sortState} = this.props;
 
         if (!sortState || !sortState.field) {
@@ -293,13 +287,13 @@ export class ReplicatedTableBase extends Component {
         const {field, asc} = sortState;
         const getValueByField =
             field === 'cluster_name' || field === 'replica_path'
-                ? (replica) => ypath.getValue(replica, `/@${field}`)
+                ? (replica: ReplicaInfo) => ypath.getValue(replica, `/@${field}`)
                 : ReplicatedTableBase.tableItems[field]?.get;
 
         if (!getValueByField) {
             return replicas;
         }
-        const sortedReplicas = sortBy_(replicas, getValueByField);
+        const sortedReplicas = sortBy_(replicas, (replica) => getValueByField(replica));
 
         return asc ? sortedReplicas : sortedReplicas.reverse();
     }
@@ -375,10 +369,10 @@ export class ReplicatedTableBase extends Component {
                 replication_lag_time: ReplicatedTableBase.renderAsTimeDuration,
                 actions: this.renderActions,
             },
-            computeKey(item) {
+            computeKey(item: ReplicaInfo) {
                 return item.$value;
             },
-            onSort: (columnName) => {
+            onSort: (columnName: string) => {
                 const column = ReplicatedTableBase.tableItems[columnName];
 
                 this.props.toggleReplicatedTableSortOrder(
@@ -390,10 +384,10 @@ export class ReplicatedTableBase extends Component {
         };
     }
 
-    renderActions = (replica) => {
+    renderActions = (replica: ReplicaInfo) => {
         const {attributes, performReplicaAction} = this.props;
         const replicaValue = ypath.getValue(replica, '');
-        const replicaAttributes = ypath.getValue(replica, '/@');
+        const replicaAttributes: Record<string, unknown> = ypath.getValue(replica, '/@');
 
         const isAsync = replicaAttributes.mode === 'async';
         const atomicity = attributes?.atomicity;
@@ -403,7 +397,9 @@ export class ReplicatedTableBase extends Component {
                 isAsync && atomicity ? {...replicaAttributes, atomicity} : replicaAttributes,
         };
 
-        const onApply = (modeState) => {
+        const onApply: React.ComponentProps<typeof ReplicatedTableSettingsButton>['onApply'] = (
+            modeState,
+        ) => {
             return performReplicaAction({...modeState, replica});
         };
 
@@ -435,12 +431,12 @@ export class ReplicatedTableBase extends Component {
         );
     };
 
-    updateEnableReplicatedTableTracker = (value) => {
+    updateEnableReplicatedTableTracker = (value?: boolean) => {
         const {updateEnableReplicatedTableTracker, path, type} = this.props;
         return updateEnableReplicatedTableTracker({path, value, type});
     };
 
-    render() {
+    override render() {
         const {type} = this.props;
         const hasActions = type !== CypressNodeTypes.CHAOS_REPLICATED_TABLE;
 
