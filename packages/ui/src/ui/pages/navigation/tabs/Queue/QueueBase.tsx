@@ -1,7 +1,6 @@
 import React, {type ComponentType, useEffect} from 'react';
 import {useSelector} from '../../../../store/redux-hooks';
 
-import {Alerts} from '../../../../containers/Alerts/Alerts';
 import ErrorBoundary from '../../../../containers/ErrorBoundary/ErrorBoundary';
 import WithStickyToolbar from '../../../../components/WithStickyToolbar/WithStickyToolbar';
 import {Toolbar} from '../../../../components/WithStickyToolbar/Toolbar/Toolbar';
@@ -40,6 +39,8 @@ export const QueueBase: React.VFC<PropsFromRedux> = ({
     writeRowCountRate,
     queueMode,
     statusError,
+    statusRequestError,
+    statusLoaded,
 }) => {
     useEffect(() => {
         loadQueueStatus();
@@ -49,30 +50,34 @@ export const QueueBase: React.VFC<PropsFromRedux> = ({
 
     const items = useSelector(selectQueueStatusDataAlerts);
 
-    if (statusError) {
-        return <QueueError error={statusError} topMargin="none" />;
+    if (statusRequestError) {
+        return <QueueError error={statusRequestError} topMargin="none" />;
     }
 
     return (
         <ErrorBoundary>
-            <Alerts items={items} />
             <Meta
+                error={statusError}
+                warnings={Object.values(items ?? {})}
+                loading={!statusLoaded}
                 family={family}
                 partitionCount={partitionCount}
                 queueAgentHost={queueAgentHost}
                 writeDataWeightRate={writeDataWeightRate}
                 writeRowCountRate={writeRowCountRate}
             />
-            <WithStickyToolbar
-                toolbar={
-                    <Toolbar
-                        itemsToWrap={[
-                            {node: <QueueToolbar extras={ExtraControls} />, growable: true},
-                        ]}
-                    />
-                }
-                content={<View />}
-            />
+            {!statusError && (
+                <WithStickyToolbar
+                    toolbar={
+                        <Toolbar
+                            itemsToWrap={[
+                                {node: <QueueToolbar extras={ExtraControls} />, growable: true},
+                            ]}
+                        />
+                    }
+                    content={<View />}
+                />
+            )}
         </ErrorBoundary>
     );
 };
@@ -80,9 +85,11 @@ type PropsFromRedux = {
     family: string | undefined;
     partitionCount: number | undefined;
     queueAgentHost: string | undefined;
-    writeDataWeightRate: TPerformanceCounters;
-    writeRowCountRate: TPerformanceCounters;
+    writeDataWeightRate?: TPerformanceCounters;
+    writeRowCountRate?: TPerformanceCounters;
     queueMode: QUEUE_MODE;
-    statusError: YTError | null;
+    statusError: YTError | undefined;
+    statusRequestError: YTError | null;
+    statusLoaded: boolean;
     loadQueueStatus: () => void;
 };

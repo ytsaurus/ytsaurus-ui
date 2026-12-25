@@ -7,6 +7,8 @@ import {
     selectQueueAgentHost,
     selectQueueMode,
     selectStatusError,
+    selectStatusLoaded,
+    selectStatusRequestError,
     selectWriteDataWeightRate,
     selectWriteRowCountRate,
 } from '../../../../store/selectors/navigation/tabs/queue';
@@ -22,6 +24,8 @@ function mapStateToProps(state: RootState) {
         writeRowCountRate: selectWriteRowCountRate(state),
         queueMode: selectQueueMode(state),
         statusError: selectStatusError(state),
+        statusRequestError: selectStatusRequestError(state),
+        statusLoaded: selectStatusLoaded(state),
     };
 }
 
