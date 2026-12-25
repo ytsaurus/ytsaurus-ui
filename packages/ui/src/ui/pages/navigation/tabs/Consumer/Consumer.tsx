@@ -9,6 +9,8 @@ import {
     selectReadDataWeightRate,
     selectReadRowCountRate,
     selectStatusError,
+    selectStatusLoaded,
+    selectStatusRequestError,
 } from '../../../../store/selectors/navigation/tabs/consumer';
 
 import {ConsumerBase} from './ConsumerBase';
@@ -22,6 +24,8 @@ function mapStateToProps(state: RootState) {
         readRowCountRate: selectReadRowCountRate(state),
         consumerMode: selectConsumerMode(state),
         statusError: selectStatusError(state),
+        statusLoaded: selectStatusLoaded(state),
+        statusRequestError: selectStatusRequestError(state),
     };
 }
 

@@ -1,4 +1,5 @@
 import {createSelector} from 'reselect';
+import {type YTError} from '../../../../types';
 import {type RootState} from '../../../../store/reducers';
 import {emptyRate} from './queue';
 import {selectPath, selectTransaction} from '..';
@@ -70,18 +71,44 @@ export const selectPartitionCount = (state: RootState) =>
     selectTargetQueueStatusData(state)?.partition_count;
 
 export const selectReadDataWeightRate = (state: RootState) =>
-    selectTargetQueueStatusData(state)?.read_data_weight_rate ?? emptyRate;
+    selectTargetQueueStatusData(state)?.read_data_weight_rate;
 
 export const selectReadRowCountRate = (state: RootState) =>
-    selectTargetQueueStatusData(state)?.read_row_count_rate ?? emptyRate;
+    selectTargetQueueStatusData(state)?.read_row_count_rate;
 
 export const selectTargetQueueError = (state: RootState) => {
     const targetQueueStatusData = selectTargetQueueStatusData(state);
     return targetQueueStatusData?.error;
 };
 
-export const selectStatusError = (state: RootState) =>
+export const selectStatusRequestError = (state: RootState) =>
     state.navigation.tabs.consumer.status.statusError;
+
+export const selectStatusError = (state: RootState) =>
+    state.navigation.tabs.consumer.status.consumerData?.error;
+
+export const selectConsumerDiagnostics = createSelector(
+    [
+        (state: RootState) => state.navigation.tabs.consumer.status.consumerData,
+        selectStatusData,
+        selectConsumerName,
+    ],
+    (data, selected, consumerName) => {
+        const errors = data?.error ? [data.error] : [];
+        const warnings = Object.values(data?.alerts ?? {});
+        if (selected && selected !== data && consumerName !== undefined) {
+            const withConsumerName = (error: YTError): YTError => ({
+                message: consumerName,
+                inner_errors: [error],
+            });
+            if (selected.error) {
+                errors.push(withConsumerName(selected.error));
+            }
+            warnings.push(...Object.values(selected.alerts ?? {}).map(withConsumerName));
+        }
+        return {errors, warnings};
+    },
+);
 
 export const selectStatusLoading = (state: RootState) =>
     state.navigation.tabs.consumer.status.statusLoading;

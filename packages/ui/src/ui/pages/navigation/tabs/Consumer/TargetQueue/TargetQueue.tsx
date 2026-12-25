@@ -5,7 +5,6 @@ import reduce_ from 'lodash/reduce';
 import {useDispatch, useSelector} from '../../../../../store/redux-hooks';
 
 import {
-    selectConsumerError,
     selectConsumerName,
     selectConsumerNames,
     selectConsumerRegisteredQueues,
@@ -33,7 +32,6 @@ export default function TargetQueue() {
     const consumerNames = useSelector(selectConsumerNames);
     const isMultiConsumer = useSelector(selectIsMultiConsumer);
     const consumerName = useSelector(selectConsumerName);
-    const consumerError = useSelector(selectConsumerError);
     const {queue} = useSelector(selectTargetQueue) ?? {};
     const error = useSelector(selectTargetQueueError);
 
@@ -66,7 +64,6 @@ export default function TargetQueue() {
                     />
                 </div>
             )}
-            {consumerError && <YTErrorBlock error={consumerError} topMargin="half" />}
             <div className="elements-heading elements-heading_size_xs">
                 {i18n('title_target-queue')}
             </div>
