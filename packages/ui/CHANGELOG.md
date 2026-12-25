@@ -1,5 +1,21 @@
 # Changelog
 
+## [3.40.0](https://github.com/ytsaurus/ytsaurus-ui/compare/ui-v3.39.1...ui-v3.40.0) (2026-12-25)
+
+
+### Features
+
+* **Scheduling:** show ephemeral subpool indicator [YTFRONT-6210] ([e327e85](https://github.com/ytsaurus/ytsaurus-ui/commit/e327e85eba441b0d08237af3512731178f4513d6))
+* **Scheduling:** support custom pool creation validation [YTFRONT-6206] ([04635d9](https://github.com/ytsaurus/ytsaurus-ui/commit/04635d93f7cbc7cac7a643a950d46e480a69eae3))
+
+
+### Bug Fixes
+
+* **Navigation:** allow changing replicated table bundle [[#1424](https://github.com/ytsaurus/ytsaurus-ui/issues/1424)] ([7e6a9f0](https://github.com/ytsaurus/ytsaurus-ui/commit/7e6a9f035206af97006d8c0655971f05a659c7e4))
+* **Node:** keep memory category colors consistent across nodes [YTFRONT-6200] ([b2cbd36](https://github.com/ytsaurus/ytsaurus-ui/commit/b2cbd361f9a8406e72db38b5c41ba7820944e91a))
+* **Queries:** preserve UTF-8 in truncated query results [YTFRONT-4923] ([48aba2a](https://github.com/ytsaurus/ytsaurus-ui/commit/48aba2a1bd328e88c13b8b54ffab389cbbe8564e))
+* **System/Chunks:** correctly resize chunk table ([9c797f1](https://github.com/ytsaurus/ytsaurus-ui/commit/9c797f16a807e0dc43280da705507239ff8511b7))
+
 ## [3.39.1](https://github.com/ytsaurus/ytsaurus-ui/compare/ui-v3.39.0...ui-v3.39.1) (2026-12-21)
 
 
