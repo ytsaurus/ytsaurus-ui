@@ -1,4 +1,6 @@
 import React, {type ComponentType, useEffect} from 'react';
+import {useSelector} from '../../../../store/redux-hooks';
+import {selectConsumerDiagnostics} from '../../../../store/selectors/navigation/tabs/consumer';
 
 import ErrorBoundary from '../../../../containers/ErrorBoundary/ErrorBoundary';
 import WithStickyToolbar from '../../../../components/WithStickyToolbar/WithStickyToolbar';
@@ -36,38 +38,52 @@ export const ConsumerBase: React.VFC<PropsFromRedux> = ({
     readRowCountRate,
     consumerMode,
     statusError,
+    statusRequestError,
+    statusLoaded,
 }) => {
     useEffect(() => {
         loadConsumerStatus();
     }, []);
 
     const {ExtraControls, View} = VIEWS[consumerMode] ?? emptyView;
+    const {errors, warnings} = useSelector(selectConsumerDiagnostics);
 
-    if (statusError) {
-        return <QueueError error={statusError} topMargin="none" />;
+    if (statusRequestError) {
+        return <QueueError error={statusRequestError} topMargin="none" />;
     }
 
     return (
         <ErrorBoundary>
-            <TargetQueue />
+            {!statusError && <TargetQueue />}
             <Meta
+                error={statusError}
+                errors={errors}
+                warnings={warnings}
+                loading={!statusLoaded}
                 owner={owner}
                 partitionCount={partitionCount}
                 queueAgentHost={queueAgentHost}
                 readDataWeightRate={readDataWeightRate}
                 readRowCountRate={readRowCountRate}
             />
-            <WithStickyToolbar
-                toolbar={
-                    <Toolbar
-                        itemsToWrap={[
-                            {node: <ConsumerToolbar extras={ExtraControls} />, growable: true},
-                        ]}
+            {!statusError && (
+                <>
+                    <WithStickyToolbar
+                        toolbar={
+                            <Toolbar
+                                itemsToWrap={[
+                                    {
+                                        node: <ConsumerToolbar extras={ExtraControls} />,
+                                        growable: true,
+                                    },
+                                ]}
+                            />
+                        }
+                        content={<View />}
                     />
-                }
-                content={<View />}
-            />
-            <RegisterConsumerDialog />
+                    <RegisterConsumerDialog />
+                </>
+            )}
         </ErrorBoundary>
     );
 };
@@ -75,9 +91,11 @@ type PropsFromRedux = {
     owner: string | undefined;
     partitionCount: number | undefined;
     queueAgentHost: string | undefined;
-    readDataWeightRate: TPerformanceCounters;
-    readRowCountRate: TPerformanceCounters;
+    readDataWeightRate?: TPerformanceCounters;
+    readRowCountRate?: TPerformanceCounters;
     consumerMode: CONSUMER_MODE;
-    statusError: YTError | null;
+    statusError: YTError | undefined;
+    statusRequestError: YTError | null;
+    statusLoaded: boolean;
     loadConsumerStatus: () => void;
 };
