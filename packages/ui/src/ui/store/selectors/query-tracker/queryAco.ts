@@ -3,7 +3,6 @@ import {type SelectOption} from '@gravity-ui/uikit';
 import {type RootState} from '../../reducers';
 import {selectSettingsData} from '../settings/settings-base';
 import {createSelector} from 'reselect';
-import {DEFAULT_QUERY_ACO, SHARED_QUERY_ACO, selectEffectiveApiStage} from './query';
 import {selectClusterUiConfig} from '../global';
 import {
     selectAvailableYql,
@@ -11,6 +10,13 @@ import {
     selectQueryTrackerInfo,
     selectSpytEnginesInfo,
 } from './queryTrackerEnginesInfo';
+
+export const DEFAULT_QUERY_ACO = 'nobody';
+export const SHARED_QUERY_ACO = 'everyone-share';
+
+export const selectEffectiveApiStage = (state: RootState) => {
+    return state.queryTracker?.aco?.data?.query_tracker_stage ?? 'production';
+};
 
 const selectAcoState = (state: RootState) => state.queryTracker.aco;
 
