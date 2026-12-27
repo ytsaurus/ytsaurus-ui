@@ -5,10 +5,12 @@ import {useMonaco} from '../../hooks/useMonaco';
 import {Position} from 'monaco-editor';
 import {ClipboardButton} from '@ytsaurus/components';
 import {Flex, Text} from '@gravity-ui/uikit';
+import i18n from './i18n';
 import uiFactory from '../../../../UIFactory';
 
 type Props = {
     rootError?: QueryError;
+    isIssuesTab?: boolean;
     copyButtonSize?: 'm' | 'l';
     TreeContent?: React.ComponentType<{
         error: QueryError;
@@ -19,6 +21,7 @@ type Props = {
 
 export const ErrorTree: FC<Props> = ({
     rootError,
+    isIssuesTab,
     TreeContent = ErrorTreeNode,
     copyButtonSize = 'l',
 }) => {
@@ -42,21 +45,28 @@ export const ErrorTree: FC<Props> = ({
 
     if (!rootError) return null;
 
+    const roots =
+        isIssuesTab && rootError.inner_errors?.length ? rootError.inner_errors : [rootError];
+
     return (
         <div>
             <Flex gap={2} alignItems="center">
                 <div>
-                    <Text variant="subheader-3">Query error</Text>{' '}
+                    <Text variant="subheader-3">
+                        {i18n(isIssuesTab ? 'title_issues' : 'title_query-error')}
+                    </Text>{' '}
                     <ClipboardButton
-                        title="Copy error"
+                        title={i18n(isIssuesTab ? 'action_copy-issues' : 'action_copy-error')}
                         view="flat-secondary"
                         text={text}
                         size={copyButtonSize}
                     />
                 </div>
-                {AskAiButton ? <AskAiButton type="query-error-tree" /> : null}
+                {!isIssuesTab && AskAiButton ? <AskAiButton type="query-error-tree" /> : null}
             </Flex>
-            <TreeContent error={rootError} onErrorClick={handleErrorClick} expanded />
+            {roots.map((error, index) => (
+                <TreeContent key={index} error={error} onErrorClick={handleErrorClick} expanded />
+            ))}
         </div>
     );
 };

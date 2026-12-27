@@ -17,6 +17,8 @@ import {getQueryTrackerStage} from '../../../config';
 import {type QTEditorError, isQTEditorError} from '../../../types/query-tracker/editor';
 import {type YTError} from '../../../types';
 import {isYTError} from '../../../../shared/utils';
+import {getQueryDiagnostics} from '../../../types/query-tracker/query';
+import {selectQueryTrackerInfo} from './queryTrackerEnginesInfo';
 import {selectQueryResults} from './queryResult';
 import {selectDefaultQueryACO, selectIsMultipleAco} from './queryAco';
 import {QueryEngine, QueryEnginesNames} from '../../../../shared/constants/engines';
@@ -160,19 +162,27 @@ export const selectQueryTrackerRequestOptions = createSelector(
     },
 );
 
+export const selectQueryDiagnostics = createSelector(
+    [selectCurrentQuery, selectQueryTrackerInfo],
+    getQueryDiagnostics,
+);
+
 export const selectQueryEditorErrors = (state: RootState): QTEditorError[] => {
+    const {useIssues, root} = selectQueryDiagnostics(state);
     const res: QTEditorError[] = [];
-    const collectQTEditorErrors = (error: YTError<{attributes?: object}>) => {
+    const collectQTEditorErrors = (error: YTError<{attributes?: object}>, isIssue = false) => {
         if (isQTEditorError(error)) {
-            res.push(error);
+            res.push(isIssue ? {...error, markerSeverity: error.attributes.severity} : error);
         }
         if (error.inner_errors && error.inner_errors.length !== 0) {
-            error.inner_errors.forEach((inner_error) => collectQTEditorErrors(inner_error));
+            error.inner_errors.forEach((inner_error) =>
+                collectQTEditorErrors(inner_error, isIssue),
+            );
         }
     };
 
     const {error, id} = selectQueryState(state).draft;
-    if (isYTError(error)) {
+    if (!useIssues && isYTError(error)) {
         collectQTEditorErrors(error);
     }
     if (id && !selectIsQueryDraftEditted(state)) {
@@ -185,9 +195,8 @@ export const selectQueryEditorErrors = (state: RootState): QTEditorError[] => {
             });
         }
     }
-    const currentQuery = selectCurrentQuery(state);
-    if (currentQuery && currentQuery.error) {
-        collectQTEditorErrors(currentQuery.error);
+    if (root) {
+        collectQTEditorErrors(root, useIssues);
     }
 
     return res;

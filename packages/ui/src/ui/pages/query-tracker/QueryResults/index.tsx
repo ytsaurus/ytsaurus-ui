@@ -1,5 +1,6 @@
 import React, {type ReactNode, memo, useCallback, useState} from 'react';
 import block from 'bem-cn-lite';
+import {QueryStatus} from '../../../types/query-tracker';
 import {type QueryItem, isSingleProgress} from '../../../types/query-tracker/api';
 import {Tab, TabList, TabPanel, TabProvider} from '@gravity-ui/uikit';
 import type {ResultMode} from '../QueryEditor/QueryEditor';
@@ -21,6 +22,7 @@ import {
     setUserChangeTab,
 } from '../../../store/reducers/query-tracker/queryTabsSlice';
 
+import {selectQueryDiagnostics} from '../../../store/selectors/query-tracker/query';
 import {selectSettingsQueryTrackerNewQueriesView} from '../../../store/selectors/settings/settings-queries';
 import {ErrorTab} from '../querieskit/QueryResults/ErrorTab/ErrorTab';
 import {StatisticsTab} from '../querieskit/QueryResults/StatisticsTab/StatisticsTab';
@@ -59,6 +61,7 @@ export const QueryResults = memo<Props>(function QueryResults({
 }) {
     const dispatch = useDispatch();
     const useNewView = useSelector(selectSettingsQueryTrackerNewQueriesView);
+    const diagnostics = useSelector(selectQueryDiagnostics);
     const tabs = useSelector(selectQueryResultTabs);
     const activeTabId = useSelector(selectActiveQueryResultTab);
     const minimized = resultViewMode === 'minimized';
@@ -125,7 +128,8 @@ export const QueryResults = memo<Props>(function QueryResults({
             return (
                 <ErrorTree
                     key={useNewView ? query.id : undefined}
-                    rootError={query.error}
+                    rootError={diagnostics.root}
+                    isIssuesTab={query.state !== QueryStatus.FAILED}
                     copyButtonSize={useNewView ? 'm' : 'l'}
                     TreeContent={useNewView ? ErrorTab : undefined}
                 />

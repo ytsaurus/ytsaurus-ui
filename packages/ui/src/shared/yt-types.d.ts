@@ -621,6 +621,7 @@ export type YqlEnginesInfo = {
     available_yql_versions: string[];
     default_yql_ui_version: string;
     supported_features?: {
+        issues?: boolean;
         declare_params?: boolean;
         multiple_full_results?: boolean;
         yql_runner?: boolean;
@@ -649,6 +650,8 @@ export type GetQueryTrackerInfoResponse = {
         access_control: boolean;
         multiple_aco?: boolean;
         tutorials?: boolean;
+        issues?: boolean;
+        issues_on_proxies?: boolean;
         new_search?: boolean;
         new_search_on_proxies?: boolean;
     };
