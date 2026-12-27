@@ -26,8 +26,7 @@ import isEmpty_ from 'lodash/isEmpty';
 const QT_STAGE = getQueryTrackerStage();
 const selectQueryState = (state: RootState) => state.queryTracker.query;
 
-export const DEFAULT_QUERY_ACO = 'nobody';
-export const SHARED_QUERY_ACO = 'everyone-share';
+export {DEFAULT_QUERY_ACO, SHARED_QUERY_ACO, selectEffectiveApiStage} from './queryAco';
 
 export const selectQuerySessionRevision = (state: RootState) =>
     selectQueryState(state).sessionRevision;
@@ -196,10 +195,6 @@ export const selectQueryEditorErrors = (state: RootState): QTEditorError[] => {
 
 export const selectIsQueryTextDirty = (state: RootState) =>
     state.queryTracker.query.dirtySinceLastSubmit;
-
-export const selectEffectiveApiStage = (state: RootState) => {
-    return state.queryTracker?.aco?.data?.query_tracker_stage ?? 'production';
-};
 
 const getAco = (
     defaultACO: string,
