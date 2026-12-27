@@ -1,5 +1,27 @@
+import type {GetQueryTrackerInfoResponse} from '../../../shared/yt-types';
 import omit_ from 'lodash/omit';
 import {type QueryItem, isSingleProgress} from './api';
+
+export function getQueryDiagnostics(
+    query: Pick<QueryItem, 'error' | 'issues'> | undefined,
+    info: Pick<GetQueryTrackerInfoResponse, 'supported_features' | 'engines_info'>,
+) {
+    const {supported_features, engines_info} = info;
+    const useIssues = Boolean(
+        query?.issues &&
+        supported_features?.issues &&
+        supported_features.issues_on_proxies &&
+        engines_info?.yql?.supported_features?.issues,
+    );
+
+    if (!useIssues) {
+        return {useIssues, root: query?.error};
+    }
+
+    const issues = query?.issues;
+
+    return {useIssues, root: issues?.code === 0 ? undefined : issues};
+}
 
 export const cleanupQueryAnnotations = (annotations: QueryItem['annotations']) =>
     omit_(annotations, 'is_tutorial');

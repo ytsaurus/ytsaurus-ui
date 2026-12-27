@@ -1,7 +1,9 @@
 import {type YTError} from '../index';
 
 export type QTEditorError = YTError<{
+    markerSeverity?: string;
     attributes: {
+        severity?: string;
         end_position: {
             column: number;
             row: number;

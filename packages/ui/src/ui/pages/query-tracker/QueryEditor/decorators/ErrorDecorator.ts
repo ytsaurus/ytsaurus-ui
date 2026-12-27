@@ -2,6 +2,17 @@ import * as monaco from 'monaco-editor';
 import {type QTEditorError} from '../../../../types/query-tracker/editor';
 import {BaseDecorator} from './BaseDecorator';
 
+function getMarkerSeverity(severity?: string) {
+    if (severity === 'Info') {
+        return monaco.MarkerSeverity.Info;
+    }
+    if (severity === 'Warning') {
+        return monaco.MarkerSeverity.Warning;
+    }
+
+    return monaco.MarkerSeverity.Error;
+}
+
 export class ErrorDecorator extends BaseDecorator {
     setErrors(editorErrors: QTEditorError[], decorationClassName: string): void {
         const model = this.editor.getModel();
@@ -23,7 +34,7 @@ export class ErrorDecorator extends BaseDecorator {
 
             const marker: monaco.editor.IMarkerData = {
                 message,
-                severity: monaco.MarkerSeverity.Error,
+                severity: getMarkerSeverity(error.markerSeverity),
                 startLineNumber,
                 startColumn,
                 endLineNumber,
@@ -31,7 +42,10 @@ export class ErrorDecorator extends BaseDecorator {
             };
             markers.push(marker);
 
-            if (!lineNumbersSet.has(range.startLineNumber)) {
+            if (
+                marker.severity === monaco.MarkerSeverity.Error &&
+                !lineNumbersSet.has(startLineNumber)
+            ) {
                 decorations.push({
                     range,
                     options: {
@@ -39,7 +53,7 @@ export class ErrorDecorator extends BaseDecorator {
                         className: decorationClassName,
                     },
                 });
-                lineNumbersSet.add(range.startLineNumber);
+                lineNumbersSet.add(startLineNumber);
             }
         });
 
