@@ -1,5 +1,8 @@
 import {connect} from 'react-redux';
-import {loadConsumerStatus} from '../../../../store/actions/navigation/tabs/consumer/status';
+import {
+    cancelConsumerStatus,
+    loadConsumerStatus,
+} from '../../../../store/actions/navigation/tabs/consumer/status';
 import {type RootState} from '../../../../store/reducers';
 import {
     selectConsumerMode,
@@ -30,6 +33,7 @@ function mapStateToProps(state: RootState) {
 }
 
 const mapDispatchToProps = {
+    cancelConsumerStatus,
     loadConsumerStatus,
 };
 

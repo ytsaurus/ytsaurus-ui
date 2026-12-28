@@ -1,5 +1,8 @@
 import {connect} from 'react-redux';
-import {loadQueueStatus} from '../../../../store/actions/navigation/tabs/queue/status';
+import {
+    cancelQueueStatus,
+    loadQueueStatus,
+} from '../../../../store/actions/navigation/tabs/queue/status';
 import {type RootState} from '../../../../store/reducers';
 import {
     selectFamily,
@@ -30,6 +33,7 @@ function mapStateToProps(state: RootState) {
 }
 
 const mapDispatchToProps = {
+    cancelQueueStatus,
     loadQueueStatus,
 };
 
