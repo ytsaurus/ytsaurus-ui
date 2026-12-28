@@ -1,8 +1,19 @@
 import ypath from '../../../../common/thor/ypath';
+import {genNavigationUrl} from '../../../../utils/navigation/navigation';
 
 export interface YPathItem {
     action: number;
     name: string;
+}
+
+export function getPlanTableLink(title?: string) {
+    const table = parseTablePath(title ?? '');
+    if (!table?.cluster || !table.path) {
+        return undefined;
+    }
+
+    const {cluster, path} = table;
+    return {cluster, path, url: genNavigationUrl({cluster, path})};
 }
 
 export function parseTablePath(text: string) {
