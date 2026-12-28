@@ -10,7 +10,8 @@ import {
 import {useUpdaterWithMemoizedParams} from '../../../../hooks/use-updater';
 import {selectCluster} from '../../../selectors/global';
 import {type ReplicatedTableContext} from '../../../reducers/navigation/content/replicated-table';
-import {selectPath, selectTransaction} from '../../../selectors/navigation';
+import {selectAttributes, selectPath, selectTransaction} from '../../../selectors/navigation';
+import {getQueueConsumerRole} from '../../../../utils/navigation/getQueueConsumerRole';
 
 import {rootApi} from '../..';
 import {type ReplicaStatuses, type ReplicaStatusesArgs, fetchReplicaStatuses} from './endpoints';
@@ -32,6 +33,8 @@ export function useReplicaStatuses() {
     const path = useSelector(selectPath);
     const transaction = useSelector(selectTransaction);
     const state = useSelector(selectReplicatedTableData);
+    const attributes = useSelector(selectAttributes);
+    const role = getQueueConsumerRole(attributes);
     const replicasMap = useSelector(selectReplicatedTableReplicasMap);
     const replicas = useMemo(
         () =>
@@ -52,7 +55,8 @@ export function useReplicaStatuses() {
         },
     );
 
-    const query = useReplicaStatusesQuery(state.loaded ? {replicas} : skipToken, {
+    const enabled = state.loaded && role !== undefined;
+    const query = useReplicaStatusesQuery(enabled ? {replicas} : skipToken, {
         refetchOnMountOrArgChange: true,
     });
     const {refetch, isUninitialized} = query;
@@ -65,7 +69,7 @@ export function useReplicaStatuses() {
 
     return {
         replicas,
-        diagnostics: state.loaded ? query.currentData : undefined,
+        diagnostics: enabled ? query.currentData : undefined,
         error: state.errorData,
         loading: !state.loaded && !state.error,
     };
