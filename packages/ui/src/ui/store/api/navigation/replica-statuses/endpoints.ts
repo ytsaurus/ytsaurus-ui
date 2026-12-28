@@ -7,6 +7,8 @@ import {normalizeError} from '../../../../utils/normalize-error';
 import {executeBatchV3} from '../../yt/executeBatch/endpoint';
 import {getEffectiveClusterArgs} from '../../yt/utils';
 
+import i18n from './i18n';
+
 type ClusterId = string;
 type ReplicaId = string;
 
@@ -19,7 +21,9 @@ export interface DiagnosticReplica {
 type QueueAgentStatus = {error?: YTError; alerts?: Record<string, YTError>};
 type ReplicaAttributes = {
     queue_status?: QueueAgentStatus;
-    queue_consumer_status?: QueueAgentStatus;
+    queue_consumer_status?: QueueAgentStatus & {
+        consumers?: Record<string, {error?: YTError}>;
+    };
 };
 
 export type ReplicaDiagnostics = {
@@ -103,6 +107,16 @@ async function fetchClusterReplicaStatuses(
                 output.alerts.push(...Object.values(status?.alerts ?? {}));
                 if (status?.error) {
                     output.errors.push(status.error);
+                }
+            }
+            for (const [name, consumer] of Object.entries(
+                attributes.queue_consumer_status?.consumers ?? {},
+            )) {
+                if (consumer.error) {
+                    output.errors.push({
+                        message: i18n('context_named-consumer', {name}),
+                        inner_errors: [consumer.error],
+                    });
                 }
             }
             results[id] = {output};
