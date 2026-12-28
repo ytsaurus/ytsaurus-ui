@@ -64,16 +64,19 @@ export const QuerySettings: FC<Props> = ({settings, onChange}) => {
         <>
             <div className={block()}>
                 {Object.entries(settings || {}).map(([name, value]) => {
-                    const canEdit = SETTINGS_WITHOUT_EDIT_NODE.includes(name)
-                        ? undefined
-                        : {name: true, value: true};
+                    // a map or a list another client has set is shown and not edited
+                    const scalar = typeof value !== 'object';
+                    const canEdit =
+                        SETTINGS_WITHOUT_EDIT_NODE.includes(name) || !scalar
+                            ? undefined
+                            : {name: true, value: true};
 
                     return (
                         <SettingsItem
                             className={block('item')}
                             key={name}
                             name={name}
-                            value={value as string}
+                            value={scalar ? (value as string) : JSON.stringify(value)}
                             canEdit={canEdit}
                             canRemove={name !== SETTING_WITHOUT_REMOVE}
                             validator={validator}

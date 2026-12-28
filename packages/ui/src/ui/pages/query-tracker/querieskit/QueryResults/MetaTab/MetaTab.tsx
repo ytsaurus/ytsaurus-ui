@@ -1,12 +1,13 @@
 import React, {useState} from 'react';
 import {NavigationMeta} from '@gravity-ui/querieskit/modules/NavigationMeta';
-import {Button, Flex} from '@gravity-ui/uikit';
+import {Button, Flex, Link} from '@gravity-ui/uikit';
 import {ClipboardButton} from '@ytsaurus/components';
 
 import {type QueryItem} from '../../../../../types/query-tracker/api';
 import {Yson} from '../../../../../components/Yson/Yson';
 import SimpleModal from '../../../../../components/Modal/SimpleModal';
 import i18n from '../../../QueryMetaTable/i18n';
+import {getQueryOperation} from '../../../QueryMetaTable/getQueryOperation';
 import {adaptQueryMeta} from './adapters';
 
 type MetaTabProps = {
@@ -17,7 +18,14 @@ export function MetaTab({query}: MetaTabProps) {
     const [selectedOption, setSelectedOption] = useState<object | null>(null);
     const [modalOpened, setModalOpened] = useState(false);
 
-    const data = adaptQueryMeta(query, (value, key) => {
+    const operation = getQueryOperation(query);
+    const link = operation && (
+        <Link href={operation.url} target="_blank">
+            {operation.id}
+        </Link>
+    );
+    const firstItems = link ? [{name: i18n('field_operation'), value: link}] : [];
+    const data = adaptQueryMeta(query, firstItems, (value, key) => {
         if (value !== null && typeof value === 'object') {
             return (
                 <Button

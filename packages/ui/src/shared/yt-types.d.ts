@@ -641,6 +641,12 @@ export type SpytEnginesInfo = {
     };
 };
 
+export type FlytEnginesInfo = {
+    environment_path: string;
+    // Flink options by their names, the way they go into the settings of a query
+    default_settings?: Record<string, string>;
+};
+
 export type GetQueryTrackerInfoResponse = {
     cluster_name: string;
     access_control_objects: string[];
@@ -656,6 +662,7 @@ export type GetQueryTrackerInfoResponse = {
     engines_info?: {
         yql?: YqlEnginesInfo;
         spyt?: SpytEnginesInfo;
+        flyt?: FlytEnginesInfo;
     };
 };
 

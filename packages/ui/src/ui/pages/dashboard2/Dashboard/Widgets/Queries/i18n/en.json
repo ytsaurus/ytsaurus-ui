@@ -20,6 +20,7 @@
   "value_ql": "QL",
   "value_spyt": "SPYT",
   "value_chyt": "CHYT",
+  "value_flyt": "FLYT",
   "status_draft": "Draft",
   "status_running": "Running",
   "status_completed": "Completed",
