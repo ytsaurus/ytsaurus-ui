@@ -3,9 +3,9 @@ import {
     CONSUMER_STATUS_LOAD_REQUEST,
     CONSUMER_STATUS_LOAD_SUCCESS,
 } from '../../../../../constants/navigation/tabs/consumer';
-import {type Action} from 'redux';
 import {mergeStateOnClusterChange} from '../../../../../store/reducers/utils';
 import {type ActionD, type YTError} from '../../../../../types';
+import {type NavigationRequestContext} from '../../../../../types/navigation/request-context';
 import {type TPerformanceCounters} from '../queue/types';
 
 export interface YtConsumerStatus {
@@ -35,6 +35,7 @@ export interface ConsumerStatusData {
 }
 
 export interface ConsumerStatusState {
+    context?: NavigationRequestContext;
     statusLoading: boolean;
     statusLoaded: boolean;
     statusError: YTError | null;
@@ -51,7 +52,16 @@ export const initialState: ConsumerStatusState = {
 function reducer(state = initialState, action: ConsumerStatusAction): ConsumerStatusState {
     switch (action.type) {
         case CONSUMER_STATUS_LOAD_REQUEST: {
-            return {...state, statusLoading: true};
+            const context = action.data;
+            const sameContext =
+                state.context?.cluster === context.cluster &&
+                state.context?.path === context.path &&
+                state.context?.transaction === context.transaction;
+            return {
+                ...(sameContext ? state : initialState),
+                context,
+                statusLoading: true,
+            };
         }
 
         case CONSUMER_STATUS_LOAD_SUCCESS: {
@@ -75,7 +85,7 @@ function reducer(state = initialState, action: ConsumerStatusAction): ConsumerSt
 }
 
 export type ConsumerStatusAction =
-    | Action<typeof CONSUMER_STATUS_LOAD_REQUEST>
+    | ActionD<typeof CONSUMER_STATUS_LOAD_REQUEST, NavigationRequestContext>
     | ActionD<typeof CONSUMER_STATUS_LOAD_SUCCESS, ConsumerStatusState['consumerData']>
     | ActionD<typeof CONSUMER_STATUS_LOAD_FAILURE, YTError>;
 

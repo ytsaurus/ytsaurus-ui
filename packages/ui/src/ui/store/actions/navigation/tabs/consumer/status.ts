@@ -9,6 +9,7 @@ import {YTApiId, ytApiV3Id} from '../../../../../rum/rum-wrap-api';
 import {type RootState} from '../../../../../store/reducers';
 import {type ConsumerStatusAction} from '../../../../../store/reducers/navigation/tabs/consumer/status';
 import {selectPath, selectTransaction} from '../../../../../store/selectors/navigation';
+import {selectCluster} from '../../../../../store/selectors/global';
 import {prepareRequest} from '../../../../../utils/navigation';
 import CancelHelper, {isCancelled} from '../../../../../utils/cancel-helper';
 
@@ -19,10 +20,11 @@ const requests = new CancelHelper();
 export function loadConsumerStatus(): ConsumerThunkAction {
     return (dispatch, getState) => {
         const state = getState();
+        const cluster = selectCluster(state);
         const path = selectPath(state);
         const transaction = selectTransaction(state);
 
-        dispatch({type: CONSUMER_STATUS_LOAD_REQUEST});
+        dispatch({type: CONSUMER_STATUS_LOAD_REQUEST, data: {cluster, path, transaction}});
         return ytApiV3Id
             .get(
                 YTApiId.queueConsumerStatus,

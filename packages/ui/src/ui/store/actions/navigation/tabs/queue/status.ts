@@ -10,6 +10,7 @@ import {type RootState} from '../../../../../store/reducers';
 import {type QueueStatusAction} from '../../../../../store/reducers/navigation/tabs/queue/status';
 import {type YtQueueStatus} from '../../../../../store/reducers/navigation/tabs/queue/types';
 import {selectPath, selectTransaction} from '../../../../../store/selectors/navigation';
+import {selectCluster} from '../../../../../store/selectors/global';
 import {prepareRequest} from '../../../../../utils/navigation';
 
 type QueueThunkAction = ThunkAction<void, RootState, unknown, QueueStatusAction>;
@@ -17,10 +18,11 @@ type QueueThunkAction = ThunkAction<void, RootState, unknown, QueueStatusAction>
 export function loadQueueStatus(): QueueThunkAction {
     return (dispatch, getState) => {
         const state = getState();
+        const cluster = selectCluster(state);
         const path = selectPath(state);
         const transaction = selectTransaction(state);
 
-        dispatch({type: QUEUE_STATUS_LOAD_REQUEST});
+        dispatch({type: QUEUE_STATUS_LOAD_REQUEST, data: {cluster, path, transaction}});
         return ytApiV3Id
             .get(YTApiId.queueStatus, prepareRequest('/@queue_status', {path, transaction}))
             .then((data: YtQueueStatus) => {

@@ -3,12 +3,13 @@ import {
     QUEUE_STATUS_LOAD_REQUEST,
     QUEUE_STATUS_LOAD_SUCCESS,
 } from '../../../../../constants/navigation/tabs/queue';
-import {type Action} from 'redux';
 import {mergeStateOnClusterChange} from '../../../../../store/reducers/utils';
 import {type ActionD, type YTError} from '../../../../../types';
+import {type NavigationRequestContext} from '../../../../../types/navigation/request-context';
 import {type YtQueueStatus} from './types';
 
 export interface QueueStatusState {
+    context?: NavigationRequestContext;
     statusLoading: boolean;
     statusLoaded: boolean;
     statusError: YTError | null;
@@ -25,7 +26,16 @@ export const initialState: QueueStatusState = {
 function reducer(state = initialState, action: QueueStatusAction): QueueStatusState {
     switch (action.type) {
         case QUEUE_STATUS_LOAD_REQUEST: {
-            return {...state, statusLoading: true};
+            const context = action.data;
+            const sameContext =
+                state.context?.cluster === context.cluster &&
+                state.context?.path === context.path &&
+                state.context?.transaction === context.transaction;
+            return {
+                ...(sameContext ? state : initialState),
+                context,
+                statusLoading: true,
+            };
         }
 
         case QUEUE_STATUS_LOAD_SUCCESS: {
@@ -49,7 +59,7 @@ function reducer(state = initialState, action: QueueStatusAction): QueueStatusSt
 }
 
 export type QueueStatusAction =
-    | Action<typeof QUEUE_STATUS_LOAD_REQUEST>
+    | ActionD<typeof QUEUE_STATUS_LOAD_REQUEST, NavigationRequestContext>
     | ActionD<typeof QUEUE_STATUS_LOAD_SUCCESS, YtQueueStatus>
     | ActionD<typeof QUEUE_STATUS_LOAD_FAILURE, YTError>;
 
