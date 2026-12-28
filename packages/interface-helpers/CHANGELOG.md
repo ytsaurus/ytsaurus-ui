@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.4.1](https://github.com/ytsaurus/ytsaurus-ui/compare/interface-helpers-v1.4.0...interface-helpers-v1.4.1) (2026-12-28)
+
+
+### Bug Fixes
+
+* **InterfaceHelpers:** accept numeric 0 and 1 in ypath.getBoolean [YTFRONT-6195] ([0393009](https://github.com/ytsaurus/ytsaurus-ui/commit/03930094ebbd1bf2d97f038757529c45b8322aaa))
+
 ## [1.4.0](https://github.com/ytsaurus/ytsaurus-ui/compare/interface-helpers-v1.3.0...interface-helpers-v1.4.0) (2026-11-19)
 
 
