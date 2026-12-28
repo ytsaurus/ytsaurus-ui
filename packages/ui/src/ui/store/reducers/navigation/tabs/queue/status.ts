@@ -1,3 +1,5 @@
+import isEqual_ from 'lodash/isEqual';
+
 import {
     QUEUE_STATUS_LOAD_FAILURE,
     QUEUE_STATUS_LOAD_REQUEST,
@@ -27,10 +29,7 @@ function reducer(state = initialState, action: QueueStatusAction): QueueStatusSt
     switch (action.type) {
         case QUEUE_STATUS_LOAD_REQUEST: {
             const context = action.data;
-            const sameContext =
-                state.context?.cluster === context.cluster &&
-                state.context?.path === context.path &&
-                state.context?.transaction === context.transaction;
+            const sameContext = isEqual_(state.context, context);
             return {
                 ...(sameContext ? state : initialState),
                 context,

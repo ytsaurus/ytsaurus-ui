@@ -1,4 +1,6 @@
+import isEqual_ from 'lodash/isEqual';
 import {type Action} from 'redux';
+
 import {type ActionD, type YTError} from '../../../../types';
 import {
     LOAD_REPLICAS_CANCELLED,
@@ -54,10 +56,7 @@ export default function replicatedTable(
     switch (action.type) {
         case LOAD_REPLICAS_REQUEST: {
             const context = action.data;
-            const sameContext =
-                state.context?.cluster === context.cluster &&
-                state.context?.path === context.path &&
-                state.context?.transaction === context.transaction;
+            const sameContext = isEqual_(state.context, context);
             return {
                 ...(sameContext ? state : initialState),
                 context,

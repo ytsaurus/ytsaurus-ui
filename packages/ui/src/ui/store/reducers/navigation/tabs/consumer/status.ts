@@ -1,3 +1,5 @@
+import isEqual_ from 'lodash/isEqual';
+
 import {
     CONSUMER_STATUS_LOAD_FAILURE,
     CONSUMER_STATUS_LOAD_REQUEST,
@@ -53,10 +55,7 @@ function reducer(state = initialState, action: ConsumerStatusAction): ConsumerSt
     switch (action.type) {
         case CONSUMER_STATUS_LOAD_REQUEST: {
             const context = action.data;
-            const sameContext =
-                state.context?.cluster === context.cluster &&
-                state.context?.path === context.path &&
-                state.context?.transaction === context.transaction;
+            const sameContext = isEqual_(state.context, context);
             return {
                 ...(sameContext ? state : initialState),
                 context,
