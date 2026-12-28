@@ -1,5 +1,7 @@
+import {GraphPO} from '@gravity-ui/graph/playwright';
 import {expect, test} from '@playwright/test';
 import {E2E_DIR, E2E_YSON_CYRILLIC_QUERY_ID, makeClusterUrl} from '../../utils';
+import {setUserSettings} from '../../utils/settings';
 import {BasePage} from '../../widgets/BasePage';
 
 const DEFAULT_QUERY_CLUSTER = 'ui';
@@ -18,6 +20,29 @@ function replaceNbsps(str: string) {
 class QueryTrackerPage extends BasePage {
     readonly newQueryButton = this.page.getByTestId('new-query-btn');
     readonly queryEditor = this.page.locator('.monaco-editor').nth(0);
+
+    async openInputTable(graphSelector: string, tableName: string) {
+        const graph = new GraphPO(this.page.locator(graphSelector));
+        await graph.waitForReady();
+
+        const inputId = await graph.evaluate((instance, name) => {
+            // This query has one input. QueriesGraph calls it "Table", QueriesKit uses its YQL name.
+            return instance.blocks
+                .toJSON()
+                .find((block) => block.name === 'Table' || block.name.includes(name))?.id;
+        }, tableName);
+
+        if (inputId === undefined) {
+            throw new Error(`Input table ${tableName} is missing from the query plan`);
+        }
+
+        const [table] = await Promise.all([
+            this.page.waitForEvent('popup'),
+            graph.block(inputId).click(),
+        ]);
+
+        return table;
+    }
 
     async fillQueryEditor(lines: string[]) {
         await this.queryEditor.click();
@@ -147,6 +172,40 @@ test('@QueryTracker: Click on the new query button in the queries widget should 
 
     await expect(resetQueryText).toBe(queryText);
 });
+
+for (const {name, graphSelector, useNewView} of [
+    {name: 'QueriesGraph', graphSelector: '.yq-queries-graph', useNewView: false},
+    {name: 'QueriesKit', graphSelector: '.yt-querieskit-progress-tab', useNewView: true},
+]) {
+    test(`@QueryTracker: ${name} opens the input table in a new tab`, async ({page}) => {
+        test.slow();
+        test.skip(
+            !E2E_YSON_CYRILLIC_QUERY_ID,
+            'E2E_YSON_CYRILLIC_QUERY_ID is missing (re-run e2e:localmode:init)',
+        );
+
+        const tracker = new QueryTrackerPage({page});
+        await test.step('Open the query plan', async () => {
+            await page.goto(makeClusterUrl(`queries/${E2E_YSON_CYRILLIC_QUERY_ID}`));
+            const progressTab = page.getByRole('tab', {name: 'Progress', exact: true});
+            await expect(progressTab).toBeVisible({timeout: 30_000});
+
+            await setUserSettings(page, 'global::queryTracker::useNewGraphView', true);
+            await setUserSettings(page, 'global::queryTracker::useNewQueriesView', useNewView);
+            await progressTab.click();
+        });
+
+        await test.step('Click the input node and verify the Navigation URL', async () => {
+            const tableName = 'yson-cyrillic-table';
+            const table = await tracker.openInputTable(graphSelector, tableName);
+            await expect(table).toHaveURL(
+                (url) =>
+                    url.pathname === `/${DEFAULT_QUERY_CLUSTER}/navigation` &&
+                    url.searchParams.get('path') === `${E2E_DIR}/tmp/${tableName}`,
+            );
+        });
+    });
+}
 
 test('@QueryTracker: Cyrillic in Yson query result is decoded correctly', async ({page}) => {
     test.slow();
