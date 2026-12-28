@@ -418,6 +418,21 @@ describe('YPath', () => {
             expect(ypath.getBoolean(node, '/@teleport')).toBe(false);
         });
 
+        it.each([
+            [0, false],
+            [1, true],
+        ])('converts integer %i to %s', (value, expected) => {
+            const attributes = {create_ephemeral_subpools: value};
+
+            expect(ypath.getBoolean(attributes, '/create_ephemeral_subpools')).toBe(expected);
+        });
+
+        it.each([-1, 2])('rejects integer %i', (value) => {
+            const attributes = {create_ephemeral_subpools: value};
+
+            expect(() => ypath.getBoolean(attributes, '/create_ephemeral_subpools')).toThrow(Error);
+        });
+
         it('plays well with undefined', () => {
             const node = {
                 $value: '//home/user/table',
