@@ -211,6 +211,9 @@ function convertToBoolean(value) {
     if (t === 'string' && (unwrapped === 'true' || unwrapped === 'false')) {
         return unwrapped === 'true';
     }
+    if (unwrapped === 0 || unwrapped === 1) {
+        return unwrapped === 1;
+    }
     if (t === 'boolean') {
         return unwrapped;
     }
