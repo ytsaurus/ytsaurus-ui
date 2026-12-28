@@ -7,6 +7,7 @@ import {DetailBlock} from './DetailBlock';
 import {useQueriesGraphLayout} from './helpers/useQueriesGraphLayout';
 import {QueriesNodeConnection} from './QueriesNodeConnection';
 import {PathPopup} from './DetailBlock/PathPopup';
+import {getPlanTableLink} from '../services/tables';
 import {OperationType} from './enums';
 import {useSelector} from '../../../../store/redux-hooks';
 import {selectSettingsQueryTrackerGraphAutoCenter} from '../../../../store/selectors/settings/settings-ts';
@@ -37,6 +38,14 @@ const Graph: FC<Props> = ({processedGraph, operationIdToCluster}) => {
     const {data, isLoading} = useQueriesGraphLayout(processedGraph, scale, operationIdToCluster);
 
     const handleBlockClick = useCallback((node: QueriesNodeBlock, event: Event) => {
+        if (node.meta.operationType === OperationType.Table) {
+            const link = getPlanTableLink(node.meta.tablePath);
+            if (link) {
+                openInNewTab(link.url);
+            }
+            return;
+        }
+
         const {operationUrl: url} = node.meta;
         if (!url) return;
 
