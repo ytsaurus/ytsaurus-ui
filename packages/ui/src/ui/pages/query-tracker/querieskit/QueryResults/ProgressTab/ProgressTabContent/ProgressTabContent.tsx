@@ -4,6 +4,7 @@ import {QueryProgress} from '@gravity-ui/querieskit/modules/QueryProgress';
 import ArrowUpRightFromSquare from '@gravity-ui/icons/svgs/arrow-up-right-from-square.svg';
 import {Icon, Link, useThemeValue} from '@gravity-ui/uikit';
 
+import {openInNewTab} from '../../../../../../utils/utils';
 import {secureDecoding} from '../../../../../../common/yt-api';
 import {useSelector} from '../../../../../../store/redux-hooks';
 import {selectQueryItem} from '../../../../../../store/selectors/query-tracker/query';
@@ -69,6 +70,8 @@ export function ProgressTabContent({
     );
     const items = useMemo(() => adaptTimeline(axes), [axes]);
 
+    const getNodeUrl = (nodeId: string) => preparedNodes.find(({id}) => id === nodeId)?.url;
+
     if (!graph) {
         return null;
     }
@@ -82,8 +85,16 @@ export function ProgressTabContent({
             graphProps={{
                 ...graphProps,
                 autoCenter,
+                onNodeClick: (node) => {
+                    if (node.kind === 'input' || node.kind === 'output') {
+                        const url = getNodeUrl(node.id);
+                        if (url) {
+                            openInNewTab(url);
+                        }
+                    }
+                },
                 renderNodePopupActions: ({node}) => {
-                    const url = preparedNodes.find(({id}) => id === node.id)?.url;
+                    const url = getNodeUrl(node.id);
                     if (!url) {
                         return null;
                     }
