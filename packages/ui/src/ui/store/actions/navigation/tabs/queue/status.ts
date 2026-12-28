@@ -12,8 +12,11 @@ import {type YtQueueStatus} from '../../../../../store/reducers/navigation/tabs/
 import {selectPath, selectTransaction} from '../../../../../store/selectors/navigation';
 import {selectCluster} from '../../../../../store/selectors/global';
 import {prepareRequest} from '../../../../../utils/navigation';
+import CancelHelper, {isCancelled} from '../../../../../utils/cancel-helper';
 
 type QueueThunkAction = ThunkAction<void, RootState, unknown, QueueStatusAction>;
+
+const requests = new CancelHelper();
 
 export function loadQueueStatus(): QueueThunkAction {
     return (dispatch, getState) => {
@@ -24,7 +27,11 @@ export function loadQueueStatus(): QueueThunkAction {
 
         dispatch({type: QUEUE_STATUS_LOAD_REQUEST, data: {cluster, path, transaction}});
         return ytApiV3Id
-            .get(YTApiId.queueStatus, prepareRequest('/@queue_status', {path, transaction}))
+            .get(
+                YTApiId.queueStatus,
+                prepareRequest('/@queue_status', {path, transaction}),
+                requests.removeAllAndSave,
+            )
             .then((data: YtQueueStatus) => {
                 dispatch({
                     type: QUEUE_STATUS_LOAD_SUCCESS,
@@ -32,10 +39,17 @@ export function loadQueueStatus(): QueueThunkAction {
                 });
             })
             .catch((error: Error) => {
+                if (isCancelled(error)) {
+                    return;
+                }
                 dispatch({
                     type: QUEUE_STATUS_LOAD_FAILURE,
                     data: error,
                 });
             });
     };
+}
+
+export function cancelQueueStatus(): QueueThunkAction {
+    return () => requests.removeAllRequests();
 }

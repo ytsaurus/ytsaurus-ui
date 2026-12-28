@@ -1,5 +1,7 @@
 import React, {type ComponentType, useEffect} from 'react';
 import {useSelector} from '../../../../store/redux-hooks';
+import {selectCluster} from '../../../../store/selectors/global';
+import {selectPath, selectTransaction} from '../../../../store/selectors/navigation';
 
 import ErrorBoundary from '../../../../containers/ErrorBoundary/ErrorBoundary';
 import WithStickyToolbar from '../../../../components/WithStickyToolbar/WithStickyToolbar';
@@ -32,6 +34,7 @@ const VIEWS: Record<QUEUE_MODE, {ExtraControls: ComponentType; View: ComponentTy
 
 export const QueueBase: React.VFC<PropsFromRedux> = ({
     loadQueueStatus,
+    cancelQueueStatus,
     family,
     partitionCount,
     queueAgentHost,
@@ -42,9 +45,14 @@ export const QueueBase: React.VFC<PropsFromRedux> = ({
     statusRequestError,
     statusLoaded,
 }) => {
+    const cluster = useSelector(selectCluster);
+    const path = useSelector(selectPath);
+    const transaction = useSelector(selectTransaction);
+
     useEffect(() => {
         loadQueueStatus();
-    }, []);
+        return cancelQueueStatus;
+    }, [loadQueueStatus, cancelQueueStatus, cluster, path, transaction]);
 
     const {ExtraControls, View} = VIEWS[queueMode] ?? emptyView;
 
@@ -92,4 +100,5 @@ type PropsFromRedux = {
     statusRequestError: YTError | null;
     statusLoaded: boolean;
     loadQueueStatus: () => void;
+    cancelQueueStatus: () => void;
 };

@@ -1,5 +1,7 @@
 import React, {type ComponentType, useEffect} from 'react';
 import {useSelector} from '../../../../store/redux-hooks';
+import {selectCluster} from '../../../../store/selectors/global';
+import {selectPath, selectTransaction} from '../../../../store/selectors/navigation';
 import {selectConsumerDiagnostics} from '../../../../store/selectors/navigation/tabs/consumer';
 
 import ErrorBoundary from '../../../../containers/ErrorBoundary/ErrorBoundary';
@@ -31,6 +33,7 @@ const emptyView: {ExtraControls: ComponentType; View: ComponentType} = {
 
 export const ConsumerBase: React.VFC<PropsFromRedux> = ({
     loadConsumerStatus,
+    cancelConsumerStatus,
     owner,
     partitionCount,
     queueAgentHost,
@@ -41,9 +44,14 @@ export const ConsumerBase: React.VFC<PropsFromRedux> = ({
     statusRequestError,
     statusLoaded,
 }) => {
+    const cluster = useSelector(selectCluster);
+    const path = useSelector(selectPath);
+    const transaction = useSelector(selectTransaction);
+
     useEffect(() => {
         loadConsumerStatus();
-    }, []);
+        return cancelConsumerStatus;
+    }, [loadConsumerStatus, cancelConsumerStatus, cluster, path, transaction]);
 
     const {ExtraControls, View} = VIEWS[consumerMode] ?? emptyView;
     const {errors, warnings} = useSelector(selectConsumerDiagnostics);
@@ -98,4 +106,5 @@ type PropsFromRedux = {
     statusRequestError: YTError | null;
     statusLoaded: boolean;
     loadConsumerStatus: () => void;
+    cancelConsumerStatus: () => void;
 };

@@ -38,11 +38,17 @@ export function loadConsumerStatus(): ConsumerThunkAction {
                 });
             })
             .catch((error: Error) => {
-                if (isCancelled(error)) return;
+                if (isCancelled(error)) {
+                    return;
+                }
                 dispatch({
                     type: CONSUMER_STATUS_LOAD_FAILURE,
                     data: error,
                 });
             });
     };
+}
+
+export function cancelConsumerStatus(): ConsumerThunkAction {
+    return () => requests.removeAllRequests();
 }
