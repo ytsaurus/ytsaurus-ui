@@ -49,16 +49,16 @@ export const ResultTab = ({queryId, resultIndex, result, engine, onShowPreview}:
         () => getSortedData(results, tableColumns, sortOrder, startIndex),
         [results, tableColumns, sortOrder, startIndex],
     );
-    const visibleTableColumns = useMemo(
+    const defaultColumns = useMemo(() => columns.map(({name}) => name), [columns]);
+    const resultColumns = useMemo(
         () =>
             adaptResultColumns({
                 tableColumns,
-                visibleColumns,
                 schema: result.meta.schema,
                 primitiveTypes,
                 startIndex,
             }),
-        [tableColumns, visibleColumns, result.meta.schema, primitiveTypes, startIndex],
+        [tableColumns, result.meta.schema, primitiveTypes, startIndex],
     );
 
     const isSchema = result.settings.viewMode === QueryResultsViewMode.Scheme;
@@ -75,7 +75,16 @@ export const ResultTab = ({queryId, resultIndex, result, engine, onShowPreview}:
             )}
             <QueryResults
                 className={b()}
-                columns={visibleTableColumns}
+                columns={resultColumns}
+                columnVisibility={{
+                    value: visibleColumns,
+                    defaultValue: defaultColumns,
+                    showSelectedCount: false,
+                    onChange: (next) =>
+                        dispatch(
+                            patchQueryResultSettings(queryId, resultIndex, {visibleColumns: next}),
+                        ),
+                }}
                 rows={rows}
                 totalRows={data_statistics.row_count}
                 view={isSchema ? 'schema' : 'result'}

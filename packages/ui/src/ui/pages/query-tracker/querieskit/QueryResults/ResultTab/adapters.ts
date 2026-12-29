@@ -10,7 +10,6 @@ type IndexedRow = Record<string, Result> & {[INDEX_COLUMN]: number};
 
 type Params = {
     tableColumns: Column<IndexedRow>[];
-    visibleColumns: string[];
     schema: QueryResultMeta['schema'];
     primitiveTypes: Set<string>;
     startIndex: number;
@@ -18,7 +17,6 @@ type Params = {
 
 export function adaptResultColumns({
     tableColumns,
-    visibleColumns,
     schema,
     primitiveTypes,
     startIndex,
@@ -27,25 +25,15 @@ export function adaptResultColumns({
     const types = new Map(
         fields.map(({name, type_v3}) => [name, parseV3Type(type_v3 as Type, primitiveTypes)]),
     );
-    const columns = new Map(tableColumns.map((column) => [column.name, column]));
 
-    return visibleColumns.flatMap((name) => {
-        const column = columns.get(name);
-        if (!column) {
-            return [];
-        }
-
-        return [
-            {
-                name,
-                type: types.get(name) ?? ['UnknownType'],
-                header: column.header,
-                sortable: column.sortable,
-                align: column.align,
-                // Redux preview and inline expansion address the original row on the current page.
-                render: ({row, value}) =>
-                    column.render?.({row, value, index: row[INDEX_COLUMN] - startIndex}),
-            },
-        ];
-    });
+    return tableColumns.map((column) => ({
+        name: column.name,
+        type: types.get(column.name) ?? ['UnknownType'],
+        header: column.header,
+        sortable: column.sortable,
+        align: column.align,
+        // Redux preview and inline expansion address the original row on the current page.
+        render: ({row, value}) =>
+            column.render?.({row, value, index: row[INDEX_COLUMN] - startIndex}),
+    }));
 }
