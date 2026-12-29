@@ -8,6 +8,7 @@ import {
 
 import {
     type DynamicSpecMutation,
+    loadPatchEditorSchema,
     loadFlowDynamicSpec,
     loadFlowDynamicSpecForEdit,
     loadFlowStaticSpec,
@@ -392,6 +393,16 @@ describe('dynamic specification root editing', () => {
             cancellation: expect.any(Function),
         });
         expect(dispatch).not.toHaveBeenCalled();
+    });
+    it('decodes schema references and user-defined property names from YT JSON', async () => {
+        jest.mocked(ytApiV4.flowExecute).mockResolvedValueOnce({
+            properties: {$$worker: {allOf: [{$$ref: '#/definitions/0'}]}},
+            title: Buffer.from('Параметры').toString('latin1'),
+        });
+        expect(await loadPatchEditorSchema(pipelinePath)).toEqual({
+            properties: {$worker: {allOf: [{$ref: '#/definitions/0'}]}},
+            title: 'Параметры',
+        });
     });
     it('keeps editing available when only schema discovery fails', async () => {
         jest.mocked(ytApiV4.flowExecute)

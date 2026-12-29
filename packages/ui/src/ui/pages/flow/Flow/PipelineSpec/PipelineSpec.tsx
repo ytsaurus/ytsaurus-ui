@@ -204,7 +204,7 @@ export function FlowDynamicSpec({pipeline_path: path}: {pipeline_path: string}) 
     const editorSpec = React.useMemo(
         () =>
             editDraft?.createPatch
-                ? decodeDynamicSpecValue(editDraft.data.spec)
+                ? decodeDynamicSpecValue(editDraft.data.spec, true)
                 : editDraft?.data.spec,
         [editDraft],
     );
@@ -321,7 +321,7 @@ export function FlowDynamicSpec({pipeline_path: path}: {pipeline_path: string}) 
                                 }),
                             );
                         }
-                        const spec = encodeDynamicSpecValue(edited, editDraft.data.spec);
+                        const spec = encodeDynamicSpecValue(edited, editDraft.data.spec, true);
                         const changes = dynamicSpecEdits(editDraft.data.spec, spec);
                         if (
                             changes.some(({path: key, value}) => !key.length || value === undefined)

@@ -196,7 +196,7 @@ export function dynamicSpecHandler(
                                 properties: {
                                     noop: {
                                         properties: {
-                                            parameters: {allOf: [{$ref: '#/definitions/0'}]},
+                                            parameters: {allOf: [{$$ref: '#/definitions/0'}]},
                                         },
                                     },
                                 },

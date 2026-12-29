@@ -20,6 +20,17 @@ describe('dynamic spec blame', () => {
         '/computations/noop/batch_duration': child,
     };
 
+    it('round-trips dollar-prefixed names between the schema editor and YT', () => {
+        const original = {$$worker: {$$key: 1}};
+        expect(decodeDynamicSpecValue(original, true)).toEqual({$worker: {$key: 1}});
+        const updated = encodeDynamicSpecValue({$worker: {$key: 2, $new: 3}}, original, true);
+        expect(updated).toEqual({$$worker: {$$key: 2, $$new: 3}});
+        expect(dynamicSpecEdits(original, updated)).toEqual([
+            {path: ['$worker', '$key'], value: 2},
+            {path: ['$worker', '$new'], value: 3},
+        ]);
+    });
+
     it('selects the nearest enclosing patch without converting its ID', () => {
         expect(dynamicSpecSource(blame, ['computations', 'noop', 'options', 'limit'])).toBe(child);
         expect(dynamicSpecSource(blame, ['computations', 'noop', 'options', 'other'])).toBe(parent);

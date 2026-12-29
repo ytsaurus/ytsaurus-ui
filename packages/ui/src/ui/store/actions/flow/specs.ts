@@ -8,7 +8,7 @@ import ypath from '../../../common/thor/ypath';
 import unipika from '../../../common/thor/unipika';
 import {type RootState} from '../../../store/reducers';
 import CancelHelper, {isCancelled} from '../../../utils/cancel-helper';
-import {decodeDynamicSpecText} from '../../../utils/flow/dynamic-spec';
+import {decodeDynamicSpecText, decodeDynamicSpecValue} from '../../../utils/flow/dynamic-spec';
 import {forEachYTError} from '../../../utils/errors';
 import {
     type FlowDynamicSpecView,
@@ -204,17 +204,21 @@ export type FlowDynamicSpecEditDraft = {
 };
 
 export function loadPatchEditorSchema(path: string, cancellation?: SaveCancellationCb) {
-    return ytApiV4
-        .flowExecute<'get-pipeline-dynamic-spec-schema'>({
-            parameters: {
-                pipeline_path: path,
-                flow_command: 'get-pipeline-dynamic-spec-schema',
-                output_format: 'json',
-            },
-            data: {},
-            cancellation,
-        })
-        .catch(() => undefined);
+    return (
+        ytApiV4
+            .flowExecute<'get-pipeline-dynamic-spec-schema'>({
+                parameters: {
+                    pipeline_path: path,
+                    flow_command: 'get-pipeline-dynamic-spec-schema',
+                    output_format: 'json',
+                },
+                data: {},
+                cancellation,
+            })
+            // YT JSON escapes leading dollar signs in schema keywords and encodes strings as bytes.
+            .then((schema) => decodeDynamicSpecValue(schema, true) as FlowDynamicSpecSchema)
+            .catch(() => undefined)
+    );
 }
 
 export function loadFlowDynamicSpecForEdit(
