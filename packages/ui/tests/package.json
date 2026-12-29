@@ -16,7 +16,7 @@
   "private": true,
   "devDependencies": {
     "@gravity-ui/graph": "^1.12.2",
-    "@playwright/test": "1.53.1",
+    "@playwright/test": "1.64.0",
     "@ytsaurus/javascript-wrapper": "^0.18.0",
     "lodash": "^4.18.1"
   }
