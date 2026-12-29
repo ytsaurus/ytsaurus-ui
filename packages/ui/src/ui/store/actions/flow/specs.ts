@@ -1,6 +1,6 @@
 import {type ThunkAction} from 'redux-thunk';
 
-import {type FlowExecuteTypes} from '../../../../shared/yt-types';
+import {type FlowDynamicSpecSchema, type FlowExecuteTypes} from '../../../../shared/yt-types';
 
 import {type YTError, type YTErrorRaw} from '../../../../@types/types';
 import {type SaveCancellationCb, ytApiV4} from '../../../rum/rum-wrap-api';
@@ -8,7 +8,7 @@ import ypath from '../../../common/thor/ypath';
 import unipika from '../../../common/thor/unipika';
 import {type RootState} from '../../../store/reducers';
 import CancelHelper, {isCancelled} from '../../../utils/cancel-helper';
-import {decodeDynamicSpecText} from '../../../utils/flow/dynamic-spec';
+import {decodeDynamicSpecText, decodeDynamicSpecValue} from '../../../utils/flow/dynamic-spec';
 import {forEachYTError} from '../../../utils/errors';
 import {
     type FlowDynamicSpecView,
@@ -200,18 +200,36 @@ export function updateFlowDynamicSpec({
 export type FlowDynamicSpecEditDraft = {
     data: NonNullable<FlowSpecState['data']>;
     createPatch: boolean;
+    schema?: FlowDynamicSpecSchema;
 };
+
+export function loadPatchEditorSchema(path: string, cancellation?: SaveCancellationCb) {
+    return (
+        ytApiV4
+            .flowExecute<'get-pipeline-dynamic-spec-schema'>({
+                parameters: {
+                    pipeline_path: path,
+                    flow_command: 'get-pipeline-dynamic-spec-schema',
+                    output_format: 'json',
+                },
+                data: {},
+                cancellation,
+            })
+            // YT JSON escapes leading dollar signs in schema keywords and encodes strings as bytes.
+            .then((schema) => decodeDynamicSpecValue(schema, true) as FlowDynamicSpecSchema)
+            .catch(() => undefined)
+    );
+}
 
 export function loadFlowDynamicSpecForEdit(
     path: string,
     cancellation: SaveCancellationCb,
 ): AsyncAction<Promise<FlowDynamicSpecEditDraft>> {
     return async (_dispatch, getState) => {
-        const createPatch = Boolean(
-            selectFlowDynamicSpecSupportedFeatures(getState())?.includes('dynamic_spec_patches'),
-        );
-        const data = createPatch
-            ? await ytApiV4.flowExecute<'get-pipeline-dynamic-spec'>({
+        const features = selectFlowDynamicSpecSupportedFeatures(getState()) ?? [];
+        const createPatch = features.includes('dynamic_spec_patches');
+        const dataRequest = createPatch
+            ? ytApiV4.flowExecute<'get-pipeline-dynamic-spec'>({
                   parameters: {
                       pipeline_path: path,
                       output_format: 'web_json',
@@ -220,11 +238,19 @@ export function loadFlowDynamicSpecForEdit(
                   data: {view: 'effective'},
                   cancellation,
               })
-            : await ytApiV4.getPipelineDynamicSpec({
+            : ytApiV4.getPipelineDynamicSpec({
                   parameters: {pipeline_path: path, output_format: 'web_json'},
                   cancellation,
               });
-        return {data, createPatch};
+        const schemaRequest = features.includes('dynamic_spec_schema')
+            ? loadPatchEditorSchema(path, cancellation)
+            : undefined;
+        const [data, schema] = await Promise.all([dataRequest, schemaRequest]);
+        return {
+            data,
+            createPatch,
+            schema,
+        };
     };
 }
 

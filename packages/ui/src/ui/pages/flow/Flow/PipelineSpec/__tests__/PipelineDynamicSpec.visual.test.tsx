@@ -28,7 +28,7 @@ test.beforeEach(async ({router}) => {
 
 async function replaceEditorContent(page: Page, text: string) {
     const editor = page.getByRole('dialog').getByRole('textbox', {name: 'Editor content'});
-    await editor.focus();
+    await page.getByRole('dialog').locator('.monaco-editor .view-lines').first().click();
     await expect(editor).toBeFocused();
     const modifier = await page.evaluate(() =>
         navigator.userAgent.includes('Macintosh') ? 'Meta' : 'Control',
@@ -1165,6 +1165,42 @@ test('PipelineDynamicSpec: create conflict keeps the draft without fallback Set'
     await expect(dialog.getByText('Dynamic spec version mismatch').first()).toBeVisible();
     await expect(dialog.getByRole('textbox', {name: 'Comment'})).toHaveValue('Keep this draft');
     expect(calls).toEqual(['patch']);
+});
+
+for (const [field, draft, closingBraces] of [
+    ['max_keys_per_batch', '{"computations":{"noop":{}}}', 3],
+    ['desired_partition_count', '{"computations":{"noop":{"parameters":{}}}}', 4],
+] as const) {
+    test(`PipelineDynamicSpec: completes absent ${field} in a nested computation`, async ({
+        mount,
+        page,
+        router,
+    }) => {
+        await router.use(dynamicSpecHandler());
+        await mount(<PipelineDynamicSpecStories.Patches />);
+        await page.getByRole('button', {name: 'Edit dynamic specification'}).click();
+        await replaceEditorContent(page, draft);
+        for (let i = 0; i < closingBraces; i++) await page.keyboard.press('ArrowLeft');
+        await page.keyboard.press('Control+Space');
+        await expect(page.locator('.suggest-widget').getByText(field, {exact: true})).toBeVisible();
+    });
+}
+
+test('PipelineDynamicSpec: existing patch editor completes absent user parameters', async ({
+    mount,
+    page,
+    router,
+}) => {
+    await router.use(dynamicSpecHandler());
+    await mount(<PipelineDynamicSpecStories.Patches />);
+    await page.getByRole('radio', {name: 'Patches', exact: true}).click();
+    await page.getByRole('button', {name: `Update ${PATCH_ID}`, exact: true}).click();
+    await replaceEditorContent(page, '{"computations":{"noop":{"parameters":{}}}}');
+    for (let i = 0; i < 4; i++) await page.keyboard.press('ArrowLeft');
+    await page.keyboard.press('Control+Space');
+    await expect(
+        page.locator('.suggest-widget').getByText('desired_partition_count', {exact: true}),
+    ).toBeVisible();
 });
 
 for (const [name, edited, error] of [

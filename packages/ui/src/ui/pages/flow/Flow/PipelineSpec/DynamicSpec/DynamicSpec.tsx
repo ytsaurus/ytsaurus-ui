@@ -77,6 +77,7 @@ export type DynamicSpecProps = {
     settings: UnipikaSettings;
     renderEffective: (renderRowExtraTools?: RenderRowExtraTools) => React.ReactNode;
     pipelinePath: string;
+    withSchema: boolean;
     onUpdate: (
         patch: Int64,
         changes: Array<DynamicSpecEdit> | undefined,
@@ -191,6 +192,7 @@ export function DynamicSpec({
     settings,
     renderEffective,
     pipelinePath,
+    withSchema,
     onUpdate,
     onCancel,
     onReset,
@@ -389,6 +391,7 @@ export function DynamicSpec({
             {edit && (
                 <EditDynamicSpecPatchDialog
                     patch={edit.patch}
+                    withSchema={withSchema}
                     version={edit.version}
                     pipelinePath={pipelinePath}
                     settings={settings}

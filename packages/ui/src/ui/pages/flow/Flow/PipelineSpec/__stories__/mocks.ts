@@ -175,11 +175,51 @@ export function requestParameters(request: Request) {
 
 export function dynamicSpecHandler(
     state: FlowDynamicSpecSnapshot = snapshot,
-    supportedFeatures = ['dynamic_spec_patches'],
+    supportedFeatures = ['dynamic_spec_patches', 'dynamic_spec_schema'],
 ) {
     return http.put('*/api/v4/flow_execute', async ({request}) => {
         const {flow_command} = requestParameters(request);
         if (flow_command === 'get-supported-features') return Response.json(supportedFeatures);
+        if (flow_command === 'get-pipeline-dynamic-spec-schema') {
+            return Response.json({
+                definitions: {
+                    '0': {
+                        properties: {
+                            desired_partition_count: {type: 'integer'},
+                        },
+                    },
+                },
+                allOf: [
+                    {
+                        properties: {
+                            computations: {
+                                properties: {
+                                    noop: {
+                                        properties: {
+                                            parameters: {allOf: [{$$ref: '#/definitions/0'}]},
+                                        },
+                                    },
+                                },
+                            },
+                        },
+                    },
+                ],
+                type: 'object',
+                properties: {
+                    computations: {
+                        type: 'object',
+                        additionalProperties: {
+                            type: 'object',
+                            properties: {
+                                max_keys_per_batch: {type: 'integer'},
+                                batch_duration: {type: 'integer'},
+                                max_rows_per_batch: {type: 'integer'},
+                            },
+                        },
+                    },
+                },
+            });
+        }
         if (flow_command === 'get-pipeline-dynamic-spec-patches') {
             return Response.json({version: state.version, patches: state.patches});
         }

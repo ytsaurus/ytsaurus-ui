@@ -21,26 +21,34 @@ export function decodeDynamicSpecText(value: string): string {
     }
 }
 
-export function decodeDynamicSpecValue(value: unknown): unknown {
+function decodeKey(key: string, wireKeys: boolean): string {
+    return decodeDynamicSpecText(wireKeys ? unipika.unescapeKeyValue(key) : key);
+}
+
+export function decodeDynamicSpecValue(value: unknown, wireKeys = false): unknown {
     if (typeof value === 'string') {
         return decodeDynamicSpecText(value);
     }
     if (Array.isArray(value)) {
-        return value.map(decodeDynamicSpecValue);
+        return value.map((child) => decodeDynamicSpecValue(child, wireKeys));
     }
     if (value !== null && typeof value === 'object') {
         return Object.fromEntries(
             Object.entries(value).map(([key, child]) => [
-                decodeDynamicSpecText(key),
-                decodeDynamicSpecValue(child),
+                decodeKey(key, wireKeys),
+                decodeDynamicSpecValue(child, wireKeys),
             ]),
         );
     }
     return value;
 }
 
-export function encodeDynamicSpecValue(value: unknown, original: unknown): unknown {
-    if (isEqual_(value, decodeDynamicSpecValue(original))) {
+export function encodeDynamicSpecValue(
+    value: unknown,
+    original: unknown,
+    wireKeys = false,
+): unknown {
+    if (isEqual_(value, decodeDynamicSpecValue(original, wireKeys))) {
         return original;
     }
     if (typeof value === 'string') {
@@ -48,7 +56,11 @@ export function encodeDynamicSpecValue(value: unknown, original: unknown): unkno
     }
     if (Array.isArray(value)) {
         return value.map((child, index) =>
-            encodeDynamicSpecValue(child, Array.isArray(original) ? original[index] : undefined),
+            encodeDynamicSpecValue(
+                child,
+                Array.isArray(original) ? original[index] : undefined,
+                wireKeys,
+            ),
         );
     }
     if (value !== null && typeof value === 'object') {
@@ -59,13 +71,17 @@ export function encodeDynamicSpecValue(value: unknown, original: unknown): unkno
         return Object.fromEntries(
             Object.entries(value).map(([key, child]) => {
                 const originalKey = Object.keys(originalMap).find(
-                    (rawKey) => decodeDynamicSpecText(rawKey) === key,
+                    (rawKey) => decodeKey(rawKey, wireKeys) === key,
                 );
                 return [
-                    originalKey ?? unipika.utils.utf8.encode(key),
+                    originalKey ??
+                        unipika.utils.utf8.encode(
+                            wireKeys && key.startsWith('$') ? `$${key}` : key,
+                        ),
                     encodeDynamicSpecValue(
                         child,
                         originalKey === undefined ? undefined : originalMap[originalKey],
+                        wireKeys,
                     ),
                 ];
             }),
@@ -231,7 +247,7 @@ export function dynamicSpecEdits(before: unknown, after: unknown): Array<Dynamic
                 visit(
                     Object.hasOwn(leftMap, key) ? leftMap[key] : undefined,
                     Object.hasOwn(rightMap, key) ? rightMap[key] : undefined,
-                    [...path, key],
+                    [...path, unipika.unescapeKeyValue(key)],
                 );
             }
         } else {

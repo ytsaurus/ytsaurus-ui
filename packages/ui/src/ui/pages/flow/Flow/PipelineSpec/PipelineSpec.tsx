@@ -204,7 +204,7 @@ export function FlowDynamicSpec({pipeline_path: path}: {pipeline_path: string}) 
     const editorSpec = React.useMemo(
         () =>
             editDraft?.createPatch
-                ? decodeDynamicSpecValue(editDraft.data.spec)
+                ? decodeDynamicSpecValue(editDraft.data.spec, true)
                 : editDraft?.data.spec,
         [editDraft],
     );
@@ -255,6 +255,7 @@ export function FlowDynamicSpec({pipeline_path: path}: {pipeline_path: string}) 
                     settings={settings}
                     pipelinePath={path}
                     renderEffective={renderEffective}
+                    withSchema={features.includes('dynamic_spec_schema')}
                     onUpdate={(patch, changes, comment, expected_version) =>
                         dispatch(
                             mutateFlowDynamicSpec({
@@ -306,6 +307,7 @@ export function FlowDynamicSpec({pipeline_path: path}: {pipeline_path: string}) 
                     name="dynamic specification"
                     visible
                     spec={editorSpec}
+                    jsonSchema={editDraft.schema}
                     settings={settings}
                     withComment={editDraft.createPatch}
                     requireComment={editDraft.createPatch}
@@ -319,7 +321,7 @@ export function FlowDynamicSpec({pipeline_path: path}: {pipeline_path: string}) 
                                 }),
                             );
                         }
-                        const spec = encodeDynamicSpecValue(edited, editDraft.data.spec);
+                        const spec = encodeDynamicSpecValue(edited, editDraft.data.spec, true);
                         const changes = dynamicSpecEdits(editDraft.data.spec, spec);
                         if (
                             changes.some(({path: key, value}) => !key.length || value === undefined)

@@ -8,6 +8,8 @@ import {useSelector} from '../../store/redux-hooks';
 import {selectTheme} from '../../store/selectors/global';
 import {MONACO_THEMES} from './MonacoEditorThemes';
 import isEqual_ from 'lodash/isEqual';
+import 'monaco-editor/editor/contrib/suggest/browser/suggestController';
+import {jsonDefaults} from 'monaco-editor/languages/features/json/register';
 import '../../libs/monaco-yql-languages/monaco.contribution';
 import './MonacoEditor.scss';
 import {selectSettingsEditorVimMode} from '../../store/selectors/settings/settings-ts';
@@ -19,6 +21,7 @@ export type Props = {
     className?: string;
     value: string;
     language?: string;
+    jsonSchema?: object;
     onChange?: (value: string) => void;
     onClick?: (e: monaco.editor.IEditorMouseEvent) => void;
     monacoConfig?: MonacoEditorConfig;
@@ -44,6 +47,7 @@ const MonacoEditor: FC<Props> = ({
     monacoConfig,
     value,
     language,
+    jsonSchema,
     onClick,
     onChange,
     editorRef,
@@ -164,6 +168,24 @@ const MonacoEditor: FC<Props> = ({
             readOnly,
         };
     }, [editorRef, language, monacoConfig, onContentChanged, readOnly, theme, value]);
+
+    useEffect(() => {
+        if (!jsonSchema || language !== 'json') return;
+        const modelUri = modelRef.current.uri.toString();
+        const uri = modelUri + '/schema.json';
+        const options = jsonDefaults.diagnosticsOptions;
+        jsonDefaults.setDiagnosticsOptions({
+            ...options,
+            schemas: [...(options.schemas ?? []), {uri, fileMatch: [modelUri], schema: jsonSchema}],
+        });
+        return () => {
+            const current = jsonDefaults.diagnosticsOptions;
+            jsonDefaults.setDiagnosticsOptions({
+                ...current,
+                schemas: current.schemas?.filter((entry) => entry.uri !== uri),
+            });
+        };
+    }, [jsonSchema, language]);
 
     if (vimMode) {
         return (
