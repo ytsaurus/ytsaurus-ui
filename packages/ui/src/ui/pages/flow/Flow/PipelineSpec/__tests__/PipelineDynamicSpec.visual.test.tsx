@@ -1323,6 +1323,9 @@ test('PipelineDynamicSpec: preview effective changes before canceling a patch', 
     await page.getByRole('radio', {name: 'Patches', exact: true}).click();
     await page.getByRole('button', {name: `Remove ${PATCH_ID}`, exact: true}).click();
     const dialog = page.getByRole('dialog');
+    await expect(dialog).toContainText('/removed_limit');
+    await expect(dialog).toContainText('/restored_limit');
+    await expect(dialog).toContainText('/nullable');
     await expect(dialog).toContainText('/batch_duration');
     await expect(dialog).toContainText('2000');
     await expect(dialog).toContainText('1000');

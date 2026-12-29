@@ -29,7 +29,7 @@ export function CancelDynamicSpecPatchDialog({
     const [error, setError] = React.useState<YTError>();
 
     const [preview, setPreview] =
-        React.useState<Array<{path: string; before: unknown; after: unknown}>>();
+        React.useState<Array<{path: string; before?: unknown; after?: unknown}>>();
     React.useEffect(() => {
         if (!pipelinePath) return;
         let active = true;
@@ -44,11 +44,15 @@ export function CancelDynamicSpecPatchDialog({
                     ]),
                 );
                 setPreview(
-                    changes.map(({path, value}) => ({
-                        path: dynamicSpecPath(path),
-                        before: previous.get(dynamicSpecPath(path)),
-                        after: value,
-                    })),
+                    changes.map(({path, value}) => {
+                        const field = dynamicSpecPath(path);
+                        const prior = previous.get(field);
+                        return {
+                            path: field,
+                            ...(prior === undefined ? {} : {before: prior}),
+                            ...(value === undefined ? {} : {after: value}),
+                        };
+                    }),
                 );
             })
             .catch((cause) => {

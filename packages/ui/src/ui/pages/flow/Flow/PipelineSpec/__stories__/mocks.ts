@@ -183,8 +183,8 @@ export function dynamicSpecHandler(
         if (flow_command === 'preview-cancel-pipeline-dynamic-spec-patch') {
             return Response.json({
                 version: state.version,
-                before: {batch_duration: 2000},
-                after: {batch_duration: 1000},
+                before: {batch_duration: 2000, removed_limit: 64, nullable: null},
+                after: {batch_duration: 1000, restored_limit: 128, nullable: 42},
             });
         }
         if (flow_command === 'get-pipeline-dynamic-spec-patches') {
