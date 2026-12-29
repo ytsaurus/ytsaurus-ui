@@ -670,6 +670,16 @@ export type FlowExecuteTypes = {
         BodyType: {body: {patch: Int64; expected_version: Int64}};
         ResponseType: {version: Int64};
     };
+    'preview-cancel-pipeline-dynamic-spec-patch': {
+        ParamsType: {
+            flow_command: 'preview-cancel-pipeline-dynamic-spec-patch';
+            pipeline_path: string;
+            input_format?: unknown;
+            output_format?: 'web_json';
+        };
+        BodyType: {body: {patch: Int64; expected_version: Int64}};
+        ResponseType: {version: Int64; before: unknown; after: unknown};
+    };
     'patch-pipeline-dynamic-spec': {
         ParamsType: {
             flow_command: 'patch-pipeline-dynamic-spec';

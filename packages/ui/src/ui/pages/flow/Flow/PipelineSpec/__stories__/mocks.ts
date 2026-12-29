@@ -191,6 +191,13 @@ export function dynamicSpecHandler(
                 ...(blame && state.blame ? {blame: state.blame} : {}),
             });
         }
+        if (flow_command === 'preview-cancel-pipeline-dynamic-spec-patch') {
+            return Response.json({
+                version: state.version,
+                before: {batch_duration: 2000, $$$removed_limit: 64, nullable: null},
+                after: {batch_duration: 1000, restored_limit: 128, nullable: 42},
+            });
+        }
         return Response.json({version: state.version});
     });
 }

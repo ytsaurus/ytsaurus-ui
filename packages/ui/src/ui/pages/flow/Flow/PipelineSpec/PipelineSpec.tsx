@@ -254,6 +254,7 @@ export function FlowDynamicSpec({pipeline_path: path}: {pipeline_path: string}) 
                     loading={loading}
                     settings={settings}
                     pipelinePath={path}
+                    withCancelPreview={features.includes('dynamic_spec_patch_cancel_preview')}
                     renderEffective={renderEffective}
                     onUpdate={(patch, changes, comment, expected_version) =>
                         dispatch(

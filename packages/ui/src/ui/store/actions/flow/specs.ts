@@ -228,6 +228,27 @@ export function loadFlowDynamicSpecForEdit(
     };
 }
 
+export function loadPatchCancellationPreview(
+    path: string,
+    {
+        patch,
+        expected_version: version,
+    }: FlowExecuteTypes['preview-cancel-pipeline-dynamic-spec-patch']['BodyType']['body'],
+) {
+    return ytApiV4.flowExecute<'preview-cancel-pipeline-dynamic-spec-patch'>({
+        parameters: {
+            pipeline_path: path,
+            flow_command: 'preview-cancel-pipeline-dynamic-spec-patch',
+            input_format: 'json',
+            output_format: 'web_json',
+        },
+        data: {
+            patch: {$type: 'int64', $value: String(ypath.getValue(patch))},
+            expected_version: {$type: 'int64', $value: String(ypath.getValue(version))},
+        },
+    });
+}
+
 export type DynamicSpecMutationCommand =
     | 'cancel-pipeline-dynamic-spec-patch'
     | 'reset-pipeline-dynamic-spec'

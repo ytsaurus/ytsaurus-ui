@@ -83,6 +83,7 @@ export type DynamicSpecProps = {
         comment: string,
         version: Int64,
     ) => Promise<void>;
+    withCancelPreview: boolean;
     onCancel: (patch: Int64, version: Int64) => Promise<void>;
     onReset: (version: Int64) => Promise<void>;
 };
@@ -192,6 +193,7 @@ export function DynamicSpec({
     renderEffective,
     pipelinePath,
     onUpdate,
+    withCancelPreview,
     onCancel,
     onReset,
 }: DynamicSpecProps) {
@@ -398,6 +400,7 @@ export function DynamicSpec({
             )}
             {cancelConfirmation && (
                 <CancelDynamicSpecPatchDialog
+                    pipelinePath={withCancelPreview ? pipelinePath : undefined}
                     patch={cancelConfirmation.patch}
                     version={cancelConfirmation.version}
                     onCancel={onCancel}

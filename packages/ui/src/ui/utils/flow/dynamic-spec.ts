@@ -231,7 +231,7 @@ export function dynamicSpecEdits(before: unknown, after: unknown): Array<Dynamic
                 visit(
                     Object.hasOwn(leftMap, key) ? leftMap[key] : undefined,
                     Object.hasOwn(rightMap, key) ? rightMap[key] : undefined,
-                    [...path, key],
+                    [...path, unipika.unescapeKeyValue(key)],
                 );
             }
         } else {
