@@ -7,7 +7,7 @@ import {
     type Int64,
 } from '../../../../shared/yt-types';
 
-export type FlowDynamicSpecView = 'effective' | 'base' | 'patches';
+export type FlowDynamicSpecView = 'effective' | 'base' | 'patches' | 'history';
 
 export type FlowSpecState = {
     loaded: boolean;

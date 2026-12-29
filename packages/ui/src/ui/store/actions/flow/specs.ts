@@ -1,6 +1,10 @@
 import {type ThunkAction} from 'redux-thunk';
 
-import {type FlowDynamicSpecSchema, type FlowExecuteTypes} from '../../../../shared/yt-types';
+import {
+    type FlowDynamicSpecSchema,
+    type FlowExecuteTypes,
+    type Int64,
+} from '../../../../shared/yt-types';
 
 import {type YTError, type YTErrorRaw} from '../../../../@types/types';
 import {type SaveCancellationCb, ytApiV4} from '../../../rum/rum-wrap-api';
@@ -117,13 +121,13 @@ export function loadFlowDynamicSpec(
                 return;
             }
             const data =
-                view === 'patches'
+                view === 'patches' || view === 'history'
                     ? await ytApiV4.flowExecute<'get-pipeline-dynamic-spec-patches'>({
                           parameters: {
                               ...parameters,
                               flow_command: 'get-pipeline-dynamic-spec-patches',
                           },
-                          data: {},
+                          data: view === 'history' ? {canceled: true} : {},
                           cancellation: cancelHelper.saveCancelToken,
                       })
                     : await ytApiV4.flowExecute<'get-pipeline-dynamic-spec'>({
@@ -157,6 +161,9 @@ export function loadFlowDynamicSpec(
                             ? {
                                   patches: data.patches.map((patch) => ({
                                       ...patch,
+                                      ...(patch.owner
+                                          ? {owner: decodeDynamicSpecText(patch.owner)}
+                                          : {}),
                                       comment:
                                           patch.comment === undefined
                                               ? undefined
@@ -203,6 +210,20 @@ export type FlowDynamicSpecEditDraft = {
     schema?: FlowDynamicSpecSchema;
 };
 
+export function loadPatchEditorSchema(path: string, cancellation?: SaveCancellationCb) {
+    return ytApiV4
+        .flowExecute<'get-pipeline-dynamic-spec-schema'>({
+            parameters: {
+                pipeline_path: path,
+                flow_command: 'get-pipeline-dynamic-spec-schema',
+                output_format: 'json',
+            },
+            data: {},
+            cancellation,
+        })
+        .catch(() => undefined);
+}
+
 export function loadFlowDynamicSpecForEdit(
     path: string,
     cancellation: SaveCancellationCb,
@@ -225,17 +246,7 @@ export function loadFlowDynamicSpecForEdit(
                   cancellation,
               });
         const schemaRequest = features.includes('dynamic_spec_schema')
-            ? ytApiV4
-                  .flowExecute<'get-pipeline-dynamic-spec-schema'>({
-                      parameters: {
-                          pipeline_path: path,
-                          flow_command: 'get-pipeline-dynamic-spec-schema',
-                          output_format: 'json',
-                      },
-                      data: {},
-                      cancellation,
-                  })
-                  .catch(() => undefined)
+            ? loadPatchEditorSchema(path, cancellation)
             : undefined;
         const [data, schema] = await Promise.all([dataRequest, schemaRequest]);
         return {
@@ -246,7 +257,35 @@ export function loadFlowDynamicSpecForEdit(
     };
 }
 
+export function loadPatchNotificationSettings(path: string) {
+    return ytApiV4.flowExecute<'get-pipeline-patch-notifications'>({
+        parameters: {
+            pipeline_path: path,
+            flow_command: 'get-pipeline-patch-notifications',
+            output_format: 'web_json',
+        },
+        data: {},
+    });
+}
+
+export function loadPatchCancellationPreview(path: string, patch: Int64, version: Int64) {
+    return ytApiV4.flowExecute<'preview-cancel-pipeline-dynamic-spec-patch'>({
+        parameters: {
+            pipeline_path: path,
+            flow_command: 'preview-cancel-pipeline-dynamic-spec-patch',
+            input_format: 'json',
+            output_format: 'web_json',
+        },
+        data: {
+            patch: {$type: 'int64', $value: String(ypath.getValue(patch))},
+            expected_version: {$type: 'int64', $value: String(ypath.getValue(version))},
+        },
+    });
+}
+
 export type DynamicSpecMutationCommand =
+    | 'set-pipeline-patch-notifications'
+    | 'restore-pipeline-dynamic-spec-patch'
     | 'cancel-pipeline-dynamic-spec-patch'
     | 'reset-pipeline-dynamic-spec'
     | 'patch-pipeline-dynamic-spec';
@@ -275,6 +314,9 @@ export function mutateFlowDynamicSpec({
                 },
                 data: {
                     ...body,
+                    ...('owner' in body && body.owner
+                        ? {owner: unipika.utils.utf8.encode(body.owner)}
+                        : {}),
                     ...('comment' in body && body.comment
                         ? {comment: unipika.utils.utf8.encode(body.comment)}
                         : {}),

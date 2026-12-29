@@ -38,6 +38,19 @@ type Story = StoryObj<typeof PipelineDynamicSpec>;
 export const Patches: Story = {
     parameters: {msw: {handlers: [dynamicSpecHandler(), markdownHandler]}},
 };
+export const PatchHistory: Story = {
+    parameters: {
+        msw: {
+            handlers: [
+                dynamicSpecHandler(snapshot, [
+                    'dynamic_spec_patches',
+                    'dynamic_spec_patch_history',
+                ]),
+                markdownHandler,
+            ],
+        },
+    },
+};
 export const FourChanges: Story = {
     parameters: {msw: {handlers: [dynamicSpecHandler(fourChangesSnapshot), markdownHandler]}},
 };
