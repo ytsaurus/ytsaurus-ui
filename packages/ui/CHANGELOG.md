@@ -1,5 +1,24 @@
 # Changelog
 
+## [3.41.0](https://github.com/ytsaurus/ytsaurus-ui/compare/ui-v3.40.0...ui-v3.41.0) (2026-12-29)
+
+
+### Features
+
+* **Navigation:** show queue and consumer health diagnostics [YTFRONT-4517] ([a9f1b82](https://github.com/ytsaurus/ytsaurus-ui/commit/a9f1b82a94b8e8094901192a59862ad212d8fcba))
+* **Queries:** compare queries from history [YTFRONT-5935] ([aed442f](https://github.com/ytsaurus/ytsaurus-ui/commit/aed442fcbeba80820dc327ce27c3fce12c6b82b9))
+* **Queries:** open tables from the QueriesKit graph [YTFRONT-5262] ([e463db4](https://github.com/ytsaurus/ytsaurus-ui/commit/e463db407c93baf3c1da82cac9644d5e37033505))
+* **Queries:** open tables from the query plan graph [YTFRONT-5262] ([5630c2a](https://github.com/ytsaurus/ytsaurus-ui/commit/5630c2a30fbea13ad324673496c7ec58a695610a))
+* **Queries:** show query warnings and informational messages [YTFRONT-6213] ([12f488e](https://github.com/ytsaurus/ytsaurus-ui/commit/12f488e4956974d3a58d9784c83c95564e8c316f))
+* **System:** add data nodes common dashboard [YTFRONT-5947] ([8428a3d](https://github.com/ytsaurus/ytsaurus-ui/commit/8428a3d2172af798bbba4a95a9246a2c2db2e8e9))
+
+
+### Bug Fixes
+
+* **Navigation:** cancel obsolete queue and consumer status requests [YTFRONT-4517] ([0d22057](https://github.com/ytsaurus/ytsaurus-ui/commit/0d220574e12ded178d0457fc8bc16da2f8f77f27))
+* **Navigation:** reset queue and consumer status on context changes [YTFRONT-4517] ([0907d0a](https://github.com/ytsaurus/ytsaurus-ui/commit/0907d0a0706ff6ffcd12ba63b1d5ad46d91b48af))
+* **Scheduling:** accept numeric boolean values in pool attributes [YTFRONT-6195] ([2c2f152](https://github.com/ytsaurus/ytsaurus-ui/commit/2c2f1523d33f3825e6fc35aefbcdd751fb33aefe))
+
 ## [3.40.0](https://github.com/ytsaurus/ytsaurus-ui/compare/ui-v3.39.1...ui-v3.40.0) (2026-12-25)
 
 
