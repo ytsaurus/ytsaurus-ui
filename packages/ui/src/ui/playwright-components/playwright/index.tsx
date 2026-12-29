@@ -1,3 +1,5 @@
+// Register the suggestion service before modules that initialize Monaco's standalone services.
+import 'monaco-editor/editor/contrib/suggest/browser/suggestMemory';
 import '@gravity-ui/uikit/styles/fonts.css';
 import '@gravity-ui/uikit/styles/styles.css';
 

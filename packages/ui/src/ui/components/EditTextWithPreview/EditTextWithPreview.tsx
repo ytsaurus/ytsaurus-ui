@@ -27,6 +27,7 @@ export type EditTextWithPreviewProps = DialogControlProps<
         disabled?: boolean;
 
         editorLang: 'markdown' | 'json';
+        jsonSchema?: object;
         renderPreview: (value?: string) => React.ReactElement;
 
         minHeight?: number;
@@ -47,6 +48,7 @@ export function EditTextWithPreview({
     value: valueProp,
     onChange: onChangeProp,
     editorLang,
+    jsonSchema,
     editorActions,
     className,
     editorTitle = i18n('title_editor'),
@@ -93,6 +95,7 @@ export function EditTextWithPreview({
             <MonacoEditor
                 value={value || ''}
                 language={editorLang}
+                jsonSchema={jsonSchema}
                 className={block('monaco')}
                 onChange={onChange}
                 readOnly={disabled}

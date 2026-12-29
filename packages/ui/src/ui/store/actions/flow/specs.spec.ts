@@ -393,6 +393,19 @@ describe('dynamic specification root editing', () => {
         });
         expect(dispatch).not.toHaveBeenCalled();
     });
+    it('keeps editing available when only schema discovery fails', async () => {
+        jest.mocked(ytApiV4.flowExecute)
+            .mockResolvedValueOnce({spec, version})
+            .mockRejectedValueOnce(new Error('Cannot read the pipeline schema'));
+        const draft = await loadFlowDynamicSpecForEdit(pipelinePath, jest.fn())(
+            jest.fn(),
+            (() => ({
+                features: ['dynamic_spec_patches', 'dynamic_spec_schema'],
+            })) as never,
+            undefined,
+        );
+        expect(draft).toEqual({data: {spec, version}, createPatch: true});
+    });
     it('keeps the legacy read when patches are unsupported', async () => {
         jest.mocked(ytApiV4.getPipelineDynamicSpec).mockResolvedValue({spec, version});
         const draft = await loadFlowDynamicSpecForEdit(pipelinePath, jest.fn())(
