@@ -42,10 +42,13 @@ import Loader from '../../../../components/Loader/Loader';
 import {pathToFileName} from '../../../navigation/helpers/pathToFileName';
 
 import {
+    decodeDynamicSpecText,
     decodeDynamicSpecValue,
     dynamicSpecEdits,
+    dynamicSpecFieldAllowsRemoval,
     dynamicSpecPath,
     encodeDynamicSpecValue,
+    toDynamicSpecPatchChange,
 } from '../../../../utils/flow/dynamic-spec';
 import {type FlowDynamicSpecEditDraft} from '../../../../store/actions/flow/specs';
 import i18n from './i18n';
@@ -256,8 +259,8 @@ export function FlowDynamicSpec({pipeline_path: path}: {pipeline_path: string}) 
                     pipelinePath={path}
                     renderEffective={renderEffective}
                     withSchema={features.includes('dynamic_spec_schema')}
-                    onUpdate={(patch, changes, comment, expected_version) =>
-                        dispatch(
+                    onUpdate={async (patch, changes, comment, expected_version) => {
+                        return dispatch(
                             mutateFlowDynamicSpec({
                                 path,
                                 command: 'patch-pipeline-dynamic-spec',
@@ -268,17 +271,12 @@ export function FlowDynamicSpec({pipeline_path: path}: {pipeline_path: string}) 
                                     ...(changes === undefined
                                         ? {}
                                         : {
-                                              set_changes: changes.map(
-                                                  ({path: changePath, value}) => ({
-                                                      path: dynamicSpecPath(changePath),
-                                                      value,
-                                                  }),
-                                              ),
+                                              set_changes: changes.map(toDynamicSpecPatchChange),
                                           }),
                                 },
                             }),
-                        )
-                    }
+                        );
+                    }}
                     onCancel={(patch, version) =>
                         dispatch(
                             mutateFlowDynamicSpec({
@@ -323,13 +321,24 @@ export function FlowDynamicSpec({pipeline_path: path}: {pipeline_path: string}) 
                         }
                         const spec = encodeDynamicSpecValue(edited, editDraft.data.spec, true);
                         const changes = dynamicSpecEdits(editDraft.data.spec, spec);
-                        if (
-                            changes.some(({path: key, value}) => !key.length || value === undefined)
-                        ) {
-                            throw new Error(i18n('error_deletion-unsupported'));
+                        if (changes.some(({path: key}) => !key.length)) {
+                            throw new Error(i18n('error_root-map-required'));
                         }
                         if (changes.some(({path: key}) => key[0] === 'target_state')) {
                             throw new Error(i18n('error_target-state-readonly'));
+                        }
+                        for (const change of changes) {
+                            if (change.value !== undefined) continue;
+                            if (!editDraft.schema)
+                                throw new Error(i18n('error_removal-schema-unavailable'));
+                            const field = change.path.map(decodeDynamicSpecText);
+                            if (!dynamicSpecFieldAllowsRemoval(editDraft.schema, field)) {
+                                throw new Error(
+                                    i18n('error_field-not-removable', {
+                                        path: dynamicSpecPath(field),
+                                    }),
+                                );
+                            }
                         }
                         if (!changes.length) throw new Error(i18n('context_value-change-required'));
                         return dispatch(
@@ -337,10 +346,7 @@ export function FlowDynamicSpec({pipeline_path: path}: {pipeline_path: string}) 
                                 path: editDraft.path,
                                 command: 'patch-pipeline-dynamic-spec',
                                 body: {
-                                    set_changes: changes.map(({path: key, value}) => ({
-                                        path: dynamicSpecPath(key),
-                                        value,
-                                    })),
+                                    set_changes: changes.map(toDynamicSpecPatchChange),
                                     comment: comment ?? '',
                                     expected_version: editDraft.data.version,
                                 },

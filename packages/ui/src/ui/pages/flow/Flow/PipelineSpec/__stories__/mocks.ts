@@ -66,6 +66,16 @@ export const fourChangesSnapshot: FlowDynamicSpecSnapshot = {
     ],
 };
 
+export const optionalFieldSnapshot = {
+    ...snapshot,
+    effective_spec: {
+        computations: {
+            noop: {batch_duration: 1002, max_rows_per_batch: 2000, max_keys_per_batch: 64},
+        },
+        controller: {limit: 4, stable: 8},
+    },
+};
+
 export const zeroDiffSnapshot: FlowDynamicSpecSnapshot = {
     ...snapshot,
     effective_spec: {computations: {noop: {batch_duration: 1001, max_rows_per_batch: 2000}}},
@@ -185,7 +195,7 @@ export function dynamicSpecHandler(
                 definitions: {
                     '0': {
                         properties: {
-                            desired_partition_count: {type: 'integer'},
+                            desired_partition_count: {type: 'integer', 'x-flow-removable': true},
                         },
                     },
                 },
@@ -211,7 +221,7 @@ export function dynamicSpecHandler(
                         additionalProperties: {
                             type: 'object',
                             properties: {
-                                max_keys_per_batch: {type: 'integer'},
+                                max_keys_per_batch: {type: 'integer', 'x-flow-removable': true},
                                 batch_duration: {type: 'integer'},
                                 max_rows_per_batch: {type: 'integer'},
                             },

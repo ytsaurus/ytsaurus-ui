@@ -561,7 +561,10 @@ export type FlowDynamicSpecSchema = {
     allOf?: FlowDynamicSpecSchema[];
     definitions?: Record<string, FlowDynamicSpecSchema>;
     $ref?: string;
+    'x-flow-removable'?: boolean;
 };
+
+export type FlowDynamicSpecPatchChange = {path: string; value: unknown};
 
 export type FlowDynamicSpecPatch = {
     patch_id: Int64;
@@ -571,7 +574,7 @@ export type FlowDynamicSpecPatch = {
     author?: string | null;
     commit_url?: string | null;
     revision_url?: string | null;
-    changes: Array<{path: string; value: unknown}>;
+    changes: Array<FlowDynamicSpecPatchChange>;
 };
 
 export type FlowDynamicSpecBlame = Record<
@@ -699,7 +702,7 @@ export type FlowExecuteTypes = {
                       expected_version: Int64;
                   }
                 | {
-                      set_changes: Array<{path: string; value: unknown}>;
+                      set_changes: Array<FlowDynamicSpecPatchChange>;
                       comment: string;
                       patch?: Int64;
                       expected_version: Int64;

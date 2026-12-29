@@ -15,6 +15,7 @@ import {
     largePatchSnapshot,
     legacyHandler,
     markdownHandler,
+    optionalFieldSnapshot,
     snapshot,
     unsupportedHandler,
     zeroDiffSnapshot,
@@ -39,6 +40,10 @@ export const Patches: Story = {
 };
 export const FourChanges: Story = {
     parameters: {msw: {handlers: [dynamicSpecHandler(fourChangesSnapshot), markdownHandler]}},
+};
+
+export const OptionalField: Story = {
+    parameters: {msw: {handlers: [dynamicSpecHandler(optionalFieldSnapshot), markdownHandler]}},
 };
 export const ZeroDiff: Story = {
     parameters: {msw: {handlers: [dynamicSpecHandler(zeroDiffSnapshot), markdownHandler]}},
