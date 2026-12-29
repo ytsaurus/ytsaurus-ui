@@ -1,6 +1,6 @@
 import {type ThunkAction} from 'redux-thunk';
 
-import {type FlowExecuteTypes} from '../../../../shared/yt-types';
+import {type FlowExecuteTypes, type Int64} from '../../../../shared/yt-types';
 
 import {type YTError, type YTErrorRaw} from '../../../../@types/types';
 import {type SaveCancellationCb, ytApiV4} from '../../../rum/rum-wrap-api';
@@ -226,6 +226,21 @@ export function loadFlowDynamicSpecForEdit(
               });
         return {data, createPatch};
     };
+}
+
+export function loadPatchCancellationPreview(path: string, patch: Int64, version: Int64) {
+    return ytApiV4.flowExecute<'preview-cancel-pipeline-dynamic-spec-patch'>({
+        parameters: {
+            pipeline_path: path,
+            flow_command: 'preview-cancel-pipeline-dynamic-spec-patch',
+            input_format: 'json',
+            output_format: 'web_json',
+        },
+        data: {
+            patch: {$type: 'int64', $value: String(ypath.getValue(patch))},
+            expected_version: {$type: 'int64', $value: String(ypath.getValue(version))},
+        },
+    });
 }
 
 export type DynamicSpecMutationCommand =

@@ -32,6 +32,7 @@
   "title_reset-patches": "Remove all patches?",
   "title_cancel-patch": "Remove patch?",
   "action_keep-patch": "Keep patch",
+  "context_no-effective-change": "Removing this patch leaves all effective values unchanged.",
   "context_cancel-patch-confirm": "This will remove this patch. Earlier patches and the current base will determine the effective values.",
   "context_cancel-patch": "Remove patch",
   "action_cancel-patch": "Remove",

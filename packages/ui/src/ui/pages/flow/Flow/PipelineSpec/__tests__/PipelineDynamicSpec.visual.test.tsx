@@ -1310,3 +1310,22 @@ for (const theme of ['light', 'dark'] as const) {
         await expectScreenshot({themes: [theme]});
     });
 }
+
+test('PipelineDynamicSpec: preview effective changes before canceling a patch', async ({
+    mount,
+    page,
+    router,
+}) => {
+    await router.use(
+        dynamicSpecHandler(snapshot, ['dynamic_spec_patches', 'dynamic_spec_patch_cancel_preview']),
+    );
+    await mount(<PipelineDynamicSpecStories.CancellationPreview />);
+    await page.getByRole('radio', {name: 'Patches', exact: true}).click();
+    await page.getByRole('button', {name: `Remove ${PATCH_ID}`, exact: true}).click();
+    const dialog = page.getByRole('dialog');
+    await expect(dialog).toContainText('/batch_duration');
+    await expect(dialog).toContainText('2000');
+    await expect(dialog).toContainText('1000');
+    await dialog.getByRole('button', {name: 'Keep patch'}).click();
+    await expect(dialog).toHaveCount(0);
+});

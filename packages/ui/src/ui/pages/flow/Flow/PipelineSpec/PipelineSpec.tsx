@@ -278,6 +278,7 @@ export function FlowDynamicSpec({pipeline_path: path}: {pipeline_path: string}) 
                             }),
                         )
                     }
+                    withCancelPreview={features.includes('dynamic_spec_patch_cancel_preview')}
                     onCancel={(patch, version) =>
                         dispatch(
                             mutateFlowDynamicSpec({

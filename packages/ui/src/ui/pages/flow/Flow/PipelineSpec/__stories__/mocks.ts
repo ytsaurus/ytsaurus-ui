@@ -180,6 +180,13 @@ export function dynamicSpecHandler(
     return http.put('*/api/v4/flow_execute', async ({request}) => {
         const {flow_command} = requestParameters(request);
         if (flow_command === 'get-supported-features') return Response.json(supportedFeatures);
+        if (flow_command === 'preview-cancel-pipeline-dynamic-spec-patch') {
+            return Response.json({
+                version: state.version,
+                before: {batch_duration: 2000},
+                after: {batch_duration: 1000},
+            });
+        }
         if (flow_command === 'get-pipeline-dynamic-spec-patches') {
             return Response.json({version: state.version, patches: state.patches});
         }
