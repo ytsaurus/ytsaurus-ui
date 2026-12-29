@@ -551,6 +551,21 @@ export type TableParams = {
 
 export type Int64 = string | number | {$type: 'int64'; $value: string};
 
+/** JSON Schema returned by the Flow controller for one pipeline. */
+export type FlowDynamicSpecSchema = {
+    type?: string | string[];
+    properties?: Record<string, FlowDynamicSpecSchema>;
+    additionalProperties?: FlowDynamicSpecSchema;
+    items?: FlowDynamicSpecSchema | FlowDynamicSpecSchema[];
+    anyOf?: FlowDynamicSpecSchema[];
+    allOf?: FlowDynamicSpecSchema[];
+    definitions?: Record<string, FlowDynamicSpecSchema>;
+    $ref?: string;
+    'x-flow-removable'?: boolean;
+};
+
+export type FlowDynamicSpecPatchChange = {path: string; value: unknown};
+
 export type FlowDynamicSpecPatch = {
     patch_id: Int64;
     timestamp: string;
@@ -559,7 +574,7 @@ export type FlowDynamicSpecPatch = {
     author?: string | null;
     commit_url?: string | null;
     revision_url?: string | null;
-    changes: Array<{path: string; value: unknown}>;
+    changes: Array<FlowDynamicSpecPatchChange>;
 };
 
 export type FlowDynamicSpecBlame = Record<
@@ -687,7 +702,7 @@ export type FlowExecuteTypes = {
                       expected_version: Int64;
                   }
                 | {
-                      set_changes: Array<{path: string; value: unknown}>;
+                      set_changes: Array<FlowDynamicSpecPatchChange>;
                       comment: string;
                       patch?: Int64;
                       expected_version: Int64;
@@ -714,6 +729,15 @@ export type FlowExecuteTypes = {
         };
         BodyType: {body?: undefined};
         ResponseType: string[];
+    };
+    'get-pipeline-dynamic-spec-schema': {
+        ParamsType: {
+            pipeline_path: string;
+            flow_command: 'get-pipeline-dynamic-spec-schema';
+            output_format: 'json';
+        };
+        BodyType: {body?: undefined};
+        ResponseType: FlowDynamicSpecSchema;
     };
     'get-pipeline-dynamic-spec': {
         ParamsType: {

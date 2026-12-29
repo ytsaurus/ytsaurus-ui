@@ -66,6 +66,16 @@ export const fourChangesSnapshot: FlowDynamicSpecSnapshot = {
     ],
 };
 
+export const optionalFieldSnapshot = {
+    ...snapshot,
+    effective_spec: {
+        computations: {
+            noop: {batch_duration: 1002, max_rows_per_batch: 2000, max_keys_per_batch: 64},
+        },
+        controller: {limit: 4, stable: 8},
+    },
+};
+
 export const zeroDiffSnapshot: FlowDynamicSpecSnapshot = {
     ...snapshot,
     effective_spec: {computations: {noop: {batch_duration: 1001, max_rows_per_batch: 2000}}},
@@ -175,11 +185,51 @@ export function requestParameters(request: Request) {
 
 export function dynamicSpecHandler(
     state: FlowDynamicSpecSnapshot = snapshot,
-    supportedFeatures = ['dynamic_spec_patches'],
+    supportedFeatures = ['dynamic_spec_patches', 'dynamic_spec_schema'],
 ) {
     return http.put('*/api/v4/flow_execute', async ({request}) => {
         const {flow_command} = requestParameters(request);
         if (flow_command === 'get-supported-features') return Response.json(supportedFeatures);
+        if (flow_command === 'get-pipeline-dynamic-spec-schema') {
+            return Response.json({
+                definitions: {
+                    '0': {
+                        properties: {
+                            desired_partition_count: {type: 'integer', 'x-flow-removable': true},
+                        },
+                    },
+                },
+                allOf: [
+                    {
+                        properties: {
+                            computations: {
+                                properties: {
+                                    noop: {
+                                        properties: {
+                                            parameters: {allOf: [{$ref: '#/definitions/0'}]},
+                                        },
+                                    },
+                                },
+                            },
+                        },
+                    },
+                ],
+                type: 'object',
+                properties: {
+                    computations: {
+                        type: 'object',
+                        additionalProperties: {
+                            type: 'object',
+                            properties: {
+                                max_keys_per_batch: {type: 'integer', 'x-flow-removable': true},
+                                batch_duration: {type: 'integer'},
+                                max_rows_per_batch: {type: 'integer'},
+                            },
+                        },
+                    },
+                },
+            });
+        }
         if (flow_command === 'get-pipeline-dynamic-spec-patches') {
             return Response.json({version: state.version, patches: state.patches});
         }
