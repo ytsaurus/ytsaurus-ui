@@ -180,13 +180,6 @@ export function dynamicSpecHandler(
     return http.put('*/api/v4/flow_execute', async ({request}) => {
         const {flow_command} = requestParameters(request);
         if (flow_command === 'get-supported-features') return Response.json(supportedFeatures);
-        if (flow_command === 'preview-cancel-pipeline-dynamic-spec-patch') {
-            return Response.json({
-                version: state.version,
-                before: {batch_duration: 2000, $$$removed_limit: 64, nullable: null},
-                after: {batch_duration: 1000, restored_limit: 128, nullable: 42},
-            });
-        }
         if (flow_command === 'get-pipeline-dynamic-spec-patches') {
             return Response.json({version: state.version, patches: state.patches});
         }
@@ -196,6 +189,13 @@ export function dynamicSpecHandler(
                 version: state.version,
                 spec: view === 'base' ? state.base_spec : state.effective_spec,
                 ...(blame && state.blame ? {blame: state.blame} : {}),
+            });
+        }
+        if (flow_command === 'preview-cancel-pipeline-dynamic-spec-patch') {
+            return Response.json({
+                version: state.version,
+                before: {batch_duration: 2000, $$$removed_limit: 64, nullable: null},
+                after: {batch_duration: 1000, restored_limit: 128, nullable: 42},
             });
         }
         return Response.json({version: state.version});

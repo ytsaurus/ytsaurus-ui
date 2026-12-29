@@ -33,7 +33,7 @@ export function CancelDynamicSpecPatchDialog({
     React.useEffect(() => {
         if (!pipelinePath) return;
         let active = true;
-        loadPatchCancellationPreview(pipelinePath, patch, version)
+        loadPatchCancellationPreview(pipelinePath, {patch, expected_version: version})
             .then(({before, after}) => {
                 if (!active) return;
                 const changes = dynamicSpecEdits(before, after);
