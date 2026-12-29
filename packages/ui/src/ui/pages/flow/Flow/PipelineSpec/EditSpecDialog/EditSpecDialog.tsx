@@ -16,14 +16,16 @@ import './EditSpecDialog.scss';
 
 const block = cn('yt-pipeline-spec');
 
-type FormValues = {
+import {type FlowPatchOwnership} from '../../../../../../shared/yt-types';
+
+type FormValues = FlowPatchOwnership & {
     text: {value?: string};
     path: string;
     force?: boolean;
     comment?: string;
 };
 
-export type SpecEditOptions = {force?: boolean; comment?: string};
+export type SpecEditOptions = FlowPatchOwnership & {force?: boolean; comment?: string};
 
 type Props = {
     name: string;
@@ -38,6 +40,7 @@ type Props = {
     withComment?: boolean;
     requireComment?: boolean;
     allowCommentOnly?: boolean;
+    ownership?: FlowPatchOwnership;
     initialComment?: string;
     title?: string;
     specCaption?: string;
@@ -57,6 +60,7 @@ export function EditSpecDialog({
     requireComment,
     allowCommentOnly,
     initialComment,
+    ownership,
     title,
     specCaption,
 }: Props) {
@@ -69,20 +73,27 @@ export function EditSpecDialog({
         () => ({
             text,
             path,
+            ...(ownership ? {owner: ownership.owner ?? '', issue: ownership.issue ?? ''} : {}),
             ...(requireComment ? {comment: initialComment ?? ''} : {}),
         }),
-        [text, path, requireComment, initialComment],
+        [text, path, requireComment, initialComment, ownership],
     );
 
     const forceHelpUrl = UIFactory.docsUrls['flow:update_static_spec:force'];
-    const updateError = (value: unknown, comment?: string) => {
+    const updateError = (value: unknown, comment?: string, owner?: string, issue?: string) => {
         if (!requireComment) {
             return undefined;
         }
         if (!dynamicSpecHasComment(comment)) {
             return i18n('context_comment-required');
         }
-        if (isEqual_(spec ?? null, value) && (!allowCommentOnly || comment === initialComment)) {
+        if (
+            isEqual_(spec ?? null, value) &&
+            (!allowCommentOnly ||
+                (comment === initialComment &&
+                    (owner ?? '') === (ownership?.owner ?? '') &&
+                    (issue ?? '') === (ownership?.issue ?? '')))
+        ) {
             return i18n(
                 allowCommentOnly
                     ? 'context_patch-change-required'
@@ -106,6 +117,8 @@ export function EditSpecDialog({
                                   const message = updateError(
                                       JSON.parse(values.text.value ?? ''),
                                       values.comment,
+                                      values.owner,
+                                      values.issue,
                                   );
                                   return message ? {comment: message} : undefined;
                               } catch {
@@ -119,14 +132,20 @@ export function EditSpecDialog({
                 }}
                 onAdd={async (f) => {
                     setError(undefined);
-                    const {text: textData, force, comment} = f.getState().values;
+                    const {text: textData, force, comment, owner, issue} = f.getState().values;
                     if (textData.value) {
                         try {
                             const value = JSON.parse(textData.value);
-                            if (updateError(value, comment)) {
+                            if (updateError(value, comment, owner, issue)) {
                                 return Promise.resolve();
                             }
-                            return await onSpecApply(value, {force, comment});
+                            return await onSpecApply(value, {
+                                force,
+                                comment,
+                                ...(ownership
+                                    ? {owner: owner?.trim() ?? '', issue: issue?.trim() ?? ''}
+                                    : {}),
+                            });
                         } catch (e: any) {
                             setError(e);
                             return Promise.reject(e);
@@ -161,6 +180,12 @@ export function EditSpecDialog({
                                   caption: i18n('field_comment'),
                                   type: 'textarea' as const,
                               },
+                          ]
+                        : []),
+                    ...(ownership
+                        ? [
+                              {name: 'owner', caption: i18n('field_owner'), type: 'text' as const},
+                              {name: 'issue', caption: i18n('field_issue'), type: 'text' as const},
                           ]
                         : []),
                     ...(allowForce

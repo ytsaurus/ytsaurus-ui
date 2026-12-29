@@ -14,6 +14,7 @@ import {
     loadFlowDynamicSpec,
     loadFlowDynamicSpecForEdit,
     loadFlowStaticSpec,
+    loadPatchNotificationSettings,
     mutateFlowDynamicSpec,
     updateFlowDynamicSpec,
     updateFlowStaticSpec,
@@ -175,10 +176,14 @@ export function FlowStaticSpec({pipeline_path: path}: {pipeline_path: string}) {
     );
 }
 
+const emptyOwnership = {};
+
 export function FlowDynamicSpec({pipeline_path: path}: {pipeline_path: string}) {
     const dispatch = useDispatch();
 
-    const [view, setView] = React.useState<FlowDynamicSpecView>('effective');
+    const [view, setView] = React.useState<FlowDynamicSpecView>(() =>
+        new URLSearchParams(window.location.search).has('patch') ? 'patches' : 'effective',
+    );
     const loadedView = useSelector(selectFlowDynamicSpecView);
     const loadedPath = useSelector(selectFlowDynamicSpecPath);
     const loadedData = useSelector(selectFlowDynamicSpecData);
@@ -189,6 +194,7 @@ export function FlowDynamicSpec({pipeline_path: path}: {pipeline_path: string}) 
     const error = useSelector(selectFlowDynamicSpecError);
     const firstLoading = useSelector(selectFlowDynamicSpecFirstLoading);
 
+    const loadNotifications = React.useCallback(() => loadPatchNotificationSettings(path), [path]);
     const updateFn = React.useCallback(() => {
         dispatch(loadFlowDynamicSpec(path, view));
     }, [dispatch, path, view]);
@@ -258,7 +264,7 @@ export function FlowDynamicSpec({pipeline_path: path}: {pipeline_path: string}) 
                     settings={settings}
                     pipelinePath={path}
                     renderEffective={renderEffective}
-                    onUpdate={async (patch, changes, comment, expected_version) => {
+                    onUpdate={async (patch, changes, comment, expected_version, ownership) => {
                         return dispatch(
                             mutateFlowDynamicSpec({
                                 path,
@@ -266,6 +272,7 @@ export function FlowDynamicSpec({pipeline_path: path}: {pipeline_path: string}) 
                                 body: {
                                     patch,
                                     comment,
+                                    ...ownership,
                                     expected_version,
                                     ...(changes === undefined
                                         ? {}
@@ -276,6 +283,28 @@ export function FlowDynamicSpec({pipeline_path: path}: {pipeline_path: string}) 
                             }),
                         );
                     }}
+                    withOwnership={features.includes('dynamic_spec_patch_ownership')}
+                    withSchema={features.includes('dynamic_spec_schema')}
+                    onLoadSettings={loadNotifications}
+                    onSaveSettings={(notifications, expected_version) =>
+                        dispatch(
+                            mutateFlowDynamicSpec({
+                                path,
+                                command: 'set-pipeline-patch-notifications',
+                                body: {settings: notifications, expected_version},
+                            }),
+                        )
+                    }
+                    withHistory={features.includes('dynamic_spec_patch_history')}
+                    onRestore={(patch, version) =>
+                        dispatch(
+                            mutateFlowDynamicSpec({
+                                path,
+                                command: 'restore-pipeline-dynamic-spec-patch',
+                                body: {patch, expected_version: version},
+                            }),
+                        )
+                    }
                     onCancel={(patch, version) =>
                         dispatch(
                             mutateFlowDynamicSpec({
@@ -308,8 +337,13 @@ export function FlowDynamicSpec({pipeline_path: path}: {pipeline_path: string}) 
                     settings={settings}
                     withComment={editDraft.createPatch}
                     requireComment={editDraft.createPatch}
+                    ownership={
+                        editDraft.createPatch && features?.includes('dynamic_spec_patch_ownership')
+                            ? emptyOwnership
+                            : undefined
+                    }
                     onClose={() => setEditDraft(undefined)}
-                    onSpecApply={async (edited, {comment}) => {
+                    onSpecApply={async (edited, {comment, ...options}) => {
                         if (!editDraft.createPatch) {
                             return dispatch(
                                 updateFlowDynamicSpec({
@@ -346,6 +380,9 @@ export function FlowDynamicSpec({pipeline_path: path}: {pipeline_path: string}) 
                                 command: 'patch-pipeline-dynamic-spec',
                                 body: {
                                     set_changes: changes.map(toDynamicSpecPatchChange),
+                                    ...(Object.hasOwn(options, 'owner')
+                                        ? {owner: options.owner, issue: options.issue}
+                                        : {}),
                                     comment: comment ?? '',
                                     expected_version: editDraft.data.version,
                                 },

@@ -566,7 +566,16 @@ export type FlowDynamicSpecSchema = {
 
 export type FlowDynamicSpecPatchChange = {path: string; value: unknown};
 
-export type FlowDynamicSpecPatch = {
+export type FlowPatchOwnership = {owner?: string; issue?: string};
+export type FlowPatchNotifications = {
+    publish_changes: boolean;
+    reminder_age_days?: number;
+    recipient?: string;
+    reminder_issue?: string;
+};
+
+export type FlowDynamicSpecPatch = FlowPatchOwnership & {
+    created_at?: string;
     patch_id: Int64;
     timestamp: string;
     comment?: string;
@@ -685,6 +694,26 @@ export type FlowExecuteTypes = {
         BodyType: {body: {patch: Int64; expected_version: Int64}};
         ResponseType: {version: Int64};
     };
+    'restore-pipeline-dynamic-spec-patch': {
+        ParamsType: {
+            flow_command: 'restore-pipeline-dynamic-spec-patch';
+            pipeline_path: string;
+            input_format?: unknown;
+            output_format?: 'web_json';
+        };
+        BodyType: {body: {patch: Int64; expected_version: Int64}};
+        ResponseType: {version: Int64};
+    };
+    'preview-cancel-pipeline-dynamic-spec-patch': {
+        ParamsType: {
+            flow_command: 'preview-cancel-pipeline-dynamic-spec-patch';
+            pipeline_path: string;
+            input_format?: unknown;
+            output_format?: 'web_json';
+        };
+        BodyType: {body: {patch: Int64; expected_version: Int64}};
+        ResponseType: {version: Int64; before: unknown; after: unknown};
+    };
     'patch-pipeline-dynamic-spec': {
         ParamsType: {
             flow_command: 'patch-pipeline-dynamic-spec';
@@ -693,21 +722,23 @@ export type FlowExecuteTypes = {
             output_format?: 'web_json';
         };
         BodyType: {
-            body:
-                | {
-                      set_path: string;
-                      set_value: unknown;
-                      comment: string;
-                      patch?: Int64;
-                      expected_version: Int64;
-                  }
-                | {
-                      set_changes: Array<FlowDynamicSpecPatchChange>;
-                      comment: string;
-                      patch?: Int64;
-                      expected_version: Int64;
-                  }
-                | {patch: Int64; comment: string; expected_version: Int64};
+            body: FlowPatchOwnership &
+                (
+                    | {
+                          set_path: string;
+                          set_value: unknown;
+                          comment: string;
+                          patch?: Int64;
+                          expected_version: Int64;
+                      }
+                    | {
+                          set_changes: Array<FlowDynamicSpecPatchChange>;
+                          comment: string;
+                          patch?: Int64;
+                          expected_version: Int64;
+                      }
+                    | {patch: Int64; comment: string; expected_version: Int64}
+                );
         };
         ResponseType: {version: Int64; patch_id: Int64};
     };
@@ -719,6 +750,25 @@ export type FlowExecuteTypes = {
             output_format?: 'web_json';
         };
         BodyType: {body: {expected_version: Int64}};
+        ResponseType: {version: Int64};
+    };
+    'get-pipeline-patch-notifications': {
+        ParamsType: {
+            pipeline_path: string;
+            flow_command: 'get-pipeline-patch-notifications';
+            output_format?: 'web_json';
+        };
+        BodyType: {body?: undefined};
+        ResponseType: {version: Int64; settings: FlowPatchNotifications | null};
+    };
+    'set-pipeline-patch-notifications': {
+        ParamsType: {
+            pipeline_path: string;
+            flow_command: 'set-pipeline-patch-notifications';
+            input_format?: unknown;
+            output_format?: 'web_json';
+        };
+        BodyType: {body: {expected_version: Int64; settings: FlowPatchNotifications}};
         ResponseType: {version: Int64};
     };
     'get-supported-features': {
@@ -754,7 +804,7 @@ export type FlowExecuteTypes = {
             flow_command: 'get-pipeline-dynamic-spec-patches';
             output_format?: 'web_json';
         };
-        BodyType: {body?: undefined};
+        BodyType: {body?: {canceled?: boolean}};
         ResponseType: {version: Int64; patches: FlowDynamicSpecPatch[]};
     };
     'describe-computation': {

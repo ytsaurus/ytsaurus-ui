@@ -231,7 +231,18 @@ export function dynamicSpecHandler(
             });
         }
         if (flow_command === 'get-pipeline-dynamic-spec-patches') {
-            return Response.json({version: state.version, patches: state.patches});
+            const {canceled} = (await request.json()) as {canceled?: boolean};
+            return Response.json({
+                version: state.version,
+                patches: canceled ? state.patches.slice(-1) : state.patches,
+            });
+        }
+        if (flow_command === 'preview-cancel-pipeline-dynamic-spec-patch') {
+            return Response.json({
+                version: state.version,
+                before: {batch_duration: 2000},
+                after: {batch_duration: 1000},
+            });
         }
         if (flow_command === 'get-pipeline-dynamic-spec') {
             const {view, blame} = (await request.json()) as {view: string; blame?: boolean};

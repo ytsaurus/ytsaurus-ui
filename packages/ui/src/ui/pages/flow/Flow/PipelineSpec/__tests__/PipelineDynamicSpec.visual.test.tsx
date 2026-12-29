@@ -1200,6 +1200,23 @@ for (const [field, draft, closingBraces] of [
     });
 }
 
+test('PipelineDynamicSpec: existing patch editor completes absent user parameters', async ({
+    mount,
+    page,
+    router,
+}) => {
+    await router.use(dynamicSpecHandler());
+    await mount(<PipelineDynamicSpecStories.Patches />);
+    await page.getByRole('radio', {name: 'Patches', exact: true}).click();
+    await page.getByRole('button', {name: `Update ${PATCH_ID}`, exact: true}).click();
+    await replaceEditorContent(page, '{"computations":{"noop":{"parameters":{}}}}');
+    for (let i = 0; i < 4; i++) await page.keyboard.press('ArrowLeft');
+    await page.keyboard.press('Control+Space');
+    await expect(
+        page.locator('.suggest-widget').getByText('desired_partition_count', {exact: true}),
+    ).toBeVisible();
+});
+
 for (const [scenario, features, reads] of [
     ['an older controller', ['dynamic_spec_patches'], []],
     [
@@ -1405,3 +1422,70 @@ for (const theme of ['light', 'dark'] as const) {
         await expectScreenshot({themes: [theme]});
     });
 }
+
+test('PipelineDynamicSpec: preview cancellation and restore a removed patch', async ({
+    mount,
+    page,
+    router,
+}) => {
+    const restored: unknown[] = [];
+    await router.use(
+        http.put('*/api/v4/flow_execute', async ({request}) => {
+            if (requestParameters(request).flow_command !== 'restore-pipeline-dynamic-spec-patch')
+                return;
+            restored.push(await request.json());
+            return Response.json({version: snapshot.version});
+        }),
+        dynamicSpecHandler(snapshot, ['dynamic_spec_patches', 'dynamic_spec_patch_history']),
+    );
+    await mount(<PipelineDynamicSpecStories.PatchHistory />);
+    await page.getByRole('radio', {name: 'Patches', exact: true}).click();
+    await page.getByRole('button', {name: `Remove ${PATCH_ID}`, exact: true}).click();
+    const dialog = page.getByRole('dialog');
+    await expect(dialog).toContainText('/batch_duration');
+    await expect(dialog).toContainText('2000');
+    await expect(dialog).toContainText('1000');
+    await dialog.getByRole('button', {name: 'Keep patch'}).click();
+    await page.getByRole('radio', {name: 'Removed patches', exact: true}).click();
+    await page.getByRole('button', {name: 'Restore patch', exact: true}).click();
+    await dialog.getByRole('button', {name: 'Restore patch', exact: true}).click();
+    await expect
+        .poll(() => restored)
+        .toEqual([{patch: snapshot.patches.at(-1)?.patch_id, expected_version: snapshot.version}]);
+});
+
+test('PipelineDynamicSpec: filter patches by owner and age and open notification settings', async ({
+    mount,
+    page,
+    router,
+}) => {
+    const patches = snapshot.patches.map((patch, index) => ({
+        ...patch,
+        owner: index === 0 ? 'maintainer' : 'oncall',
+        issue: index === 0 ? 'EXAMPLE-101' : 'EXAMPLE-202',
+        created_at: index === 0 ? '2000-01-01T00:00:00Z' : new Date().toISOString(),
+    }));
+    await router.use(
+        http.put('*/api/v4/flow_execute', ({request}) => {
+            if (requestParameters(request).flow_command !== 'get-pipeline-patch-notifications')
+                return;
+            return Response.json({version: snapshot.version, settings: {publish_changes: false}});
+        }),
+        dynamicSpecHandler({...snapshot, patches}, [
+            'dynamic_spec_patches',
+            'dynamic_spec_patch_ownership',
+        ]),
+    );
+    await mount(<PipelineDynamicSpecStories.Patches />);
+    await page.getByRole('radio', {name: 'Patches', exact: true}).click();
+    await expect(page.getByText('EXAMPLE-101', {exact: true})).toBeVisible();
+    await page.getByPlaceholder('Owner', {exact: true}).fill('oncall');
+    await expect(page.getByText('EXAMPLE-101', {exact: true})).toHaveCount(0);
+    await expect(page.getByText('EXAMPLE-202', {exact: true})).toBeVisible();
+    await page.getByPlaceholder('Owner', {exact: true}).fill('');
+    await page.getByPlaceholder('Minimum age in days').fill('10');
+    await expect(page.getByText('EXAMPLE-202', {exact: true})).toHaveCount(0);
+    await expect(page.getByText('EXAMPLE-101', {exact: true})).toBeVisible();
+    await page.getByRole('button', {name: 'Patch notifications'}).click();
+    await expect(page.getByRole('dialog')).toContainText('Reminder recipient');
+});
