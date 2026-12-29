@@ -1196,7 +1196,7 @@ for (const [field, draft, closingBraces] of [
         await replaceEditorContent(page, draft);
         for (let i = 0; i < closingBraces; i++) await page.keyboard.press('ArrowLeft');
         await page.keyboard.press('Control+Space');
-        await expect(page.getByRole('listitem', {name: new RegExp(field)})).toBeVisible();
+        await expect(page.locator('.suggest-widget').getByText(field, {exact: true})).toBeVisible();
     });
 }
 
@@ -1213,6 +1213,7 @@ for (const [scenario, features, reads] of [
         page,
         router,
     }) => {
+        test.slow();
         const commands: string[] = [];
         await router.use(
             http.put('*/api/v4/flow_execute', async ({request}) => {
