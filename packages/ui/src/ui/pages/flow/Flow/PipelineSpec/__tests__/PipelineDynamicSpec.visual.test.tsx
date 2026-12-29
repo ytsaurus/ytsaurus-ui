@@ -1212,7 +1212,9 @@ test('PipelineDynamicSpec: existing patch editor completes absent user parameter
     await replaceEditorContent(page, '{"computations":{"noop":{"parameters":{}}}}');
     for (let i = 0; i < 4; i++) await page.keyboard.press('ArrowLeft');
     await page.keyboard.press('Control+Space');
-    await expect(page.getByRole('listitem', {name: /desired_partition_count/})).toBeVisible();
+    await expect(
+        page.locator('.suggest-widget').getByText('desired_partition_count', {exact: true}),
+    ).toBeVisible();
 });
 
 for (const [scenario, features, reads] of [

@@ -110,13 +110,15 @@ export function CancelDynamicSpecPatchDialog({
                             : i18n('context_cancel-patch-confirm'),
                     },
                 },
-                {
-                    name: 'preview',
-                    type: 'block',
-                    extras: {
-                        children: previewContent,
-                    },
-                },
+                ...(previewContent
+                    ? [
+                          {
+                              name: 'preview',
+                              type: 'block' as const,
+                              extras: {children: previewContent},
+                          },
+                      ]
+                    : []),
                 ...makeErrorFields([error]),
             ]}
         />
