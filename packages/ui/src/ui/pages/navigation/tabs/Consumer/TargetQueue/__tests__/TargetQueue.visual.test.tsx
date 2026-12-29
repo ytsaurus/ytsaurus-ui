@@ -21,11 +21,24 @@ test('TargetQueue: shows an error and switches to a healthy consumer', async ({
     expectScreenshot,
     page,
 }) => {
+    // WebKit retains fallback-font grid widths when Inter loads after mount.
+    await page.evaluate(() => document.fonts.load('14px Inter'));
     await mount(<TargetQueueStories.BrokenNamedConsumer />);
 
-    await test.step('Show the selected consumer error', async () => {
-        await expect(page.getByText('Consumer failed', {exact: true})).toBeVisible();
+    const errorCounter = page.getByText('Errors (1)', {exact: true});
+    const errorDialog = page.getByRole('dialog');
+
+    await test.step('Show the selected consumer diagnostics', async () => {
+        await expect(errorCounter).toBeVisible();
         await expectScreenshot();
+    });
+
+    await test.step('Open and close the consumer error details', async () => {
+        await errorCounter.click();
+
+        await expect(errorDialog.getByText('Consumer failed', {exact: true})).toBeVisible();
+        await errorDialog.press('Escape');
+        await expect(errorDialog).not.toBeVisible();
     });
 
     await test.step('Switch to a healthy consumer and clear the error', async () => {
@@ -34,7 +47,7 @@ test('TargetQueue: shows an error and switches to a healthy consumer', async ({
         await expect(
             page.getByText('test-cluster://home/queues/primary', {exact: true}),
         ).toBeVisible();
-        await expect(page.getByText('Consumer failed', {exact: true})).not.toBeVisible();
+        await expect(errorCounter).not.toBeVisible();
         await page.mouse.move(0, 0);
         await expectScreenshot();
     });
