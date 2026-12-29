@@ -8,10 +8,10 @@ import {
 
 import {
     type DynamicSpecMutation,
-    loadPatchEditorSchema,
     loadFlowDynamicSpec,
     loadFlowDynamicSpecForEdit,
     loadFlowStaticSpec,
+    loadPatchEditorSchema,
     mutateFlowDynamicSpec,
     updateFlowDynamicSpec,
     updateFlowStaticSpec,
