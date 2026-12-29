@@ -24,7 +24,6 @@ export const resultCellSettings = {
     collapseAfterLines: 8,
     getCellValue: ({row, column}) => row[column.name].wireValue,
     getCellType: ({row, column}) => row[column.name].wireType,
-    getCellOptions: ({row, column}) => getResultCellOptions(row[column.name], false),
 } satisfies QueryResultCellSettings<WithIndex<Row>>;
 
 export function getResultCellOptions(cell: Result, hasChart: boolean): QueryResultCellOptions {

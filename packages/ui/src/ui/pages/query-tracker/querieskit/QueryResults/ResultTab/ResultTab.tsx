@@ -15,6 +15,7 @@ import {YQLSchemeTable} from '../../../QueryResultsView/YQLSchemeTable';
 import i18n from '../../../QueryResultsView/i18n';
 import {ResultTabActions} from './ResultTabActions';
 import {adaptResultColumns, resultCellSettings} from './adapters';
+import {useResultCharts} from './useResultCharts';
 
 import './ResultTab.scss';
 
@@ -27,6 +28,7 @@ export const ResultTab = ({queryId, resultIndex, result, engine, onShowPreview}:
     const {results, columns, visibleColumns, transposed, startIndex} =
         useQueryResultTableData(result);
     const {sortOrder} = result.settings;
+    const chartRenderers = useResultCharts();
     const resultColumns = useMemo(() => adaptResultColumns(columns), [columns]);
     const rows = useMemo(
         () => getSortedData(results, resultColumns, sortOrder, startIndex),
@@ -49,6 +51,7 @@ export const ResultTab = ({queryId, resultIndex, result, engine, onShowPreview}:
             <QueryResults
                 className={b()}
                 {...resultCellSettings}
+                {...chartRenderers}
                 maxInlineTextLength={maxFormattedLength}
                 columns={resultColumns}
                 onCellPreview={({row, column, tag}) =>

@@ -1,10 +1,15 @@
 import type {CellChartData} from '@gravity-ui/querieskit/components/CellChart';
 
 import type {Result} from '../../../../../types/query-tracker/queryResult';
+import {getHistogramSeries} from './histogram';
 
-export type GetCellChart = (cell: Result, name: string) => CellChartData | undefined;
+function getCellChart(cell: Result, name: string): CellChartData | undefined {
+    const series = getHistogramSeries(cell, name);
 
-export function createCellChartResolver(getCellChart: GetCellChart) {
+    return series && {type: 'histogram', series};
+}
+
+export function createCellChartResolver() {
     // Both callbacks need the same chart without decoding the wire value twice.
     const charts = new WeakMap<Result, CellChartData | undefined>();
     function getChart(cell: Result, name: string) {

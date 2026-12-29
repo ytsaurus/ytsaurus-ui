@@ -5,7 +5,7 @@ import type {Result} from '../../../../../types/query-tracker/queryResult';
 import {INDEX_COLUMN, type WithIndex} from '../../../QueryResultsView/rowSorting';
 import {LazyCellChart} from './LazyCellChart';
 import {getResultCellOptions} from './adapters';
-import {type GetCellChart, createCellChartResolver} from './getCellChart';
+import {createCellChartResolver} from './getCellChart';
 
 type ResultRow = WithIndex<Record<string, Result>>;
 type ChartRenderers = Pick<
@@ -13,9 +13,9 @@ type ChartRenderers = Pick<
     'getCellOptions' | 'renderCellContent'
 >;
 
-export function useResultCharts(getCellChart: GetCellChart): ChartRenderers {
+export function useResultCharts(): ChartRenderers {
     return useMemo(() => {
-        const getChart = createCellChartResolver(getCellChart);
+        const getChart = createCellChartResolver();
 
         const getCellOptions: ChartRenderers['getCellOptions'] = ({row, column}) => {
             const cell = row[column.name];
@@ -46,5 +46,5 @@ export function useResultCharts(getCellChart: GetCellChart): ChartRenderers {
         };
 
         return {getCellOptions, renderCellContent};
-    }, [getCellChart]);
+    }, []);
 }
