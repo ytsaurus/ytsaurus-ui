@@ -4,7 +4,11 @@ import {type Meta, type StoryObj} from '@storybook/react';
 import {CONSUMER_STATUS_LOAD_SUCCESS} from '../../../../../../constants/navigation/tabs/consumer';
 import {type ConsumerStatusData} from '../../../../../../store/reducers/navigation/tabs/consumer/status';
 import {useDispatch, useSelector} from '../../../../../../store/redux-hooks';
-import {selectConsumerNames} from '../../../../../../store/selectors/navigation/tabs/consumer';
+import {
+    selectConsumerDiagnostics,
+    selectConsumerNames,
+} from '../../../../../../store/selectors/navigation/tabs/consumer';
+import ConsumerMeta from '../../Meta/Meta';
 import TargetQueue from '../TargetQueue';
 
 const namedConsumersData: ConsumerStatusData = {
@@ -23,9 +27,16 @@ const brokenConsumerData: ConsumerStatusData = {
     },
 };
 
-function SeededTargetQueue({consumerData}: {consumerData: ConsumerStatusData}) {
+function SeededTargetQueue({
+    consumerData,
+    showMetadata = false,
+}: {
+    consumerData: ConsumerStatusData;
+    showMetadata?: boolean;
+}) {
     const dispatch = useDispatch();
     const names = useSelector(selectConsumerNames);
+    const diagnostics = useSelector(selectConsumerDiagnostics);
 
     React.useEffect(() => {
         dispatch({type: CONSUMER_STATUS_LOAD_SUCCESS, data: consumerData});
@@ -34,6 +45,7 @@ function SeededTargetQueue({consumerData}: {consumerData: ConsumerStatusData}) {
     return names ? (
         <div style={{width: 560}}>
             <TargetQueue />
+            {showMetadata && <ConsumerMeta {...diagnostics} loading={false} />}
         </div>
     ) : null;
 }
@@ -50,5 +62,5 @@ type Story = StoryObj<typeof SeededTargetQueue>;
 export const NamedConsumers: Story = {};
 
 export const BrokenNamedConsumer: Story = {
-    args: {consumerData: brokenConsumerData},
+    args: {consumerData: brokenConsumerData, showMetadata: true},
 };
