@@ -9,6 +9,8 @@ import {dynamicSpecEdits, dynamicSpecPath} from '../../../../../../utils/flow/dy
 import {Yson} from '../../../../../../components/Yson/Yson';
 import Loader from '../../../../../../components/Loader/Loader';
 
+import unipika from '../../../../../../common/thor/unipika';
+
 import i18n from '../../i18n';
 
 type Props = {
@@ -48,7 +50,7 @@ export function CancelDynamicSpecPatchDialog({
                         const field = dynamicSpecPath(path);
                         const prior = previous.get(field);
                         return {
-                            path: field,
+                            path: dynamicSpecPath(path.map((key) => unipika.unescapeKeyValue(key))),
                             ...(prior === undefined ? {} : {before: prior}),
                             ...(value === undefined ? {} : {after: value}),
                         };
