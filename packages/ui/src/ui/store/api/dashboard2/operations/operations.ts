@@ -193,14 +193,14 @@ export async function fetchOperations(args: OperationsQueryArgs, api: BaseQueryA
 
         if (authorType === 'custom') {
             const requests = createCustomAuthorRequests(authors, limit, operationState, pool);
-            response = await ytApiV3Id.executeBatch<DashboardOperationsResponse>(
+            response = await ytApiV3Id.executeBatch<DashboardOperationsResponse[]>(
                 YTApiId.operationsDashboard,
                 {
                     requests,
                 },
             );
         } else {
-            response = await ytApiV3Id.executeBatch<DashboardOperationsResponse>(
+            response = await ytApiV3Id.executeBatch<DashboardOperationsResponse[]>(
                 YTApiId.operationsDashboard,
                 {
                     requests: [

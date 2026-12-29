@@ -1,3 +1,4 @@
+import {type BatchSubRequest, type CypressNodeRaw} from '../../../../shared/yt-types';
 import {getClustersAndPaths} from './getClusterAndPath';
 import {type QueryEngine} from '../../../../shared/constants/engines';
 import {YT} from '../../../config/yt-config';
@@ -5,7 +6,6 @@ import ypath from '../../../common/thor/ypath';
 import {YTApiId, ytApiV3Id} from '../../../rum/rum-wrap-api';
 import {getClusterProxy} from '../../../store/selectors/global';
 import {JSONSerializer} from '../../../common/yt-api';
-import {type BatchSubRequest} from '../../../../shared/yt-types';
 
 export const loadTableData = async (query: string, engine: QueryEngine) => {
     const tablePaths = getClustersAndPaths(query, engine);
@@ -33,7 +33,9 @@ export const loadTableData = async (query: string, engine: QueryEngine) => {
         });
     });
 
-    const tableSchemas = await ytApiV3Id.executeBatch(YTApiId.navigationGetPath, {
+    const tableSchemas = await ytApiV3Id.executeBatch<
+        Array<CypressNodeRaw<Record<string, unknown>, Array<{name: string}>>>
+    >(YTApiId.navigationGetPath, {
         parameters: {requests},
     });
 

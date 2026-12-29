@@ -1,3 +1,4 @@
+import {type TabletBundleResponse} from '../../../utils/components/tablet-cells/types';
 import {type ThunkAction} from 'redux-thunk';
 
 import forEach_ from 'lodash/forEach';
@@ -30,7 +31,11 @@ import {
     selectTabletsDefaultMemoryConfiguration,
 } from '../../../store/selectors/tablet_cell_bundles';
 import {type OrchidBundlesData} from '../../../store/reducers/tablet_cell_bundles';
-import {type BatchResults, type BatchSubRequest} from '../../../../shared/yt-types';
+import {
+    type BatchResults,
+    type BatchResultsItem,
+    type BatchSubRequest,
+} from '../../../../shared/yt-types';
 
 type TabletCellBundleEditorThunkAction = ThunkAction<
     any,
@@ -80,11 +85,15 @@ export function fetchTabletCellBundleEditor(bundleName: string): TabletCellBundl
 
         return wrapApiPromiseByToaster(
             ytApiV3Id
-                .executeBatch(YTApiId.tabletCellBundlesEditData, {requests})
+                .executeBatch<[TabletBundleResponse] | [TabletBundleResponse, OrchidBundlesData]>(
+                    YTApiId.tabletCellBundlesEditData,
+                    {requests},
+                )
                 .then((results) => {
                     const bundleControllerIsUnavailable =
                         toEdit.enable_bundle_controller &&
-                        results[2]?.error?.code === yt.codes.NODE_DOES_NOT_EXIST;
+                        (results as BatchResultsItem[])[2]?.error?.code ===
+                            yt.codes.NODE_DOES_NOT_EXIST;
                     const error = getBatchError(
                         bundleControllerIsUnavailable ? [results[0]] : results,
                         i18n('alert_get-bundle-edit-data-error'),
@@ -103,7 +112,7 @@ export function fetchTabletCellBundleEditor(bundleName: string): TabletCellBundl
         )
             .then((results) => {
                 const [{output: data}, {output: bundleControllerData} = {output: undefined}] =
-                    results as BatchResults<[unknown, OrchidBundlesData]>;
+                    results;
 
                 let bundleData = toEdit;
 
@@ -153,7 +162,13 @@ export function fetchTabletCellBundleEditor(bundleName: string): TabletCellBundl
                 ];
                 const errors = [];
                 wrapApiPromiseByToaster(
-                    ytApiV3Id.executeBatch(YTApiId.tabletCellBundlesInstancesDetails, {
+                    ytApiV3Id.executeBatch<
+                        Array<
+                            BatchResults<
+                                [string, BundleControllerInstanceDetails['tablet_static_memory']?]
+                            >
+                        >
+                    >(YTApiId.tabletCellBundlesInstancesDetails, {
                         requests: map_(requestGroups, (item) => {
                             return makeBatchSubRequest('execute_batch', {requests: item});
                         }),
@@ -176,7 +191,7 @@ export function fetchTabletCellBundleEditor(bundleName: string): TabletCellBundl
                             const [
                                 {output: nanny_service},
                                 {output: tablet_static_memory} = {output: undefined},
-                            ] = output;
+                            ] = output!;
                             instanceDetailsMap[keys[index]] = {
                                 nanny_service,
                                 tablet_static_memory,

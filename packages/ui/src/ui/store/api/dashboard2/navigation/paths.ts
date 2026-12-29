@@ -46,7 +46,7 @@ export async function fetchPaths(args: FetchPathsArgs, _api: BaseQueryApi) {
 
         const paths = type === 'last_visited' ? lastVisitedPaths : favouritePaths;
 
-        const response = await ytApiV3.executeBatch<DashboardNavigationResponse>({
+        const response = await ytApiV3.executeBatch<DashboardNavigationResponse[]>({
             parameters: {
                 requests: makePathsAttributesRequests(map_(paths, (item) => item?.path)),
             },

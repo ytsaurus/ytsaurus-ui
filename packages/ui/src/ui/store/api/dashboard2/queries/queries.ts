@@ -26,7 +26,7 @@ const makeRequests = (args: ListQueriesParams[]) =>
 
 export async function fetchQuerieslist({requests}: FetchQueriesArgs) {
     try {
-        const response = await ytApiV4Id.executeBatch<QueriesListResponse>(
+        const response = await ytApiV4Id.executeBatch<QueriesListResponse[]>(
             YTApiId.queriesDashboard,
             {
                 requests: makeRequests(requests),

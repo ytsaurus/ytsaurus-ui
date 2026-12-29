@@ -16,7 +16,7 @@ export function validateExportPeriod(period?: {value?: number; error?: string}) 
 
 export async function validateExportDirectory(path: string) {
     try {
-        const res = await ytApiV3.executeBatch({
+        const res = await ytApiV3.executeBatch<[{type: string}]>({
             parameters: {
                 requests: [
                     {

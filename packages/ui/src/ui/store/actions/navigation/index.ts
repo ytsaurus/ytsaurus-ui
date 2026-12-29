@@ -81,7 +81,9 @@ export function updateView(
         return id
             .fetch(
                 YTApiId.navigationAttributes,
-                ytApiV3Id.executeBatch(YTApiId.navigationAttributes, {
+                ytApiV3Id.executeBatch<
+                    [Record<string, unknown> & {account: {$value: string}; type: {$value: string}}]
+                >(YTApiId.navigationAttributes, {
                     parameters: {
                         requests: [
                             {

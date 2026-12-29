@@ -61,7 +61,7 @@ export function loadTabletErrorsCount(options: LoadTabletErrorOptions): TabletEr
     const {path} = options;
     return (dispatch) => {
         return wrapApiPromiseByToaster(
-            ytApiV3Id.executeBatch(YTApiId.navigationTypeDynamic, {
+            ytApiV3Id.executeBatch<[string, boolean]>(YTApiId.navigationTypeDynamic, {
                 parameters: {
                     requests: [
                         {
@@ -122,18 +122,21 @@ function loadTabletErrorsCountOfReplicatedTable({
 }: LoadTabletErrorOptions): TabletErrorsThunkAction {
     return (dispatch) => {
         return wrapApiPromiseByToaster(
-            ytApiV3Id.executeBatch<number>(YTApiId.navigationTabletErrorsCountReplicatedTable, {
-                requests: [
-                    {
-                        command: 'get',
-                        parameters: {
-                            path: `${path}/@replicas/@error_count`,
+            ytApiV3Id.executeBatch<[number, number]>(
+                YTApiId.navigationTabletErrorsCountReplicatedTable,
+                {
+                    requests: [
+                        {
+                            command: 'get',
+                            parameters: {
+                                path: `${path}/@replicas/@error_count`,
+                            },
                         },
-                    },
-                    {command: 'get', parameters: {path: `${path}/@tablet_error_count`}},
-                ],
-                cancellation: saveCancelTokenSource,
-            }),
+                        {command: 'get', parameters: {path: `${path}/@tablet_error_count`}},
+                    ],
+                    cancellation: saveCancelTokenSource,
+                },
+            ),
             {
                 toasterName: 'tablet_errors_count',
                 skipSuccessToast: true,

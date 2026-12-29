@@ -99,7 +99,7 @@ export type DashboardAccountsResponse = {
 export async function fetchAccounts(args: AccountsWidgetArgs) {
     try {
         const {accountsList, medium} = args;
-        const response = await ytApiV3.executeBatch<DashboardAccountsResponse>({
+        const response = await ytApiV3.executeBatch<DashboardAccountsResponse[]>({
             parameters: {
                 requests: map_(accountsList, (account) => ({
                     command: 'get' as const,

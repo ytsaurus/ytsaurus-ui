@@ -52,9 +52,15 @@ export interface SchedulingEphemeralState {
 }
 
 export interface TreeResources {
-    resource_usage?: unknown;
-    resource_limits?: unknown;
-    resource_distribution_info?: Record<string, unknown>;
+    resource_usage?: Record<string, number>;
+    resource_limits?: Record<string, number>;
+    resource_distribution_info?: {
+        undistributed_resources?: Record<string, number>;
+        distributed_burst_guarantee_resources?: Record<string, number>;
+        undistributed_burst_guarantee_resources?: Record<string, number>;
+        distributed_resource_flow?: Record<string, number>;
+        undistributed_resource_flow?: Record<string, number>;
+    };
     config?: {
         main_resource?: 'cpu' | 'gpu' | 'user_slots' | 'memory';
     };

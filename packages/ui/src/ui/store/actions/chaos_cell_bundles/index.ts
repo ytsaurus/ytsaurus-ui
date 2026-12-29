@@ -1,3 +1,7 @@
+import {
+    type TabletBundleResponse,
+    type TabletCellResponse,
+} from '../../../utils/components/tablet-cells/types';
 import {type ThunkAction} from 'redux-thunk';
 
 import {getBatchError} from '../../../../shared/utils/error';
@@ -54,8 +58,11 @@ export function fetchChaosBundles(): ChaosBundlesThunkAction {
         ];
 
         return ytApiV3Id
-            .executeBatch(YTApiId.chaosCellBundles, {requests})
-            .then((results: Array<any>) => {
+            .executeBatch<[TabletCellResponse[], Record<string, TabletBundleResponse>]>(
+                YTApiId.chaosCellBundles,
+                {requests},
+            )
+            .then((results) => {
                 const [{output: cells}, {output: bundles}] = results;
                 const error = getBatchError(results, 'Tablet cell bundles cannot be loaded');
                 if (error) {

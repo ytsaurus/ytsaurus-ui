@@ -1,3 +1,7 @@
+import {
+    type TabletBundleResponse,
+    type TabletCellResponse,
+} from '../../../utils/components/tablet-cells/types';
 import {type ThunkAction} from 'redux-thunk';
 import map_ from 'lodash/map';
 import reduce_ from 'lodash/reduce';
@@ -106,11 +110,14 @@ export function fetchTabletsBundles(): TabletsBundlesThunkAction {
         cancelHelper.removeAllRequests();
 
         return ytApiV3Id
-            .executeBatch(YTApiId.tabletCellBundles, {
-                parameters: {requests},
-                cancellation: cancelHelper.saveCancelToken,
-            })
-            .then((results: Array<any>) => {
+            .executeBatch<[boolean, TabletCellResponse[], Record<string, TabletBundleResponse>]>(
+                YTApiId.tabletCellBundles,
+                {
+                    parameters: {requests},
+                    cancellation: cancelHelper.saveCancelToken,
+                },
+            )
+            .then((results) => {
                 const [{output: isBundleControllerSupported}, ...rest] = results;
 
                 const [{output: cells}, {output: bundles}] = rest;
@@ -185,7 +192,7 @@ export function fetchWritePermissions(
         });
         return wrapApiPromiseByToaster(
             ytApiV3Id
-                .executeBatch(YTApiId.tabletBundlesCheckWrite, {
+                .executeBatch<CheckPermissionResult[]>(YTApiId.tabletBundlesCheckWrite, {
                     parameters: {requests},
                     cancellation: cancelHelper.saveCancelToken,
                 })

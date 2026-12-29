@@ -19,9 +19,15 @@ import {YTApiId, ytApiV3Id} from '../../../rum/rum-wrap-api';
 import {USE_SUPRESS_SYNC} from '../../../../shared/constants';
 import {type AxiosError} from 'axios';
 import {type Dispatch} from 'redux';
-import {type BatchSubRequest} from '../../../../shared/yt-types';
 import {
+    type BatchSubRequest,
+    type CypressNode,
+    type CypressNodeRaw,
+} from '../../../../shared/yt-types';
+import {
+    type MasterAddress,
     type MasterAlert,
+    type MasterDataItem,
     type MasterDataItemInfo,
     type MastersConfigResponse,
     type MastersGroup,
@@ -36,6 +42,9 @@ export const FETCH_MASTER_DATA = createActionTypes('MASTER_DATA');
 export const SET_MASTER_ALERTS = 'SET_MASTER_ALERTS';
 
 const {NODE_DOES_NOT_EXIST} = YTErrors;
+
+type MasterMap = Record<string, CypressNode<MasterAddress['attributes'], unknown>>;
+type MasterDiscoveryMap = CypressNodeRaw<MasterAddress['attributes'], MasterMap>;
 
 async function loadMastersConfig(): Promise<[MastersConfigResponse, MasterAlert[]]> {
     const requests = [
@@ -95,7 +104,16 @@ async function loadMastersConfig(): Promise<[MastersConfigResponse, MasterAlert[
         discoveryServersResult,
         queueAgentsResult,
         alertsResult,
-    ] = await ytApiV3Id.executeBatch(YTApiId.systemMastersConfig, {requests});
+    ] = await ytApiV3Id.executeBatch<
+        [
+            MasterMap,
+            Record<string, MasterMap>,
+            MasterDiscoveryMap,
+            MasterDiscoveryMap,
+            MasterDiscoveryMap,
+            MasterAlert[],
+        ]
+    >(YTApiId.systemMastersConfig, {requests});
 
     const batchError = getBatchError(
         [primaryMasterResult, secondaryMastersResult],
@@ -124,7 +142,7 @@ async function loadMastersConfig(): Promise<[MastersConfigResponse, MasterAlert[
         throw queueAgentsError;
     }
 
-    const alerts = alertsResult.output ? (alertsResult.output as MasterAlert[]) : [];
+    const alerts = alertsResult.output ? alertsResult.output : [];
     const [timestamp_path] = [...Object.keys(ypath.getValue(timestampProvidersResult.output))];
     const primaryMasterPaths = [...Object.keys(ypath.getValue(primaryMasterResult.output))];
 
@@ -149,9 +167,12 @@ async function loadMastersConfig(): Promise<[MastersConfigResponse, MasterAlert[
     });
 
     const [timestampProviderCellTag, ...primaryMasterCellTagResponse] =
-        await ytApiV3Id.executeBatch(YTApiId.systemMastersConfig, {
-            requests: [...timestamp_tag_cell_requests, ...tag_cell_requests],
-        });
+        await ytApiV3Id.executeBatch<[{cell_id: string}, ...string[]]>(
+            YTApiId.systemMastersConfig,
+            {
+                requests: [...timestamp_tag_cell_requests, ...tag_cell_requests],
+            },
+        );
 
     const {
         results: [masterCellId],
@@ -165,8 +186,8 @@ async function loadMastersConfig(): Promise<[MastersConfigResponse, MasterAlert[
         throw primaryMasterCellTagError;
     }
 
-    const primaryMaster = primaryMasterResult.output;
-    const secondaryMasters = secondaryMastersResult.output;
+    const primaryMaster = primaryMasterResult.output!;
+    const secondaryMasters = secondaryMastersResult.output!;
 
     const timestampProvierCellId = ypath.getValue(timestampProviderCellTag.output)?.cell_id;
     const timestampProviders = !timestampProvidersResult.output
@@ -243,12 +264,15 @@ async function loadMastersConfig(): Promise<[MastersConfigResponse, MasterAlert[
     );
 
     let discoveryServersStatuses: Record<string, 'offline' | 'online'> = {};
-    let queueAgentsStatuses: Record<string, any> = {};
+    let queueAgentsStatuses: Record<string, 'offline' | 'active' | 'standby'> = {};
 
     try {
-        const results = await ytApiV3Id.executeBatch(YTApiId.systemMastersConfigDiscoveryServer, {
-            requests: [...discoveryRequests, ...queueAgentsStateRequests],
-        });
+        const results = await ytApiV3Id.executeBatch<Array<Record<string, unknown> | boolean>>(
+            YTApiId.systemMastersConfigDiscoveryServer,
+            {
+                requests: [...discoveryRequests, ...queueAgentsStateRequests],
+            },
+        );
 
         const discoveryResults = results.slice(0, discoveryRequests.length);
         const queueAgentsStateResults = results.slice(
@@ -264,17 +288,20 @@ async function loadMastersConfig(): Promise<[MastersConfigResponse, MasterAlert[
             },
             {} as {[address: string]: 'offline' | 'online'},
         );
-        queueAgentsStatuses = reduce_(
+        queueAgentsStatuses = reduce_<
+            (typeof queueAgentsStateResults)[number],
+            typeof queueAgentsStatuses
+        >(
             queueAgentsStateResults,
             (acc, item, key) => {
-                let status = 'offline';
+                let status: 'offline' | 'active' | 'standby' = 'offline';
                 if (typeof item.output !== 'undefined') {
                     status = item.output ? 'active' : 'standby';
                 }
                 acc[queueAgentsStateRequests[key].address] = status;
                 return acc;
             },
-            {} as {[address: string]: string},
+            {},
         );
     } catch {}
 
@@ -353,7 +380,7 @@ export const getStateForHost = async (
         },
     ];
 
-    const [result] = await ytApiV3Id.executeBatch<{state: 'leading' | 'following'}>(
+    const [result] = await ytApiV3Id.executeBatch<[{state: 'leading' | 'following'}]>(
         YTApiId.systemMasters,
         {
             requests: masterDataRequests,
@@ -385,7 +412,7 @@ export function loadMasters() {
 
             loadHydra(masterDataRequests, masterInfo, 'providers', config.timestampProviders);
 
-            const data = await ytApiV3Id.executeBatch(YTApiId.systemMasters, {
+            const data = await ytApiV3Id.executeBatch<MasterDataItem[]>(YTApiId.systemMasters, {
                 requests: masterDataRequests,
             });
 
@@ -446,7 +473,7 @@ export const changeMaintenance = ({
     maintenance: boolean;
     message: string;
 }) =>
-    ytApiV3Id.executeBatch(YTApiId.systemMastersMaintenance, {
+    ytApiV3Id.executeBatch<[unknown, unknown]>(YTApiId.systemMastersMaintenance, {
         requests: [
             {
                 command: 'set',

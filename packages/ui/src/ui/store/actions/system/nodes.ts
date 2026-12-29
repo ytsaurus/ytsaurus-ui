@@ -86,9 +86,9 @@ export function loadSystemNodes(
         ];
 
         return ytApiV3Id
-            .executeBatch(YTApiId.systemNodes, {requests})
+            .executeBatch<[string[], ...SystemNodeInfo[][]]>(YTApiId.systemNodes, {requests})
             .then((data) => {
-                const {error, results} = splitBatchResults<string | Array<SystemNodeInfo>>(
+                const {error, results} = splitBatchResults(
                     data,
                     i18n('alert_failed-to-get-system-nodes'),
                 );
@@ -96,12 +96,9 @@ export function loadSystemNodes(
                     throw error;
                 }
 
-                const [rackNames, ...nodesByType] = results as [
-                    _first: Array<string>,
-                    ..._rest: Array<Array<SystemNodeInfo>>,
-                ];
+                const [rackNames, ...nodesByType] = results;
 
-                const nodes = nodesByType.reduce((acc, items) => {
+                const nodes = nodesByType.reduce<SystemNodeInfo[]>((acc, items) => {
                     return acc.concat(items);
                 }, []);
 

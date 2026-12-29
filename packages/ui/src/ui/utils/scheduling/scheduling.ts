@@ -1,3 +1,7 @@
+import {
+    type PoolCypressTree,
+    type PoolCypressTreeOutput,
+} from '../../store/reducers/scheduling/expanded-pools';
 import find_ from 'lodash/find';
 import indexOf_ from 'lodash/indexOf';
 import isEmpty_ from 'lodash/isEmpty';
@@ -74,20 +78,20 @@ export function computePoolPath(pool: {name: string; parent?: string}, pools: Ar
 }
 
 /* eslint-disable prefer-const */
-export function flattenAttributes(obj: any) {
-    const toReturn: any = {};
-    const object = ypath.getValue(obj);
+export function flattenAttributes(obj: PoolCypressTreeOutput | undefined) {
+    const toReturn: Record<string, PoolCypressTreeOutput> = {};
+    const object: PoolCypressTree | null | undefined = ypath.getValue(obj);
 
     for (let i in object) {
         if (!Object.hasOwnProperty.call(object, i)) {
             continue;
         }
 
-        const innerObject = ypath.getValue(object[i]);
+        const innerObject: PoolCypressTree | null = ypath.getValue(object[i]);
         if (
             typeof innerObject === 'object' &&
             !Object.is(innerObject, null) &&
-            Object.keys(innerObject).length > 0
+            Object.keys(innerObject!).length > 0
         ) {
             toReturn[i] = object[i];
 

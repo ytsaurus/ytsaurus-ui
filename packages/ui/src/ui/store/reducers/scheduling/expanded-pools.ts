@@ -13,9 +13,33 @@ import {
     type OperationInfo,
     type PoolInfo,
 } from '../../../store/selectors/scheduling/scheduling-pools';
-import {type CypressNode} from '../../../../shared/yt-types';
+import {type CypressNode, type CypressNodeRaw} from '../../../../shared/yt-types';
 
-export type PoolCypressData = CypressNode<Record<string, unknown>, string>;
+type PoolCypressAttributes = {
+    weight?: number;
+    max_operation_count?: number;
+    max_running_operation_count?: number;
+    resource_limits?: Record<string, number>;
+    strong_guarantee_resources?: Record<string, number>;
+    integral_guarantees?: {
+        guarantee_type?: string;
+        burst_guarantee_resources?: Record<string, number>;
+        resource_flow?: Record<string, number>;
+    };
+    fifo_sort_parameters?: string[];
+    forbid_immediate_operations?: boolean;
+    create_ephemeral_subpools?: boolean;
+    abc_object_type?: string;
+    ephemeral_subpool_config?: unknown;
+};
+
+export type PoolCypressData = CypressNode<PoolCypressAttributes, string>;
+
+export interface PoolCypressTree {
+    [name: string]: PoolCypressTreeOutput;
+}
+
+export type PoolCypressTreeOutput = CypressNodeRaw<PoolCypressAttributes, PoolCypressTree | null>;
 
 export type ExpandedPoolInfo = {parentPoolPath: string; isEphemeral?: boolean};
 
@@ -26,7 +50,7 @@ export interface ExpandedPoolsState {
 
     rawPools: Record<string, PoolInfo>;
     rawOperations: Record<string, OperationInfo>;
-    flattenCypressData: Record<string, PoolCypressData>;
+    flattenCypressData: Record<string, PoolCypressData | PoolCypressTreeOutput>;
     expandedPoolsTree: string;
 
     /**

@@ -1,3 +1,4 @@
+import {type CypressNodeRaw} from '../../../../../shared/yt-types';
 import React from 'react';
 import {type Action} from 'redux';
 
@@ -84,8 +85,11 @@ export function tableSortModalLoadColumns(
             };
         });
         return ytApiV3Id
-            .executeBatch(YTApiId.navigationTableSortLoadColumns, {requests})
-            .then((results: Array<any>) => {
+            .executeBatch<Array<CypressNodeRaw<Record<string, unknown>, Array<{name: string}>>>>(
+                YTApiId.navigationTableSortLoadColumns,
+                {requests},
+            )
+            .then((results) => {
                 const error = getBatchError(results, i18n('alert_columns-load-error'));
                 if (error) {
                     dispatch(setModalPartial({error}));

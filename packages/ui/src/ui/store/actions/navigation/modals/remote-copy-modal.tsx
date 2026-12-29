@@ -33,9 +33,11 @@ export function showRemoteCopyModal(paths: Array<string>): RemoteCopyThunkAction
         });
 
         return wrapApiPromiseByToaster(
-            ytApiV3.executeBatch<WithAttrs<{compression_codec?: string; erasure_codec?: string}>>({
-                requests,
-            }),
+            ytApiV3.executeBatch<WithAttrs<{compression_codec?: string; erasure_codec?: string}>[]>(
+                {
+                    requests,
+                },
+            ),
             {
                 toasterName: 'remoteCopyAttributes',
                 skipSuccessToast: true,

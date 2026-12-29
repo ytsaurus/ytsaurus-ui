@@ -4,7 +4,7 @@ import forEach_ from 'lodash/forEach';
 import ypath from '@ytsaurus/interface-helpers/lib/ypath';
 
 import {type YTError, type YTErrorRaw} from '../../@types/types';
-import {type BatchResultsItem} from '../yt-types';
+import {type BatchResults, type BatchResultsItem} from '../yt-types';
 
 export function createErrorFromData<T extends object>(data: T): Error & T {
     return Object.assign(new Error(), data);
@@ -30,12 +30,29 @@ export class UIBatchError implements YTError {
     }
 }
 
-export function getBatchError<T = unknown>(
-    batchResults: Array<BatchResultsItem<T>>,
+export function getBatchError(
+    batchResults: Array<BatchResultsItem>,
     message: string,
 ): YTError | undefined {
     return splitBatchResults(batchResults, new UIBatchError(message)).error;
 }
+
+type SplitBatchTupleResults<T extends unknown[]> = Omit<
+    SplitedBatchResults<T[number]>,
+    'error' | 'results'
+> &
+    ({error: undefined; results: T} | {error: YTError; results: Array<T[number]>});
+
+// Ignored errors remove entries even when error is undefined; only the no-ignore overload preserves tuples.
+export function splitBatchResults<T extends unknown[]>(
+    batchResults: BatchResults<T>,
+    inputError: string | UIBatchError,
+): SplitBatchTupleResults<T>;
+export function splitBatchResults<T = unknown>(
+    batchResults: Array<BatchResultsItem<T>>,
+    inputError: string | UIBatchError,
+    options?: {ignoreErrorCodes?: Array<number>},
+): SplitedBatchResults<T>;
 
 export function splitBatchResults<T = unknown>(
     batchResults: Array<BatchResultsItem<T>>,

@@ -222,10 +222,12 @@ export interface MasterAddress {
     host: string;
     physicalHost?: string;
     attributes: {
-        native_cell_tag: number;
-        annotations: unknown;
+        native_cell_tag?: number;
+        annotations?: {physical_host?: string};
+        maintenance?: boolean;
+        maintenance_message?: string;
     };
-    state?: 'online' | 'offline' | 'unknown';
+    state?: 'online' | 'offline' | 'unknown' | 'active' | 'standby';
 }
 
 export interface MastersGroup {

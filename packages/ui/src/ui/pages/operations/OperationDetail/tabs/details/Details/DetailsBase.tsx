@@ -9,6 +9,7 @@ import {Flex, Switch} from '@gravity-ui/uikit';
 import {type AlertInfo} from '../../../../../../components/AlertEvents/AlertEvents';
 import {
     type AlertEvent,
+    type OperationDetailState,
     type RuntimeItem,
 } from '../../../../../../store/reducers/operations/detail';
 import {type DetailedOperationSelector} from '../../../../selectors';
@@ -38,12 +39,7 @@ type ReduxProps = {
     intermediateResources?: unknown;
     cluster: string;
     operation: DetailedOperationSelector;
-    treeConfigs:
-        | {
-              tree: string;
-              config: {main_resource?: 'gpu'; resource_limits?: Record<string, number>};
-          }[]
-        | undefined;
+    treeConfigs: OperationDetailState['treeConfigs'];
 };
 
 export class DetailsBase extends Component<ReduxProps> {

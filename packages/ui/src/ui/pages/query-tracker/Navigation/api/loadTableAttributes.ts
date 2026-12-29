@@ -5,7 +5,10 @@ import {getClusterProxy} from '../../../../store/selectors/global';
 import {type BatchSubRequest, type ClusterConfig} from '../../../../../shared/yt-types';
 import {toaster} from '../../../../utils/toaster';
 
-export const loadTableAttributes = async (path: string, clusterConfig: ClusterConfig) => {
+export const loadTableAttributes = async (
+    path: string,
+    clusterConfig: ClusterConfig,
+): Promise<{schema?: {$value?: Array<{name: string}>}}> => {
     const setup = {
         proxy: getClusterProxy(clusterConfig),
         JSONSerializer,
@@ -27,7 +30,9 @@ export const loadTableAttributes = async (path: string, clusterConfig: ClusterCo
     ];
 
     try {
-        const results = await ytApiV3Id.executeBatch(YTApiId.navigationGetPath, {
+        const results = await ytApiV3Id.executeBatch<
+            [Record<string, unknown>, {$value: Array<{name: string}>}]
+        >(YTApiId.navigationGetPath, {
             parameters: {requests},
             setup,
         });

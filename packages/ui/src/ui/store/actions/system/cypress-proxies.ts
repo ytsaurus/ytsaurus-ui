@@ -1,3 +1,4 @@
+import {type WithAttrs} from '../../../utils/cypress-attributes';
 import {type ThunkAction, type UnknownAction} from '@reduxjs/toolkit';
 
 import {Toaster} from '@gravity-ui/uikit';
@@ -25,7 +26,9 @@ type CypressProxiesThunkAction<T = void> = ThunkAction<
     UnknownAction
 >;
 
-function extractCypressProxy(data: object): Array<RoleGroupItemInfo> {
+function extractCypressProxy(
+    data: Record<string, WithAttrs<{banned?: boolean; state?: string}>> | undefined,
+): Array<RoleGroupItemInfo> {
     const cypressProxies = ypath.getValue(data);
     const result = [];
     for (const proxy in cypressProxies) {
@@ -52,18 +55,21 @@ export function loadSystemCypressProxies(): CypressProxiesThunkAction<
         dispatch(fetchCypressProxiesRequest());
 
         return ytApiV3Id
-            .executeBatch(YTApiId.systemCypressProxies, {
-                requests: [
-                    {
-                        command: 'get',
-                        parameters: {
-                            path: '//sys/cypress_proxies',
-                            attributes: ['banned', 'state'],
-                            ...USE_SUPRESS_SYNC,
+            .executeBatch<[Record<string, WithAttrs<{banned?: boolean; state?: string}>>]>(
+                YTApiId.systemCypressProxies,
+                {
+                    requests: [
+                        {
+                            command: 'get',
+                            parameters: {
+                                path: '//sys/cypress_proxies',
+                                attributes: ['banned', 'state'],
+                                ...USE_SUPRESS_SYNC,
+                            },
                         },
-                    },
-                ],
-            })
+                    ],
+                },
+            )
             .then((result) => {
                 const error = getBatchError(result, i18n('alert_failed-to-load-cypress-proxies'));
                 if (error) {

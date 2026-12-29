@@ -387,17 +387,17 @@ export function requestQueries(
     return async (_dispatch, getState) => {
         const state = getState();
         const {stage} = selectQueryTrackerRequestOptions(state);
-        const requests: BatchSubRequest[] = ids.map((query_id) => ({
-            command: 'get_query',
+        const requests = ids.map((query_id) => ({
+            command: 'get_query' as const,
             parameters: {stage, ...makeGetQueryParams(query_id)},
         }));
-        const resp = (await ytApiV4Id.executeBatch(YTApiId.getQuery, {
+        const resp = await ytApiV4Id.executeBatch<QueryItem[]>(YTApiId.getQuery, {
             parameters: {
                 requests,
                 output_format: 'json',
             },
             setup: {...getQTApiSetup(), JSONSerializer},
-        })) as unknown as {results: BatchResultsItem<QueryItem>[]};
+        });
 
         const extracted = extractBatchV4Values(resp, requests);
         const {results} = splitBatchResults(
@@ -436,7 +436,7 @@ export function getQueryResultMetaList(
             command: 'get_query_result',
             parameters: {stage, query_id, result_index: ind},
         }));
-        const {results} = await ytApiV4Id.executeBatch<QueryResultMeta>(YTApiId.getQueryResults, {
+        const {results} = await ytApiV4Id.executeBatch<QueryResultMeta[]>(YTApiId.getQueryResults, {
             parameters: {
                 requests,
                 output_format: 'json',

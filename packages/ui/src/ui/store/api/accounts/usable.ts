@@ -11,7 +11,7 @@ export async function fetchUsable(_args: {cluster: string}, api: BaseQueryApi) {
     try {
         const state = api.getState() as RootState;
         const username = selectCurrentUserName(state);
-        const response = await ytApiV3Id.executeBatch<string[]>(YTApiId.usableAccounts, {
+        const response = await ytApiV3Id.executeBatch<[string[]]>(YTApiId.usableAccounts, {
             parameters: {
                 requests: [
                     {

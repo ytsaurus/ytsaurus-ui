@@ -24,7 +24,7 @@ export interface GetAnnotationResponse {
 const annotationQuery = async (args: {cluster: string; path: string}) => {
     const {path} = args;
     try {
-        const response = await ytApiV3Id.executeBatch<GetAnnotationResponse>(
+        const response = await ytApiV3Id.executeBatch<[GetAnnotationResponse]>(
             YTApiId.navigationGetAnnotationExternal,
             {
                 parameters: {

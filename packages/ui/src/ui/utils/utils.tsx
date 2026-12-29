@@ -26,7 +26,11 @@ import {LOADING_STATUS} from '../constants';
 import {type ErrorInfo} from '../store/reducers/modals/errors';
 import {showErrorModal} from '../store/actions/modals/errors';
 import {type LocationParameters} from '../store/location';
-import {type BatchResultsItem} from '../../shared/yt-types';
+import {
+    type BatchResults,
+    type BatchResultsItem,
+    type BatchSubRequest,
+} from '../../shared/yt-types';
 
 import {isCancelled} from './cancel-helper';
 import {YTErrors} from '../rum/constants';
@@ -40,10 +44,18 @@ const COMMANDS_V4_WITH_VALUE: Record<string, boolean> = {
     exists: true,
 };
 
-export function extractBatchV4Values<V, T extends {value?: V}>(
-    data: {
-        results?: Array<BatchResultsItem<T | V>>;
-    },
+type BatchV4Value<T, C> = C extends 'get' | 'list' | 'exists'
+    ? T extends {value: infer V}
+        ? V
+        : unknown
+    : T;
+
+export function extractBatchV4Values<T extends unknown[], C extends BatchSubRequest['command']>(
+    data: {results: BatchResults<T>},
+    requests: Array<{command: C}>,
+): {results: BatchResults<{[K in keyof T]: BatchV4Value<T[K], C>}>};
+export function extractBatchV4Values(
+    data: {results?: BatchResults<unknown[]>},
     requests: Array<{command: string}>,
 ) {
     const {results, ...rest} = data;
@@ -58,7 +70,7 @@ export function extractBatchV4Values<V, T extends {value?: V}>(
               const {output, ...itemRest} = itemData;
               return {
                   ...itemRest,
-                  ...(hasValue ? {output: (output as any).value} : {output}),
+                  ...(hasValue ? {output: (output as {value: unknown}).value} : {output}),
               };
           });
 

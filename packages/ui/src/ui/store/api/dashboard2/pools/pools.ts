@@ -52,7 +52,7 @@ export async function fetchPools(args: PoolsQueryArgs) {
         const {customList, favouriteList, type} = args;
         const queries =
             type === 'favourite' ? (favouriteList || []).map(parseStringToTreePool) : customList;
-        const response = await ytApiV3.executeBatch<DashboardPoolsResponse>({
+        const response = await ytApiV3.executeBatch<DashboardPoolsResponse[]>({
             parameters: {
                 requests: map_(queries, ({tree, pool}) => ({
                     command: 'get' as const,

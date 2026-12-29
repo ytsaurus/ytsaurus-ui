@@ -70,7 +70,10 @@ export interface OperationDetailState {
         | undefined
         | Array<{
               tree: string;
-              config: {main_resource?: 'gpu'; resource_limits?: Record<string, number>};
+              config: {
+                  main_resource?: 'cpu' | 'gpu' | 'user_slots' | 'memory';
+                  resource_limits?: Record<string, number>;
+              };
           }>;
 }
 
