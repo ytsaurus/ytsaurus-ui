@@ -551,6 +551,18 @@ export type TableParams = {
 
 export type Int64 = string | number | {$type: 'int64'; $value: string};
 
+/** JSON Schema returned by the Flow controller for one pipeline. */
+export type FlowDynamicSpecSchema = {
+    type?: string | string[];
+    properties?: Record<string, FlowDynamicSpecSchema>;
+    additionalProperties?: FlowDynamicSpecSchema;
+    items?: FlowDynamicSpecSchema | FlowDynamicSpecSchema[];
+    anyOf?: FlowDynamicSpecSchema[];
+    allOf?: FlowDynamicSpecSchema[];
+    definitions?: Record<string, FlowDynamicSpecSchema>;
+    $ref?: string;
+};
+
 export type FlowDynamicSpecPatch = {
     patch_id: Int64;
     timestamp: string;
@@ -714,6 +726,15 @@ export type FlowExecuteTypes = {
         };
         BodyType: {body?: undefined};
         ResponseType: string[];
+    };
+    'get-pipeline-dynamic-spec-schema': {
+        ParamsType: {
+            pipeline_path: string;
+            flow_command: 'get-pipeline-dynamic-spec-schema';
+            output_format: 'json';
+        };
+        BodyType: {body?: undefined};
+        ResponseType: FlowDynamicSpecSchema;
     };
     'get-pipeline-dynamic-spec': {
         ParamsType: {
