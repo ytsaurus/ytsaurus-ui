@@ -58,7 +58,7 @@ export function formatResults(
     }
 }
 
-const maxFormattedLength = 10000;
+export const maxFormattedLength = 10000;
 
 export function prepareFormattedValue(
     value: unknown,
@@ -111,6 +111,8 @@ export function prepareFormattedValue(
     }
     return {
         ...fullValue,
+        wireValue: value,
+        wireType: type,
         $formattedValue,
         $fullFormattedValue,
         $rawValue,

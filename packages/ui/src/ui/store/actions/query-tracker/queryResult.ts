@@ -132,14 +132,10 @@ export function loadQueryResult(
             await dispatch(waitForFontFamilies(null));
             const typeMap = selectPrimitiveTypesMap(getState());
             const scheme = (ypath.getValue(meta?.schema) as QueryResultMetaScheme[]) || [];
-            const columns =
-                scheme.map(({name, type_v3}) => {
-                    return {
-                        name,
-                        type: getSchemaDateType(parseV3Type(type_v3 as Type, typeMap)),
-                        displayName: name,
-                    };
-                }) || [];
+            const columns = scheme.map(({name, type_v3}) => {
+                const yqlType = parseV3Type(type_v3 as Type, typeMap);
+                return {name, yqlType, type: getSchemaDateType(yqlType), displayName: name};
+            });
 
             const settings = selectQueryResultGlobalSettings();
             const result = await wrapApiPromiseByToaster(

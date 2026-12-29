@@ -86,7 +86,7 @@ type Props = {
 };
 
 const emptyArray: any[] = [];
-export function useYqlTableColumns({
+function useYqlTableColumns({
     header,
     sortable,
     defaultNumberAlign,
