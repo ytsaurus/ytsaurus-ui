@@ -285,6 +285,24 @@ describe('root dynamic spec diff', () => {
 });
 
 describe('dynamic spec removal schema', () => {
+    it('resets a field under a computation whose name starts with a dollar', () => {
+        const [change] = dynamicSpecEdits(
+            {computations: {$$worker: {limit: 64}}},
+            {computations: {$$worker: {}}},
+        );
+        const schema = {
+            properties: {
+                computations: {
+                    properties: {$worker: {properties: {limit: {'x-flow-removable': true}}}},
+                },
+            },
+        };
+        expect(dynamicSpecFieldAllowsRemoval(schema, change.path)).toBe(true);
+        expect(toDynamicSpecPatchChange(change)).toEqual({
+            path: '/computations/$worker/limit',
+            value: null,
+        });
+    });
     it('combines dictionary fields and the registered parameters for each computation', () => {
         const removable = {'x-flow-removable': true};
         const schema = {
