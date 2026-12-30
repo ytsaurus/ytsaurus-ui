@@ -1,4 +1,7 @@
-import type {QueryResultCellSettings} from '@gravity-ui/querieskit/components/QueryResultsTable';
+import type {
+    QueryResultCellOptions,
+    QueryResultCellSettings,
+} from '@gravity-ui/querieskit/components/QueryResultsTable';
 import type {QueryResultColumn, Result} from '../../../../../types/query-tracker/queryResult';
 import {unquote} from '../../../../../utils/string';
 import {type WithIndex, getCellSortValue} from '../../../QueryResultsView/rowSorting';
@@ -21,12 +24,20 @@ export const resultCellSettings = {
     collapseAfterLines: 8,
     getCellValue: ({row, column}) => row[column.name].wireValue,
     getCellType: ({row, column}) => row[column.name].wireType,
-    getCellOptions: ({row, column}) => {
-        const cell = row[column.name];
-        // YT copies the link text (or href) rather than the serialized tagged value.
-        if (cell.$tag === 'url') {
-            return {copyText: unquote(cell.$rawValue)};
-        }
-        return {};
-    },
+    getCellOptions: ({row, column}) => getResultCellOptions(row[column.name], false),
 } satisfies QueryResultCellSettings<WithIndex<Row>>;
+
+export function getResultCellOptions(cell: Result, hasChart: boolean): QueryResultCellOptions {
+    if (hasChart) {
+        // Only the loading fallback needs a short preview. QueriesKit copies the full wire value.
+        return {
+            formatterSettings: {maxListSize: 5, maxStringSize: 100},
+            isIncomplete: false,
+            disableTextExpansion: true,
+        };
+    }
+
+    return {
+        copyText: cell.$tag === 'url' ? unquote(cell.$rawValue) : undefined,
+    };
+}
