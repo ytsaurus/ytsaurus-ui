@@ -1,5 +1,3 @@
-import {type BatchResultsItem} from './../../../../../shared/yt-types.d';
-
 import map_ from 'lodash/map';
 import filter_ from 'lodash/filter';
 import find_ from 'lodash/find';
@@ -90,12 +88,11 @@ type BundlesResponse = {
 export type DashboardBundlesResponse = TabletCellsResponse | BundlesResponse;
 
 async function fetchBundles(items: ServicesItem[], cluster: string) {
-    const bundlesResponse = await ytApiV3Id.executeBatch<DashboardBundlesResponse>(
-        YTApiId.tabletCellBundles,
-        {
-            parameters: {requests: bundlesRequests(items)},
-        },
-    );
+    const bundlesResponse = await ytApiV3Id.executeBatch<
+        [TabletCellsResponse, ...BundlesResponse[]]
+    >(YTApiId.tabletCellBundles, {
+        parameters: {requests: bundlesRequests(items)},
+    });
 
     const [cells, ...bundles] = bundlesResponse;
 
@@ -135,7 +132,7 @@ async function fetchBundles(items: ServicesItem[], cluster: string) {
             config = makeServiceConfig(instances, memory, cpu);
         } else {
             const cellsCount =
-                (cells as BatchResultsItem<TabletCellsResponse>)?.output?.filter?.(
+                cells?.output?.filter?.(
                     (cell) =>
                         (ypath.getAttributes(cell) as TabletCellInfo)?.tablet_cell_bundle ===
                         items?.[idx]?.item,

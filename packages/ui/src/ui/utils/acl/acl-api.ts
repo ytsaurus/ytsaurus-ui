@@ -94,7 +94,7 @@ export function internalAclWithTypes(items: Array<ACE>) {
         return {command: 'get' as const, parameters: {path: `//sys/groups/${group}/@name`}};
     });
 
-    return ytApiV3.executeBatch<string>({requests}).then((data) => {
+    return ytApiV3.executeBatch<string[]>({requests}).then((data) => {
         const {results} = splitBatchResults(data, 'Failed to fetch acl group names');
         const groups = new Set(results);
         return map_(items, (item) => {
@@ -133,14 +133,14 @@ export const getCombinedAcl = ({
     const isPrincipalAcl = aclAttr === 'principal_acl';
 
     return ytApiV3
-        .executeBatch<string>({
+        .executeBatch<[ACE[], ACE[], number]>({
             requests: [
                 {command: 'get', parameters: {path: sysPath + '/@effective_acl'}},
                 {command: 'get', parameters: {path: sysPath + `/@${aclAttr}`}},
                 {command: 'get', parameters: {path: sysPath + '/@revision'}},
             ],
         })
-        .then((results: Array<any>) => {
+        .then((results) => {
             const error = getBatchError(results, 'Failed to load combined acl list');
             if (error) {
                 throw error;
@@ -159,7 +159,7 @@ export const getCombinedAcl = ({
                           inherited: true,
                           ...e_item,
                       }))),
-                ...(acl as any[]).map((a_item, index) => ({
+                ...acl!.map((a_item, index) => ({
                     aclIndex: index,
                     revision,
                     ...a_item,
@@ -213,8 +213,8 @@ export function checkPermissions(
     const requests = map_(arr, makeCheckPermissionBatchSubRequestUI);
 
     return ytApiV3Id
-        .executeBatch(ytApiId ?? YTApiId.checkPermissions, {requests})
-        .then((data: Array<BatchResultsItem<CheckPermissionResult>>) => {
+        .executeBatch<CheckPermissionResult[]>(ytApiId ?? YTApiId.checkPermissions, {requests})
+        .then((data) => {
             const {error, results} = splitBatchResults(data, 'Failed to check permissions');
             if (error) {
                 return Promise.reject(error);

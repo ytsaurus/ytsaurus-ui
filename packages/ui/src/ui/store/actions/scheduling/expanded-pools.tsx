@@ -9,7 +9,9 @@ import {UIBatchError, getBatchError, splitBatchResults} from '../../../../shared
 import {
     type ExpandedPoolInfo,
     type ExpandedPoolsAction,
+    type ExpandedPoolsState,
     type PoolCypressData,
+    type PoolCypressTreeOutput,
 } from '../../reducers/scheduling/expanded-pools';
 
 import {YTApiId, ytApiV3Id} from '../../../rum/rum-wrap-api';
@@ -35,10 +37,11 @@ import {
 } from '../../selectors/scheduling/expanded-pools';
 import {EMPTY_OBJECT} from '../../../constants/empty';
 import {
+    type OperationInfo,
     type PoolInfo,
     selectSchedulingPoolsMapByName,
 } from '../../selectors/scheduling/scheduling-pools';
-import {type BatchSubRequest} from '../../../../shared/yt-types';
+import {type BatchResults, type BatchSubRequest} from '../../../../shared/yt-types';
 import {type SchedulingAction} from '../../../store/reducers/scheduling/scheduling';
 import CancelHelper, {isCancelled} from '../../../utils/cancel-helper';
 import {flattenAttributes} from '../../../utils/scheduling/scheduling';
@@ -125,7 +128,7 @@ export function loadExpandedPools(tree: string): ExpandedPoolsThunkAction {
             return dispatch(loadExpandedOperationsAndPools(tree));
         } else {
             return ytApiV3Id
-                .executeBatch<{full_path: string; is_ephemeral?: boolean}>(
+                .executeBatch<[{full_path: string; is_ephemeral?: boolean}]>(
                     YTApiId.schedulingPoolFullPath,
                     {
                         requests: [
@@ -241,13 +244,16 @@ function loadExpandedOperationsAndPools(tree: string): ExpandedPoolsThunkAction 
         dispatch({type: SCHEDULING_EXPANDED_POOLS_REQUEST});
         return Promise.all([
             operationsRequests.length
-                ? ytApiV3Id.executeBatch(YTApiId.schedulingLoadOperationsPerPool, {
-                      parameters: {requests: operationsRequests},
-                      cancellation: cancelHelper.saveCancelToken,
-                  })
+                ? ytApiV3Id.executeBatch<Record<string, OperationInfo>[]>(
+                      YTApiId.schedulingLoadOperationsPerPool,
+                      {
+                          parameters: {requests: operationsRequests},
+                          cancellation: cancelHelper.saveCancelToken,
+                      },
+                  )
                 : Promise.resolve([]),
 
-            ytApiV3Id.executeBatch(
+            ytApiV3Id.executeBatch<[Record<string, PoolInfo>] | PoolInfo[]>(
                 loadAllPools ? YTApiId.schedulingLoadPoolsAll : YTApiId.schedulingLoadPoolsPerPool,
                 {
                     parameters: {requests: poolsRequests},
@@ -256,16 +262,22 @@ function loadExpandedOperationsAndPools(tree: string): ExpandedPoolsThunkAction 
             ),
             loadAllPools
                 ? Promise.resolve([])
-                : ytApiV3Id.executeBatch(YTApiId.schedulingLoadChildrenPerPool, {
-                      parameters: {requests: poolsChildrenRequests},
-                      cancellation: cancelHelper.saveCancelToken,
-                  }),
+                : ytApiV3Id.executeBatch<Record<string, PoolInfo>[]>(
+                      YTApiId.schedulingLoadChildrenPerPool,
+                      {
+                          parameters: {requests: poolsChildrenRequests},
+                          cancellation: cancelHelper.saveCancelToken,
+                      },
+                  ),
             !poolsCypressDataRequests.length
                 ? Promise.resolve([])
-                : ytApiV3Id.executeBatch(YTApiId.schedulingLoadCypressDataPerPool, {
-                      parameters: {requests: poolsCypressDataRequests},
-                      cancellation: cancelHelper.saveCancelToken,
-                  }),
+                : ytApiV3Id.executeBatch<PoolCypressTreeOutput[] | PoolCypressData[][]>(
+                      YTApiId.schedulingLoadCypressDataPerPool,
+                      {
+                          parameters: {requests: poolsCypressDataRequests},
+                          cancellation: cancelHelper.saveCancelToken,
+                      },
+                  ),
         ])
             .then(([operationsResults, poolsResults, poolsChildrenResults, poolsCypressData]) => {
                 const error = new UIBatchError('Failed to load expanded pools');
@@ -274,7 +286,7 @@ function loadExpandedOperationsAndPools(tree: string): ExpandedPoolsThunkAction 
                     error,
                     USE_IGNORE_NODE_DOES_NOT_EXIST,
                 );
-                const rawOperations = reduce_(
+                const rawOperations: Record<string, OperationInfo> = reduce_(
                     operations,
                     (acc, data) => {
                         return Object.assign(acc, data);
@@ -288,11 +300,12 @@ function loadExpandedOperationsAndPools(tree: string): ExpandedPoolsThunkAction 
                 });
 
                 const rawPools: Record<string, PoolInfo> = {};
-                const cypressData: Record<string, PoolCypressData> = {};
+                const cypressData: ExpandedPoolsState['flattenCypressData'] = {};
 
+                // loadAllPools determines both request shapes; narrow their union in the matching branch.
                 if (loadAllPools) {
                     const {results: pools} = splitBatchResults<Record<string, PoolInfo>>(
-                        poolsResults,
+                        poolsResults as BatchResults<[Record<string, PoolInfo>]>,
                         error,
                     );
                     const [value = {}] = pools ?? [];
@@ -300,7 +313,10 @@ function loadExpandedOperationsAndPools(tree: string): ExpandedPoolsThunkAction 
 
                     const {
                         results: [data],
-                    } = splitBatchResults(poolsCypressData, error);
+                    } = splitBatchResults(
+                        poolsCypressData as BatchResults<PoolCypressTreeOutput[]>,
+                        error,
+                    );
                     Object.assign(cypressData, flattenAttributes(data));
                 } else {
                     const {
@@ -308,7 +324,7 @@ function loadExpandedOperationsAndPools(tree: string): ExpandedPoolsThunkAction 
                         resultIndices,
                         errorIgnoredIndices: poolsReqeustsIgnored,
                     } = splitBatchResults<PoolInfo>(
-                        poolsResults,
+                        poolsResults as BatchResults<PoolInfo[]>,
                         error,
                         USE_IGNORE_NODE_DOES_NOT_EXIST,
                     );
@@ -333,7 +349,7 @@ function loadExpandedOperationsAndPools(tree: string): ExpandedPoolsThunkAction 
                         results: cypressDataChildrenPerPool,
                         errorIgnoredIndices: poolsCypressDataRequestsIgnored,
                     } = splitBatchResults<Array<PoolCypressData>>(
-                        poolsCypressData,
+                        poolsCypressData as BatchResults<PoolCypressData[][]>,
                         error,
                         USE_IGNORE_NODE_DOES_NOT_EXIST,
                     );

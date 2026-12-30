@@ -69,14 +69,9 @@ export type AnnotateWithTypes<T extends Object> = T extends undefined
         ? {[K in keyof T]: AnnotateWithTypes<T[K]>}
         : {$type: string; $value: unknown};
 
-export type BatchResults<T extends Array<any>> = [...BatchFirst<T>, ...BatchRest<T>];
-
-export type BatchFirst<T extends Array<any>> = T extends [first: infer F, ...rest: any]
-    ? [BatchResultsItem<F>]
-    : [];
-export type BatchRest<T extends Array<any>> = T extends [first: any, ...rest: infer R]
-    ? BatchResults<R>
-    : [];
+export type BatchResults<T extends unknown[]> = {
+    [K in keyof T]: BatchResultsItem<T[K]>;
+};
 
 export interface BatchResultsItem<T = unknown> {
     error?: YTError;
@@ -381,8 +376,8 @@ export interface ListJobsResponse {
     controller_agent_job_count: number;
     cypress_job_count: number;
     errors: Array<YTError>;
-    type_coutns: Record<string, number | undefined>;
-    state_counts: Record<string, number | undefined>;
+    type_counts: Record<string, number>;
+    state_counts: Record<string, number>;
 
     jobs: Array<ListJobsItem>;
 }
@@ -477,7 +472,6 @@ export type BatchSubRequest =
     | SubRequest<'exists', PathParams>
     | SubRequest<'copy' | 'move', CopyMoveParams>
     | SubRequest<'merge', MergeParams>
-    | SubRequest<'execute_batch', ExecuteBatchParams>
     | SubRequest<'check_permission_by_acl', CheckAclParams>
     | SubRequest<'get_query', GetQueryParams>
     | SubRequest<'get_query_result', GetQueryResultParams>

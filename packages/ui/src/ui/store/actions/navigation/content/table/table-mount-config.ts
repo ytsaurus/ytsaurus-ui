@@ -16,7 +16,7 @@ export function fetchTableMountConfig(path: string): TableMountConfigThunkAction
         dispatch({type: TABLE_MOUNT_CONFIG.REQUEST});
 
         return ytApiV3Id
-            .executeBatch(YTApiId.navigationTableMountConfig, {
+            .executeBatch<[Record<string, unknown>]>(YTApiId.navigationTableMountConfig, {
                 parameters: {
                     requests: [{command: 'get', parameters: {path: `${path}/@mount_config`}}],
                 },

@@ -31,7 +31,7 @@ import {
     type UpdateFilterData,
 } from '../../../store/reducers/operations/jobs/jobs';
 import {type OldSortState} from '../../../types';
-import {type ListJobsParameters} from '../../../../shared/yt-types';
+import {type ListJobsParameters, type ListJobsResponse} from '../../../../shared/yt-types';
 import {type KeysByType} from '../../../../@types/types';
 import {type TablesSortOrderAction} from '../../../store/reducers/tables';
 import {selectJobsOperationIncarnationsFilter} from '../../../store/selectors/operations/jobs';
@@ -257,7 +257,7 @@ export function getJobs(): JobsListThunkAction {
         const clusterConfig = selectCurrentClusterConfig(state);
 
         return ytApiV3Id
-            .executeBatch(YTApiId.operationGetJobs, {
+            .executeBatch<[ListJobsResponse]>(YTApiId.operationGetJobs, {
                 parameters: {requests},
                 cancellation: getJobsCanceler.removeAllAndSave,
             })
@@ -266,7 +266,7 @@ export function getJobs(): JobsListThunkAction {
                     return Promise.reject(jobs.error);
                 }
 
-                const {jobs: items, errors, state_counts, type_counts} = jobs.output;
+                const {jobs: items, errors, state_counts, type_counts} = jobs.output!;
 
                 dispatch({
                     type: GET_JOBS.SUCCESS,

@@ -75,7 +75,10 @@ export function ActiveAccountBundleControllerUpdater() {
         ];
 
         const [{output: alerts} = {output: []}, ...rest] = await wrapApiPromiseByToaster(
-            ytApiV3Id.executeBatch(YTApiId.tabletBundleControllerState, {requests}),
+            ytApiV3Id.executeBatch<[OrchidBundlesData['alerts'], ...number[]]>(
+                YTApiId.tabletBundleControllerState,
+                {requests},
+            ),
             {
                 toasterName: 'active-bundle-controller-status',
                 skipSuccessToast: true,
@@ -83,7 +86,7 @@ export function ActiveAccountBundleControllerUpdater() {
                     bundle: activeBundle,
                 }),
             },
-        ).catch(() => []);
+        ).catch((): [] => []);
 
         const inProgressCount = reduce_(
             rest,

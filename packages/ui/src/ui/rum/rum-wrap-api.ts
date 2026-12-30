@@ -7,7 +7,7 @@ import yt from '@ytsaurus/javascript-wrapper/lib/yt';
 import {YT_API_REQUEST_ID_HEADER} from '../../shared/constants';
 import {
     type AlterReplicationCardParams,
-    type BatchResultsItem,
+    type BatchResults,
     type BatchSubRequest,
     type CheckPermissionParams,
     type CheckPermissionResponse,
@@ -50,9 +50,9 @@ import {type FIX_MY_TYPE, type ValueOf} from '../types';
 export {YTApiId};
 
 interface YTApiV3 {
-    executeBatch<T = any>(
+    executeBatch<T extends unknown[] = unknown[]>(
         ...args: ApiMethodParameters<BatchParameters>
-    ): Promise<Array<BatchResultsItem<T>>>;
+    ): Promise<BatchResults<T>>;
     set(...args: ApiMethodParameters<PathParams>): Promise<void>;
     get<Value = any>(...args: ApiMethodParameters<GetParams>): Promise<Value>;
     list<Value = any>(...args: ApiMethodParameters<GetParams>): Promise<Value>;
@@ -112,10 +112,10 @@ type YTApiV3WithId = {
         (id: YTApiIdType, ...args: Parameters<YTApiV3OmitT[K]>): ReturnType<YTApiV3OmitT[K]>;
     };
 } & {
-    executeBatch<T = any>(
+    executeBatch<T extends unknown[] = unknown[]>(
         id: YTApiIdType,
         ...args: ApiMethodParameters<BatchParameters>
-    ): Promise<Array<BatchResultsItem<T>>>;
+    ): Promise<BatchResults<T>>;
     get<Value = any>(id: YTApiIdType, ...args: ApiMethodParameters<GetParams>): Promise<Value>;
     list<Value = any>(id: YTApiIdType, ...args: ApiMethodParameters<GetParams>): Promise<Value>;
     selectRows<RowDataT extends Record<string, unknown>>(
@@ -125,9 +125,9 @@ type YTApiV3WithId = {
 };
 
 type YTApiV4 = {
-    executeBatch<T = any>(
+    executeBatch<T extends unknown[] = unknown[]>(
         ...args: ApiMethodParameters<BatchParameters>
-    ): Promise<{results: Array<BatchResultsItem<T>>}>;
+    ): Promise<{results: BatchResults<T>}>;
     get<Value = any>(...args: ApiMethodParameters<GetParams>): Promise<{value: Value}>;
     list<Value = any>(...args: ApiMethodParameters<GetParams>): Promise<{value: Value}>;
     exists(...args: ApiMethodParameters<PathParams>): Promise<{value: boolean}>;
@@ -198,10 +198,10 @@ type YTApiV4WithId = {
         (id: YTApiIdType, ...args: Parameters<YTApiV4OmitT[K]>): ReturnType<YTApiV4OmitT[K]>;
     };
 } & {
-    executeBatch<T = any>(
+    executeBatch<T extends unknown[] = unknown[]>(
         id: YTApiIdType,
         ...args: ApiMethodParameters<BatchParameters>
-    ): Promise<{results: Array<BatchResultsItem<T>>}>;
+    ): Promise<{results: BatchResults<T>}>;
     get<Value = any>(
         id: YTApiIdType,
         ...args: ApiMethodParameters<GetParams>

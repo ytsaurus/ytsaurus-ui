@@ -1,3 +1,5 @@
+import {type BatchResults} from '../../../../shared/yt-types';
+import {type YTError} from '../../../types';
 import forEach_ from 'lodash/forEach';
 import isEmpty_ from 'lodash/isEmpty';
 import map_ from 'lodash/map';
@@ -44,7 +46,10 @@ import {RumWrapper, YTApiId, ytApiV3Id, ytApiV4Id} from '../../../rum/rum-wrap-a
 import {selectCluster} from '../../../store/selectors/global';
 import {RumMeasureTypes} from '../../../rum/rum-measure-types';
 import {type RootState} from '../../../store/reducers';
-import {type SchedulingAction} from '../../../store/reducers/scheduling/scheduling';
+import {
+    type SchedulingAction,
+    type TreeResources,
+} from '../../../store/reducers/scheduling/scheduling';
 import {
     selectSchedulingAttributesToFilterParams,
     selectSchedulingOverviewHasFilter,
@@ -69,7 +74,7 @@ export function loadSchedulingData(): SchedulingThunkAction {
         return rumId
             .fetch(
                 YTApiId.schedulingData,
-                ytApiV3Id.executeBatch(YTApiId.schedulingData, {
+                ytApiV3Id.executeBatch<[YTError[], string[], string]>(YTApiId.schedulingData, {
                     requests: [
                         makeGet('//sys/scheduler/@alerts'),
                         makeList('//sys/scheduler/orchid/scheduler/pool_trees'),
@@ -79,17 +84,14 @@ export function loadSchedulingData(): SchedulingThunkAction {
                 }),
             )
             .then((data) => {
-                const {
-                    error,
-                    results: [schedulerAlerts, rawTrees, defaultTree],
-                } = splitBatchResults(data, 'Failed to fetch scheduling data');
+                const batch = splitBatchResults(data, 'Failed to fetch scheduling data');
 
-                if (error) {
-                    return Promise.reject(error);
+                if (batch.error) {
+                    return Promise.reject(batch.error);
                 }
 
+                const [schedulerAlerts, rawTrees, defaultTree] = batch.results;
                 const rootState = getState();
-
                 const trees = prepareTrees(rawTrees);
                 const tree = prepareCurrentTree(
                     defaultTree,
@@ -128,7 +130,14 @@ export function loadSchedulingData(): SchedulingThunkAction {
                 return rumId
                     .fetch(
                         YTApiId.schedulingLoadTree,
-                        ytApiV4Id.executeBatch(YTApiId.schedulingLoadTree, {
+                        ytApiV4Id.executeBatch<
+                            [
+                                {value: TreeResources['resource_usage']},
+                                {value: TreeResources['resource_limits']},
+                                {value: TreeResources['config']},
+                                {value: TreeResources['resource_distribution_info']},
+                            ]
+                        >(YTApiId.schedulingLoadTree, {
                             requests: treeRequests,
                             ...USE_CACHE(),
                         }),
@@ -291,7 +300,11 @@ interface TransferPoolQuotaParams {
     tree: string;
 }
 
-function transferPoolQuota({poolPath, transferData, tree}: TransferPoolQuotaParams) {
+function transferPoolQuota({
+    poolPath,
+    transferData,
+    tree,
+}: TransferPoolQuotaParams): Promise<void | {results: BatchResults<unknown[]>}> {
     if (isEmpty_(transferData)) {
         return Promise.resolve();
     }
@@ -318,15 +331,13 @@ function transferPoolQuota({poolPath, transferData, tree}: TransferPoolQuotaPara
         };
     });
 
-    return ytApiV4Id
-        .executeBatch(YTApiId.schedulingTransferPoolQuota, {requests})
-        .then((res: any) => {
-            const err = getBatchError(res.results, 'Failed to transfer pool quota');
-            if (err) {
-                return Promise.reject(err);
-            }
-            return res;
-        });
+    return ytApiV4Id.executeBatch(YTApiId.schedulingTransferPoolQuota, {requests}).then((res) => {
+        const err = getBatchError(res.results, 'Failed to transfer pool quota');
+        if (err) {
+            return Promise.reject(err);
+        }
+        return res;
+    });
 }
 
 export function schedulingLoadFilterAttributes(

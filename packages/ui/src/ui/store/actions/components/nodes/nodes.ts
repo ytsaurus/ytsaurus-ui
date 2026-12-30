@@ -83,10 +83,13 @@ export function getNodes({
         });
 
         return ytApiV3Id
-            .executeBatch(YTApiId.componentsClusterNodes, {
-                parameters: {requests},
-                cancellation: updateNodeCanceler.removeAllAndSave,
-            })
+            .executeBatch<Array<Array<{$value: string; $attributes: Record<string, unknown>}>>>(
+                YTApiId.componentsClusterNodes,
+                {
+                    parameters: {requests},
+                    cancellation: updateNodeCanceler.removeAllAndSave,
+                },
+            )
             .then((data) => {
                 const {results, error} = splitBatchResults(data, 'Failed to get nodes');
 

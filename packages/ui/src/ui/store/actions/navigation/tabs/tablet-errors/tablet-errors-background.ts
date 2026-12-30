@@ -13,6 +13,7 @@ import {
 import {wrapApiPromiseByToaster} from '../../../../../utils/utils';
 
 import {loadReplicas} from '../../content/replicated-table';
+import i18n from '../../i18n';
 import {TYPED_OUTPUT_FORMAT} from '../../../../../constants';
 
 const requests = new CancelHelper();
@@ -57,11 +58,13 @@ interface LoadTabletErrorOptions {
     saveCancelTokenSource: (tokenSource: CancelTokenSource) => void;
 }
 
-export function loadTabletErrorsCount(options: LoadTabletErrorOptions): TabletErrorsThunkAction {
+export function loadTabletErrorsCount(
+    options: LoadTabletErrorOptions,
+): TabletErrorsThunkAction<Promise<void>> {
     const {path} = options;
     return (dispatch) => {
         return wrapApiPromiseByToaster(
-            ytApiV3Id.executeBatch(YTApiId.navigationTypeDynamic, {
+            ytApiV3Id.executeBatch<[string, boolean]>(YTApiId.navigationTypeDynamic, {
                 parameters: {
                     requests: [
                         {
@@ -97,10 +100,10 @@ export function loadTabletErrorsCount(options: LoadTabletErrorOptions): TabletEr
 function loadTabletErrorsCountOfDynamicTable({
     path,
     saveCancelTokenSource,
-}: LoadTabletErrorOptions): TabletErrorsThunkAction {
+}: LoadTabletErrorOptions): TabletErrorsThunkAction<Promise<void>> {
     return (dispatch) => {
         return wrapApiPromiseByToaster(
-            ytApiV3Id.get(YTApiId.navigationTabletErrorsCountDynTable, {
+            ytApiV3Id.get<number>(YTApiId.navigationTabletErrorsCountDynTable, {
                 parameters: {
                     path: `${path}/@tablet_error_count`,
                 },
@@ -110,7 +113,7 @@ function loadTabletErrorsCountOfDynamicTable({
                 toasterName: 'tablet_erros_count',
                 skipSuccessToast: true,
             },
-        ).then((errorsCount: number) => {
+        ).then((errorsCount) => {
             dispatch(updateTabletErrrosCount(errorsCount, path));
         });
     };
@@ -119,28 +122,33 @@ function loadTabletErrorsCountOfDynamicTable({
 function loadTabletErrorsCountOfReplicatedTable({
     path,
     saveCancelTokenSource,
-}: LoadTabletErrorOptions): TabletErrorsThunkAction {
+}: LoadTabletErrorOptions): TabletErrorsThunkAction<Promise<void>> {
     return (dispatch) => {
         return wrapApiPromiseByToaster(
-            ytApiV3Id.executeBatch<number>(YTApiId.navigationTabletErrorsCountReplicatedTable, {
-                requests: [
-                    {
-                        command: 'get',
-                        parameters: {
-                            path: `${path}/@replicas/@error_count`,
-                        },
+            ytApiV3Id.executeBatch<[Record<string, {error_count?: number}>, number]>(
+                YTApiId.navigationTabletErrorsCountReplicatedTable,
+                {
+                    parameters: {
+                        requests: [
+                            {command: 'get', parameters: {path: `${path}/@replicas`}},
+                            {command: 'get', parameters: {path: `${path}/@tablet_error_count`}},
+                        ],
                     },
-                    {command: 'get', parameters: {path: `${path}/@tablet_error_count`}},
-                ],
-                cancellation: saveCancelTokenSource,
-            }),
+                    cancellation: saveCancelTokenSource,
+                },
+            ),
             {
                 toasterName: 'tablet_errors_count',
                 skipSuccessToast: true,
+                batchType: 'v3',
+                errorTitle: i18n('alert_load-tablet-errors-count-error'),
             },
-        ).then((results) => {
-            const count = results.reduce((acc, {output = 0}) => acc + output, 0);
-            dispatch(updateTabletErrrosCount(count, path));
+        ).then(([{output: replicas = {}}, {output: tabletErrorCount = 0}]) => {
+            const replicasErrors = Object.values(replicas).reduce(
+                (sum, {error_count = 0}) => sum + error_count,
+                0,
+            );
+            dispatch(updateTabletErrrosCount(replicasErrors + tabletErrorCount, path));
         });
     };
 }

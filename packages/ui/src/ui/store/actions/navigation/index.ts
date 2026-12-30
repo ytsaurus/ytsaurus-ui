@@ -65,7 +65,10 @@ export function updateView(
         const path = dispatch(updatePath(currentPath, false));
         cancelRequests();
 
-        dispatch(loadTabletErrorsCount({path, saveCancelTokenSource: saveRequestCancellation}));
+        // The background request reports failures via its own toaster.
+        dispatch(
+            loadTabletErrorsCount({path, saveCancelTokenSource: saveRequestCancellation}),
+        ).catch(() => undefined);
 
         const requestParams = {
             path,
@@ -81,7 +84,9 @@ export function updateView(
         return id
             .fetch(
                 YTApiId.navigationAttributes,
-                ytApiV3Id.executeBatch(YTApiId.navigationAttributes, {
+                ytApiV3Id.executeBatch<
+                    [Record<string, unknown> & {account: {$value: string}; type: {$value: string}}]
+                >(YTApiId.navigationAttributes, {
                     parameters: {
                         requests: [
                             {

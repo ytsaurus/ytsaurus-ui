@@ -1,3 +1,4 @@
+import {type TreeResources} from '../../reducers/scheduling/scheduling';
 import {type ThunkAction} from 'redux-thunk';
 
 import {USE_CACHE} from '../../../../shared/constants/yt-api';
@@ -216,7 +217,9 @@ export function loadOperationPoolTreeConfigs({
     return async (dispatch) => {
         const treeNames = pools?.map((i) => i.tree);
 
-        const resources = await ytApiV3Id.executeBatch(YTApiId.operationTreeConfigs, {
+        const resources = await ytApiV3Id.executeBatch<
+            Array<'cpu' | 'gpu' | 'user_slots' | 'memory'>
+        >(YTApiId.operationTreeConfigs, {
             requests: treeNames.map((item) => ({
                 command: 'get',
                 parameters: {
@@ -227,7 +230,7 @@ export function loadOperationPoolTreeConfigs({
         });
 
         const limits = await wrapApiPromiseByToaster(
-            ytApiV3Id.executeBatch(YTApiId.operationTreeConfigs, {
+            ytApiV3Id.executeBatch<Record<string, number>[]>(YTApiId.operationTreeConfigs, {
                 requests: treeNames.map((item) => ({
                     command: 'get',
                     parameters: {
@@ -245,12 +248,15 @@ export function loadOperationPoolTreeConfigs({
         );
 
         const configs = await wrapApiPromiseByToaster(
-            ytApiV3Id.executeBatch(YTApiId.operationTreeConfigs, {
-                requests: treeNames.map((item) => ({
-                    command: 'get',
-                    parameters: {path: `//sys/pool_trees/${item}/@config`, ...USE_CACHE()},
-                })),
-            }),
+            ytApiV3Id.executeBatch<NonNullable<TreeResources['config']>[]>(
+                YTApiId.operationTreeConfigs,
+                {
+                    requests: treeNames.map((item) => ({
+                        command: 'get',
+                        parameters: {path: `//sys/pool_trees/${item}/@config`, ...USE_CACHE()},
+                    })),
+                },
+            ),
             {
                 toasterName: 'operationTreeConfigs',
                 skipSuccessToast: true,

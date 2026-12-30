@@ -9,7 +9,7 @@ export async function validateCreateConsumerPath(path: string) {
             .slice(0, path.split('/').length - 1)
             .join('/');
 
-        const res = await ytApiV3.executeBatch({
+        const res = await ytApiV3.executeBatch<[{type: string}, unknown, boolean]>({
             parameters: {
                 requests: [
                     {

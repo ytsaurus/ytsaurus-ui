@@ -18,7 +18,7 @@ export function fetchOriginatingQueuePath(): AsyncAction {
             '/queue_static_export_destination/originating_queue_id',
         );
         try {
-            const originatingPath = await ytApiV3.executeBatch({
+            const originatingPath = await ytApiV3.executeBatch<[string]>({
                 parameters: {
                     requests: [
                         {

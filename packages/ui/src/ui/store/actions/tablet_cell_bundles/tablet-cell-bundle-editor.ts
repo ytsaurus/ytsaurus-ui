@@ -1,7 +1,6 @@
+import {type TabletBundleResponse} from '../../../utils/components/tablet-cells/types';
 import {type ThunkAction} from 'redux-thunk';
 
-import forEach_ from 'lodash/forEach';
-import keys_ from 'lodash/keys';
 import map_ from 'lodash/map';
 
 import {getBatchError} from '../../../../shared/utils/error';
@@ -22,7 +21,7 @@ import {
 } from '../../../store/reducers/tablet_cell_bundles/tablet-cell-bundle-editor';
 import {fetchTabletsBundles} from '../../../store/actions/tablet_cell_bundles';
 import {wrapApiPromiseByToaster} from '../../../utils/utils';
-import {makeBatchSubRequest, prepareSetCommandForBatch} from '../../../utils/cypress-attributes';
+import {prepareAttributes, prepareSetCommandForBatch} from '../../../utils/cypress-attributes';
 // @ts-ignore
 import yt from '@ytsaurus/javascript-wrapper/lib/yt';
 import {
@@ -30,7 +29,14 @@ import {
     selectTabletsDefaultMemoryConfiguration,
 } from '../../../store/selectors/tablet_cell_bundles';
 import {type OrchidBundlesData} from '../../../store/reducers/tablet_cell_bundles';
-import {type BatchResults, type BatchSubRequest} from '../../../../shared/yt-types';
+import {type BatchSubRequest} from '../../../../shared/yt-types';
+
+type InstanceAttributes = {
+    bundle_controller_annotations?: {nanny_service?: string};
+    statistics?: {
+        memory?: {tablet_static?: BundleControllerInstanceDetails['tablet_static_memory']};
+    };
+};
 
 type TabletCellBundleEditorThunkAction = ThunkAction<
     any,
@@ -80,11 +86,14 @@ export function fetchTabletCellBundleEditor(bundleName: string): TabletCellBundl
 
         return wrapApiPromiseByToaster(
             ytApiV3Id
-                .executeBatch(YTApiId.tabletCellBundlesEditData, {requests})
+                .executeBatch<[TabletBundleResponse] | [TabletBundleResponse, OrchidBundlesData]>(
+                    YTApiId.tabletCellBundlesEditData,
+                    {requests},
+                )
                 .then((results) => {
                     const bundleControllerIsUnavailable =
                         toEdit.enable_bundle_controller &&
-                        results[2]?.error?.code === yt.codes.NODE_DOES_NOT_EXIST;
+                        results[1]?.error?.code === yt.codes.NODE_DOES_NOT_EXIST;
                     const error = getBatchError(
                         bundleControllerIsUnavailable ? [results[0]] : results,
                         i18n('alert_get-bundle-edit-data-error'),
@@ -103,7 +112,7 @@ export function fetchTabletCellBundleEditor(bundleName: string): TabletCellBundl
         )
             .then((results) => {
                 const [{output: data}, {output: bundleControllerData} = {output: undefined}] =
-                    results as BatchResults<[unknown, OrchidBundlesData]>;
+                    results;
 
                 let bundleData = toEdit;
 
@@ -132,56 +141,52 @@ export function fetchTabletCellBundleEditor(bundleName: string): TabletCellBundl
                     },
                 });
 
-                const requestGroups: Array<Array<BatchSubRequest>> = [
-                    ...map_(bundleControllerData?.allocated_tablet_nodes, (_item, key) => {
-                        return [
-                            makeBatchSubRequest('get', {
-                                path: `//sys/cluster_nodes/${key}/@bundle_controller_annotations/nanny_service`,
-                            }),
-                            makeBatchSubRequest('get', {
-                                path: `//sys/cluster_nodes/${key}/@statistics/memory/tablet_static`,
-                            }),
-                        ];
-                    }),
-                    ...map_(bundleControllerData?.allocated_rpc_proxies, (_item, key) => {
-                        return [
-                            makeBatchSubRequest('get', {
-                                path: `//sys/rpc_proxies/${key}/@bundle_controller_annotations/nanny_service`,
-                            }),
-                        ];
-                    }),
+                const nannyService = '/bundle_controller_annotations/nanny_service';
+                const instances = [
+                    ...map_(bundleControllerData?.allocated_tablet_nodes, (_, address) => ({
+                        address,
+                        path: `//sys/cluster_nodes/${address}/@`,
+                        attributes: prepareAttributes([
+                            nannyService,
+                            '/statistics/memory/tablet_static',
+                        ]),
+                    })),
+                    ...map_(bundleControllerData?.allocated_rpc_proxies, (_, address) => ({
+                        address,
+                        path: `//sys/rpc_proxies/${address}/@`,
+                        attributes: prepareAttributes([nannyService]),
+                    })),
                 ];
-                const errors = [];
+                const instanceDetailsMap: Record<string, BundleControllerInstanceDetails> = {};
+                if (!instances.length) {
+                    dispatch({type: TABLETS_BUNDLES_EDITOR_PARTIAL, data: {instanceDetailsMap}});
+                    return;
+                }
+
                 wrapApiPromiseByToaster(
-                    ytApiV3Id.executeBatch(YTApiId.tabletCellBundlesInstancesDetails, {
-                        requests: map_(requestGroups, (item) => {
-                            return makeBatchSubRequest('execute_batch', {requests: item});
-                        }),
-                    }),
+                    ytApiV3Id.executeBatch<InstanceAttributes[]>(
+                        YTApiId.tabletCellBundlesInstancesDetails,
+                        {
+                            requests: instances.map(({path, attributes}) => ({
+                                command: 'get',
+                                parameters: {path, attributes},
+                            })),
+                        },
+                    ),
                     {
                         toasterName: 'bundle-controller-tablet-static-memory',
                         skipSuccessToast: true,
                         errorContent: i18n('alert_load-tablet-static-memory-error'),
                     },
                 ).then((nodesResults) => {
-                    const keys = [
-                        ...keys_(bundleControllerData?.allocated_tablet_nodes),
-                        ...keys_(bundleControllerData?.allocated_rpc_proxies),
-                    ];
-                    const instanceDetailsMap: Record<string, BundleControllerInstanceDetails> = {};
-                    forEach_(nodesResults, ({output, error}, index) => {
-                        if (error) {
-                            errors.push(error);
-                        } else {
-                            const [
-                                {output: nanny_service},
-                                {output: tablet_static_memory} = {output: undefined},
-                            ] = output;
-                            instanceDetailsMap[keys[index]] = {
-                                nanny_service,
-                                tablet_static_memory,
-                            };
+                    nodesResults.forEach(({output, error}, index) => {
+                        if (error || !output) {
+                            return;
                         }
+                        instanceDetailsMap[instances[index].address] = {
+                            nanny_service: output.bundle_controller_annotations?.nanny_service,
+                            tablet_static_memory: output.statistics?.memory?.tablet_static,
+                        };
                     });
                     dispatch({type: TABLETS_BUNDLES_EDITOR_PARTIAL, data: {instanceDetailsMap}});
                 });

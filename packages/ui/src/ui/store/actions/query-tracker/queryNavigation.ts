@@ -50,7 +50,7 @@ const isCurrentRequest = (state: RootState, requestId: string) =>
     state.queryTracker.queryNavigation.requestId === requestId;
 
 async function loadPathTargetNode(path: string, clusterConfig: ClusterConfig) {
-    const results = await ytApiV3Id.executeBatch(YTApiId.navigationGetPath, {
+    const results = await ytApiV3Id.executeBatch<[string, boolean]>(YTApiId.navigationGetPath, {
         setup: {proxy: getClusterProxy(clusterConfig), JSONSerializer},
         parameters: {
             requests: [
@@ -59,7 +59,7 @@ async function loadPathTargetNode(path: string, clusterConfig: ClusterConfig) {
             ],
         },
     });
-    return {type: results[0].output as string, dynamic: Boolean(results[1].output)};
+    return {type: results[0].output, dynamic: Boolean(results[1].output)};
 }
 
 export const loadNodeByPath =

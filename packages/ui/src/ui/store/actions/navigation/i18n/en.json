@@ -1,3 +1,4 @@
 {
-  "alert_load-path-error": "Error occurred when loading path."
+  "alert_load-path-error": "Error occurred when loading path.",
+  "alert_load-tablet-errors-count-error": "Failed to load the tablet error count"
 }

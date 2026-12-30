@@ -124,7 +124,7 @@ async function handleBatchSlice<T>(
     options: ExecuteBatchOptions,
 ): Promise<Array<BatchResultsItem<T>>> {
     try {
-        const results: Array<BatchResultsItem<T>> = await ytApiV3Id.executeBatch(id, {
+        const results: Array<BatchResultsItem<T>> = await ytApiV3Id.executeBatch<T[]>(id, {
             parameters: {requests},
             cancellation: options?.saveCancelSourceCb,
         });
