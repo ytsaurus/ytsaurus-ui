@@ -13,6 +13,7 @@ import {
 import {wrapApiPromiseByToaster} from '../../../../../utils/utils';
 
 import {loadReplicas} from '../../content/replicated-table';
+import i18n from '../../i18n';
 import {TYPED_OUTPUT_FORMAT} from '../../../../../constants';
 
 const requests = new CancelHelper();
@@ -57,7 +58,9 @@ interface LoadTabletErrorOptions {
     saveCancelTokenSource: (tokenSource: CancelTokenSource) => void;
 }
 
-export function loadTabletErrorsCount(options: LoadTabletErrorOptions): TabletErrorsThunkAction {
+export function loadTabletErrorsCount(
+    options: LoadTabletErrorOptions,
+): TabletErrorsThunkAction<Promise<void>> {
     const {path} = options;
     return (dispatch) => {
         return wrapApiPromiseByToaster(
@@ -97,10 +100,10 @@ export function loadTabletErrorsCount(options: LoadTabletErrorOptions): TabletEr
 function loadTabletErrorsCountOfDynamicTable({
     path,
     saveCancelTokenSource,
-}: LoadTabletErrorOptions): TabletErrorsThunkAction {
+}: LoadTabletErrorOptions): TabletErrorsThunkAction<Promise<void>> {
     return (dispatch) => {
         return wrapApiPromiseByToaster(
-            ytApiV3Id.get(YTApiId.navigationTabletErrorsCountDynTable, {
+            ytApiV3Id.get<number>(YTApiId.navigationTabletErrorsCountDynTable, {
                 parameters: {
                     path: `${path}/@tablet_error_count`,
                 },
@@ -110,7 +113,7 @@ function loadTabletErrorsCountOfDynamicTable({
                 toasterName: 'tablet_erros_count',
                 skipSuccessToast: true,
             },
-        ).then((errorsCount: number) => {
+        ).then((errorsCount) => {
             dispatch(updateTabletErrrosCount(errorsCount, path));
         });
     };
@@ -119,7 +122,7 @@ function loadTabletErrorsCountOfDynamicTable({
 function loadTabletErrorsCountOfReplicatedTable({
     path,
     saveCancelTokenSource,
-}: LoadTabletErrorOptions): TabletErrorsThunkAction {
+}: LoadTabletErrorOptions): TabletErrorsThunkAction<Promise<void>> {
     return (dispatch) => {
         return wrapApiPromiseByToaster(
             ytApiV3Id.executeBatch<[Record<string, {error_count?: number}>, number]>(
@@ -137,6 +140,8 @@ function loadTabletErrorsCountOfReplicatedTable({
             {
                 toasterName: 'tablet_errors_count',
                 skipSuccessToast: true,
+                batchType: 'v3',
+                errorTitle: i18n('alert_load-tablet-errors-count-error'),
             },
         ).then(([{output: replicas = {}}, {output: tabletErrorCount = 0}]) => {
             const replicasErrors = Object.values(replicas).reduce(
