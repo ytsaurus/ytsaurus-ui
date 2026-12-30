@@ -1,6 +1,7 @@
 import {GraphPO} from '@gravity-ui/graph/playwright';
 import {expect, test} from '@playwright/test';
 import {E2E_DIR, E2E_YSON_CYRILLIC_QUERY_ID, makeClusterUrl} from '../../utils';
+import {mockYTApi} from '../../utils/network';
 import {setUserSettings} from '../../utils/settings';
 import {BasePage} from '../../widgets/BasePage';
 
@@ -126,6 +127,22 @@ class QueryTrackerPage extends BasePage {
             .click();
     }
 }
+
+test('@QueryTracker: first run uses the displayed YQL version', async ({page}) => {
+    const version = '2025.05';
+    await mockYTApi(page, 'getQueryTrackerInfo', {
+        engines_info: {yql: {available_yql_versions: [version], default_yql_ui_version: version}},
+    });
+
+    await page.goto(makeClusterUrl('queries'));
+    await expect(page.getByText(version, {exact: true})).toBeVisible();
+    await new QueryTrackerPage({page}).fillQueryEditor(['SELECT 1;']);
+
+    const response = page.waitForResponse('**/get_query');
+    await page.getByTestId('qt-run').click();
+    const {settings} = await (await response).json();
+    expect(settings.yql_version).toBe(version);
+});
 
 test('@QueryTracker: Click on a new query button should clear query', async ({page}) => {
     await page.goto(makeClusterUrl('queries'));
