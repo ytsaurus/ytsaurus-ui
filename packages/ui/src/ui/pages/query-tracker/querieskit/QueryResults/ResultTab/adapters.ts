@@ -4,7 +4,7 @@ import {type Type, parseV3Type} from '@ytsaurus/components';
 import ypath from '../../../../../common/thor/ypath';
 import type {QueryResultMeta, QueryResultMetaScheme} from '../../../../../types/query-tracker/api';
 import type {Result} from '../../../../../types/query-tracker/queryResult';
-import {INDEX_COLUMN} from '../../../QueryResultsView/YQLTable/YQLTable';
+import {INDEX_COLUMN} from '../../../QueryResultsView/rowSorting';
 
 type IndexedRow = Record<string, Result> & {[INDEX_COLUMN]: number};
 

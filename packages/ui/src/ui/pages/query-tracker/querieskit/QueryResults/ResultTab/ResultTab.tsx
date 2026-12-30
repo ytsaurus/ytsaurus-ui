@@ -11,12 +11,8 @@ import {
     resultFormatterSettings,
 } from '../../../QueryResultsView/ResultsTable/ResultsTable';
 import {useQueryResultTableData} from '../../../QueryResultsView/ResultsTable/hooks/useQueryResultTableData';
-import {
-    INDEX_COLUMN,
-    getSortedData,
-    useYqlTableColumns,
-    visualRowIndex,
-} from '../../../QueryResultsView/YQLTable/YQLTable';
+import {INDEX_COLUMN, getSortedData, visualRowIndex} from '../../../QueryResultsView/rowSorting';
+import {useYqlTableColumns} from '../../../QueryResultsView/YQLTable/YQLTable';
 import {QueryResultsViewMode} from '../../../../../types/query-tracker/queryResult';
 import type {QueryEngine} from '../../../../../../shared/constants/engines';
 import {QueryFullResultList} from '../../../QueryResultsView/QueryFullResultList';

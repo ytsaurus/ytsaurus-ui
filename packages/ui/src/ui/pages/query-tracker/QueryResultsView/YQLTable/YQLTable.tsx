@@ -3,35 +3,30 @@ import * as React from 'react';
 
 import {Eye} from '@gravity-ui/icons';
 import {Button, ClipboardButton, Text, Icon as UIKitIcon} from '@gravity-ui/uikit';
-import hammer from '../../../../common/hammer';
 import cn from 'bem-cn-lite';
-import DataTable, {
-    type Column,
-    type OrderType,
-    type Settings,
-    type SortOrder,
-} from '@gravity-ui/react-data-table';
+import DataTable, {type Column, type Settings, type SortOrder} from '@gravity-ui/react-data-table';
 import DataTypePopup from '../DataTypePopup/DataTypePopup';
 import {type StrictReactNode, hasKey} from './utils';
 import {MOVING} from '@gravity-ui/react-data-table/build/esm/lib/constants';
 import {DataTableYT} from '../../../../components/DataTableYT';
 import {ClickableText} from '../../../../components/ClickableText/ClickableText';
 import Label from '../../../../components/Label';
+import {
+    INDEX_COLUMN,
+    type SortCell,
+    type WithIndex,
+    getCellSortValue,
+    getSortedData,
+    visualRowIndex,
+} from '../rowSorting';
 import {unquote} from '../../../../utils/string';
 
 import './YQLTable.scss';
 
 const block = cn('yql-result-table');
 
-export const INDEX_COLUMN = Symbol('__index__');
 const NUMBER_OF_STRIPPED_LINES = 5;
 const MAX_NUMBER_OF_LINE_IS_DISPLAYED_IMMEDIATELY = NUMBER_OF_STRIPPED_LINES + 3;
-
-type Node = {
-    $type: string;
-    $value: any;
-    $sortValue?: number | string;
-};
 
 function rowKey(row: unknown, index: number) {
     if (hasKey(row, INDEX_COLUMN)) {
@@ -119,7 +114,7 @@ export function useYqlTableColumns({
                 className: column.key || column.sort ? 'is-key' : undefined,
                 accessor: (cells: Record<string, unknown> = {}) => cells[name],
                 sortable: sortable && Boolean(type.simple),
-                sortAccessor: (cells: Record<string, Node> = {}) => {
+                sortAccessor: (cells: Record<string, SortCell> = {}) => {
                     return getCellSortValue(cells[name]);
                 },
                 render(data) {
@@ -362,142 +357,6 @@ export default function Table({
         );
     }
     return message ? <div className={block('message', {error: isError})}>{message}</div> : null;
-}
-
-function getCellSortValue(cell?: Node) {
-    if (cell?.$sortValue !== undefined) {
-        return cell.$sortValue;
-    }
-
-    const value = cell?.$value;
-    if (value === null || value === undefined) {
-        return value;
-    }
-
-    switch (cell?.$type) {
-        case 'yql.int8':
-        case 'yql.int16':
-        case 'yql.int32':
-        case 'yql.int64':
-        case 'yql.uint8':
-        case 'yql.uint16':
-        case 'yql.uint32':
-        case 'yql.uint64':
-            return getIntegerSortValue(value);
-        case 'yql.float':
-        case 'yql.double':
-            if (typeof value === 'string') {
-                return value.trim() ? Number(value) : NaN;
-            }
-            return typeof value === 'number' ? value : NaN;
-        default:
-            return value;
-    }
-}
-
-function getIntegerSortValue(value: unknown) {
-    if (typeof value === 'string' && !value.trim()) {
-        return NaN;
-    }
-    if (typeof value !== 'string' && typeof value !== 'number' && typeof value !== 'bigint') {
-        return NaN;
-    }
-    try {
-        // Keep all 64-bit integer digits; Number would lose precision.
-        return BigInt(value);
-    } catch {
-        return NaN;
-    }
-}
-
-type Comparator<T> = (v1: T, v2: T) => number;
-function generateSortingFunction<T>(column: Column<T>, order: OrderType): Comparator<T> {
-    const compareValue = order;
-
-    return (row1, row2) => {
-        let value1;
-        let value2;
-        if (typeof column.sortAccessor === 'function') {
-            value1 = column.sortAccessor(row1);
-            value2 = column.sortAccessor(row2);
-        }
-
-        if (Number.isNaN(value1) && !Number.isNaN(value2)) {
-            return Number(compareValue);
-        }
-        if (Number.isNaN(value2) && !Number.isNaN(value1)) {
-            return Number(-compareValue);
-        }
-        /* eslint-disable no-eq-null, eqeqeq */
-        // Comparison with null made here intentionally
-        // to exclude multiple comparison with undefined and null
-
-        if (value1 == null && value2 != null) {
-            return Number(-compareValue);
-        }
-        if (value2 == null && value1 != null) {
-            return Number(compareValue);
-        }
-        /* eslint-enable no-eq-null, eqeqeq */
-
-        if (value1 < value2) {
-            return Number(-compareValue);
-        }
-        if (value1 > value2) {
-            return Number(compareValue);
-        }
-        return 0;
-    };
-}
-
-type WithIndex<T> = T & {[INDEX_COLUMN]: number};
-export function getSortedData<T>(
-    data: T[],
-    dataColumns: Column<T>[],
-    sortOrder?: SortOrder | SortOrder[],
-    startIndex = 0,
-): WithIndex<T>[] {
-    const indexedData = data.map((row, index) => ({[INDEX_COLUMN]: startIndex + index, ...row}));
-    if (!sortOrder) {
-        return indexedData;
-    }
-    const sortOrderArray = Array.isArray(sortOrder) ? sortOrder : [sortOrder];
-    const sortColumns = sortOrderArray.reduce(
-        (obj, {columnId, order}) => {
-            obj[columnId] = order;
-            return obj;
-        },
-        {} as Record<string, OrderType>,
-    );
-    const sortFunctionDict: {[colName: string]: Comparator<T>} = {};
-    dataColumns.forEach((column) => {
-        if (sortColumns[column.name]) {
-            sortFunctionDict[column.name] = generateSortingFunction(
-                column,
-                sortColumns[column.name],
-            );
-        }
-    });
-
-    const sortFunctions = Object.keys(sortColumns)
-        .map((name) => sortFunctionDict[name])
-        .filter(Boolean);
-
-    if (sortFunctions.length) {
-        indexedData.sort((row1, row2) => {
-            let comparison = 0;
-            sortFunctions.some((sort) => {
-                comparison = sort(row1, row2);
-                return Boolean(comparison);
-            });
-            return comparison || row1[INDEX_COLUMN] - row2[INDEX_COLUMN];
-        });
-    }
-    return indexedData;
-}
-
-export function visualRowIndex<T>(row: WithIndex<T>) {
-    return hammer.format['Number'](row[INDEX_COLUMN]);
 }
 
 interface ShowMoreInlineProps {
