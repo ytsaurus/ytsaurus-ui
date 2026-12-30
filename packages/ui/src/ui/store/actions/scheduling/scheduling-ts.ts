@@ -84,19 +84,15 @@ export function loadSchedulingData(): SchedulingThunkAction {
                 }),
             )
             .then((data) => {
-                const {
-                    error,
-                    results: [schedulerAlerts, rawTrees, defaultTree],
-                } = splitBatchResults(data, 'Failed to fetch scheduling data');
+                const batch = splitBatchResults(data, 'Failed to fetch scheduling data');
 
-                if (error) {
-                    return Promise.reject(error);
+                if (batch.error) {
+                    return Promise.reject(batch.error);
                 }
 
+                const [schedulerAlerts, rawTrees, defaultTree] = batch.results;
                 const rootState = getState();
-
-                // Nested destructuring loses the error/results correlation; the error was checked above.
-                const trees = prepareTrees(rawTrees as string[]);
+                const trees = prepareTrees(rawTrees);
                 const tree = prepareCurrentTree(
                     defaultTree,
                     trees,
@@ -109,7 +105,7 @@ export function loadSchedulingData(): SchedulingThunkAction {
 
                 dispatch({
                     type: SCHEDULING_DATA_PARTITION,
-                    data: {schedulerAlerts: schedulerAlerts as YTError[], trees, tree},
+                    data: {schedulerAlerts, trees, tree},
                 });
 
                 const treeRequests = [
