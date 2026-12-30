@@ -16,7 +16,7 @@ export function getChartValue(cell: Result): ChartValue | undefined {
         return undefined;
     }
 
-    return value;
+    return value.$type === 'yql.tagged' ? value.$value : value;
 }
 
 export function getFieldEntries(node: ChartValue): [string, ChartValue][] | undefined {

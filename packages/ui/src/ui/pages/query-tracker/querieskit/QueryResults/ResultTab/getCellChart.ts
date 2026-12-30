@@ -3,6 +3,7 @@ import type {CellChartData} from '@gravity-ui/querieskit/components/CellChart';
 import type {NumericListMode, Result} from '../../../../../types/query-tracker/queryResult';
 import {getNumericListSeries} from './chartValues';
 import {getHistogramSeries} from './histogram';
+import {getPerspectiveChart} from './perspectiveChart';
 
 function getCellChart(
     cell: Result,
@@ -17,6 +18,10 @@ function getCellChart(
         const series = getNumericListSeries(cell, name);
 
         return series && {type: numericListMode, series};
+    }
+
+    if (cell.$type === 'yql.tagged' && cell.$tag === 'perspective.chart') {
+        return getPerspectiveChart(cell);
     }
 
     const series = getHistogramSeries(cell, name);
