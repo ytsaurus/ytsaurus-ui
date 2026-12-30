@@ -1,5 +1,10 @@
 {
   "context_rows-info": "Total rows: {{total}}",
   "context_rows-truncated": "(truncated)",
-  "action_view-full-result": "View full result"
+  "action_view-full-result": "View full result",
+  "action_display-list": "Display values in {{column}}",
+  "label_list-mode-list": "List",
+  "label_list-mode-line": "Line chart",
+  "label_list-mode-area": "Area chart",
+  "label_list-mode-bar": "Bar chart"
 }

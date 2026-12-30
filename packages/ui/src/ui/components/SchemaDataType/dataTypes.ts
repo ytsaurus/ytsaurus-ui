@@ -3,7 +3,7 @@ import isEqual_ from 'lodash/isEqual';
 import zip_ from 'lodash/zip';
 
 import {
-    type DATA_TYPE,
+    DATA_TYPE,
     type DICT_TYPE,
     type DataType,
     type DataTypeList,
@@ -21,10 +21,11 @@ import {
     STRUCT_TYPE,
     type StructType,
     type TAGGED_TYPE,
-    type TUPLE_TYPE,
+    TUPLE_TYPE,
     type TypeArray,
     type VARIANT_TYPE,
     type VOID_TYPE,
+    isDataTypeNumeric,
 } from '@ytsaurus/components';
 
 export type TypeArrayType =
@@ -55,11 +56,28 @@ export function isHistogramListType(
     return false;
 }
 
-export function isHistogramType(rawField: TypeArray): rawField is HistogramContentType {
-    let field = rawField;
-    while (field[0] === OPTIONAL_TYPE) {
-        field = field[1];
+function unwrapOptionalType(rawType: TypeArray) {
+    let type = rawType;
+    while (type[0] === OPTIONAL_TYPE) {
+        type = type[1];
     }
+
+    return type;
+}
+
+export function isNumericListType(type: TypeArray) {
+    const list = unwrapOptionalType(type);
+    if (!isListType(list)) {
+        return false;
+    }
+
+    const item = unwrapOptionalType(list[1]);
+
+    return item[0] === DATA_TYPE && isDataTypeNumeric(item[1]);
+}
+
+export function isHistogramType(rawField: TypeArray): rawField is HistogramContentType {
+    const field = unwrapOptionalType(rawField);
     if (field[0] === STRUCT_TYPE) {
         const struct = fromPairs_(field[1]);
         return (
@@ -73,6 +91,37 @@ export function isHistogramType(rawField: TypeArray): rawField is HistogramConte
         );
     }
     return false;
+}
+
+type HistogramShape = {kind: 'single' | 'list'} | {kind: 'tuple' | 'struct'; size: number};
+
+export function getHistogramShape(rawType: TypeArray): HistogramShape | undefined {
+    const type = unwrapOptionalType(rawType);
+
+    switch (type[0]) {
+        case STRUCT_TYPE: {
+            const fields = type[1];
+            if (isHistogramType(type)) {
+                return {kind: 'single'};
+            }
+            if (fields.length && fields.every(([, field]) => isHistogramType(field))) {
+                return {kind: 'struct', size: fields.length};
+            }
+            break;
+        }
+        case LIST_TYPE:
+            if (isHistogramListType(type)) {
+                return {kind: 'list'};
+            }
+            break;
+        case TUPLE_TYPE:
+            if (type[1].length && type[1].every(isHistogramType)) {
+                return {kind: 'tuple', size: type[1].length};
+            }
+            break;
+    }
+
+    return undefined;
 }
 
 type OptionalType = [typeof OPTIONAL_TYPE, TypeArray];

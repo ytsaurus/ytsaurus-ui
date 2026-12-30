@@ -1,7 +1,7 @@
 import {type SortOrder} from '@gravity-ui/react-data-table';
 
 import {type QueryResultMeta} from './api';
-import {type DataType} from '@ytsaurus/components';
+import {type DataType, type TypeArray} from '@ytsaurus/components';
 
 export enum QueryResultState {
     Init = 'init',
@@ -19,6 +19,7 @@ export type QueryResultColumn = {
     name: string;
     displayName: string;
     type: DataType;
+    yqlType: TypeArray;
 };
 
 export enum QueryResultsViewMode {
@@ -27,12 +28,17 @@ export enum QueryResultsViewMode {
 }
 
 export type Result = {
+    $tag?: string;
+    wireValue: unknown;
+    wireType: TypeArray;
     $formattedValue: string;
     $fullFormattedValue: string;
     $rawValue: string;
     $type: string;
     $value: unknown;
 };
+
+export type NumericListMode = 'list' | 'line' | 'area' | 'bar';
 
 export type QueryResultReadyState = {
     state: QueryResultState.Ready;
@@ -44,6 +50,7 @@ export type QueryResultReadyState = {
         transposed?: boolean;
         viewMode?: QueryResultsViewMode;
         visibleColumns?: string[];
+        numericListModes?: Record<string, NumericListMode>;
         pageSize: number;
         cellSize: number;
         sortOrder?: SortOrder | SortOrder[];
