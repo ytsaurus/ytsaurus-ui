@@ -50,6 +50,7 @@ import {selectSettingQueryTrackerStage} from '../../selectors/settings/settings-
 import {
     selectDefaultQueryACO,
     selectDefaultYqlVersion,
+    selectEffectiveYqlVersion,
     selectIsMultipleAco,
 } from '../../selectors/query-tracker/queryAco';
 import UIFactory from '../../../UIFactory';
@@ -538,6 +539,13 @@ export function runQuery(
             );
 
             const newQuery = {...query};
+            if (query.engine === QueryEngine.YQL) {
+                newQuery.settings = {
+                    ...query.settings,
+                    yql_version: selectEffectiveYqlVersion(state),
+                };
+            }
+
             if (isMultipleAco) {
                 newQuery.access_control_objects = effectiveACO;
             } else {
