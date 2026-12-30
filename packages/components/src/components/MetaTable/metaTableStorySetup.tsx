@@ -5,18 +5,8 @@ import {Icon} from '@gravity-ui/uikit';
 
 import type {MetaTableProps} from './MetaTable';
 
-export type MetaTableStoryExampleKey =
-    | 'basic'
-    | 'withTitle'
-    | 'customLabels'
-    | 'grouped'
-    | 'tooltipsAndHelp'
-    | 'booleanValues'
-    | 'hiddenRow'
-    | 'rowGap'
-    | 'withIcon'
-    | 'legacyWithTitle'
-    | 'legacyGrouped';
+import {type MetaTableStoryExampleKey} from './metaTableVisualCases';
+export {type MetaTableStoryExampleKey, metaTableVisualCaseOrder} from './metaTableVisualCases';
 
 export const metaTableStoryConfigs: Record<MetaTableStoryExampleKey, MetaTableProps> = {
     basic: {
@@ -115,21 +105,6 @@ export const metaTableStoryConfigs: Record<MetaTableStoryExampleKey, MetaTablePr
         subTitles: ['Chunks', 'Storage'],
     },
 };
-
-/** Stable order for Playwright screenshots (matches story `example` options). */
-export const metaTableVisualCaseOrder: MetaTableStoryExampleKey[] = [
-    'basic',
-    'withTitle',
-    'customLabels',
-    'grouped',
-    'tooltipsAndHelp',
-    'booleanValues',
-    'hiddenRow',
-    'rowGap',
-    'withIcon',
-    'legacyWithTitle',
-    'legacyGrouped',
-];
 
 export const metaTableStoryFrameStyle: CSSProperties = {
     maxWidth: 520,

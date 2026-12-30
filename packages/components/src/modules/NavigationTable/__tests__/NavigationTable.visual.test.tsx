@@ -1,13 +1,12 @@
 import {expect, test} from '../../../../playwright-components/core';
 
-import {NavigationTableVisualFixture} from './NavigationTableVisualFixture';
 import {navigationTableWithDataVisualCases} from '../navigationTableStorySetup';
 
 test.describe('NavigationTable', () => {
     test.describe.configure({timeout: 60_000});
 
     test('frozen YSON key', async ({mount, expectScreenshot, page}) => {
-        await mount(<NavigationTableVisualFixture initialActiveTab="preview" withFrozenYsonKey />, {
+        await mount('modules/NavigationTable/__tests__/NavigationTable/FrozenYsonKey', {
             width: 720,
             rootStyle: {minHeight: 320},
         });
@@ -19,9 +18,11 @@ test.describe('NavigationTable', () => {
     });
 
     test('empty', async ({mount, expectScreenshot, page}) => {
-        await mount(<NavigationTableVisualFixture empty />, {
-            width: 720,
-            rootStyle: {minHeight: 320},
+        await mount('modules/NavigationTable/__tests__/NavigationTable/empty', {
+            ...{
+                width: 720,
+                rootStyle: {minHeight: 320},
+            },
         });
         await page.locator('.navigation-table').waitFor({state: 'visible', timeout: 15_000});
         await expectScreenshot();
@@ -33,16 +34,13 @@ test.describe('NavigationTable', () => {
         withExtraColumns,
     } of navigationTableWithDataVisualCases) {
         test(testTitle, async ({mount, expectScreenshot, page}) => {
-            await mount(
-                <NavigationTableVisualFixture
-                    initialActiveTab={initialActiveTab}
-                    withExtraColumns={withExtraColumns}
-                />,
-                {
+            await mount('modules/NavigationTable/__tests__/NavigationTable/Variants', {
+                props: {initialActiveTab, withExtraColumns},
+                ...{
                     width: 720,
                     rootStyle: {minHeight: 320},
                 },
-            );
+            });
             await page.locator('.navigation-table').waitFor({state: 'visible', timeout: 15_000});
             await expectScreenshot();
         });
