@@ -1,11 +1,7 @@
-import React from 'react';
-
 import {expect, test} from '../../../../../../playwright-components/core';
 
-import {TargetQueueStories} from '../__stories__';
-
 test('TargetQueue: switches a named consumer', async ({mount, expectScreenshot, page}) => {
-    await mount(<TargetQueueStories.NamedConsumers />);
+    await mount('pages/navigation/tabs/Consumer/TargetQueue/__tests__/TargetQueue/NamedConsumers');
 
     await page.getByText('primary', {exact: true}).click();
     await page.getByText('analytics', {exact: true}).click();
@@ -21,9 +17,9 @@ test('TargetQueue: shows an error and switches to a healthy consumer', async ({
     expectScreenshot,
     page,
 }) => {
-    // WebKit retains fallback-font grid widths when Inter loads after mount.
-    await page.evaluate(() => document.fonts.load('14px Inter'));
-    await mount(<TargetQueueStories.BrokenNamedConsumer />);
+    await mount(
+        'pages/navigation/tabs/Consumer/TargetQueue/__tests__/TargetQueue/BrokenNamedConsumer',
+    );
 
     const errorCounter = page.getByText('Errors (1)', {exact: true});
     const errorDialog = page.getByRole('dialog');

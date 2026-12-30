@@ -1,9 +1,7 @@
-import React from 'react';
 import {http} from 'msw';
 
 import {expect, test} from '../../../../playwright-components/core';
 
-import {FlowStatusToolbarStories} from '../__stories__';
 import {makeFlowStatusHandlers, makeFlowStatusMock} from '../__stories__/mocks';
 
 test('FlowStatusToolbar: stop stays disabled until the pipeline is stopped', async ({
@@ -14,7 +12,7 @@ test('FlowStatusToolbar: stop stays disabled until the pipeline is stopped', asy
 }) => {
     // The controller keeps reporting Working right after stop-pipeline, before Draining starts.
     await router.use(...makeFlowStatusHandlers('Working'));
-    await mount(<FlowStatusToolbarStories.Working />);
+    await mount('pages/flow/Flow/__tests__/FlowStatusToolbar/Working');
 
     const stop = page.getByRole('button', {name: 'Stop'});
     await expect(stop).toBeEnabled();
@@ -32,7 +30,7 @@ test('FlowStatusToolbar: stop is disabled while draining', async ({
     router,
 }) => {
     await router.use(...makeFlowStatusHandlers('Draining'));
-    await mount(<FlowStatusToolbarStories.Draining />);
+    await mount('pages/flow/Flow/__tests__/FlowStatusToolbar/Draining');
 
     await expect(page.getByRole('button', {name: 'Start'})).toBeEnabled();
     const stop = page.getByRole('button', {name: 'Stop'});
@@ -44,7 +42,7 @@ test('FlowStatusToolbar: stop is disabled while draining', async ({
 test('FlowStatusToolbar: stop is enabled again once stopped', async ({mount, page, router}) => {
     const mock = makeFlowStatusMock('Working', {transitions: {stop: 'Stopped'}, holdActions: true});
     await router.use(...mock.handlers);
-    await mount(<FlowStatusToolbarStories.Working />);
+    await mount('pages/flow/Flow/__tests__/FlowStatusToolbar/Working');
 
     const stop = page.getByRole('button', {name: 'Stop'});
     await stop.click();
@@ -64,7 +62,7 @@ test('FlowStatusToolbar: pause stays disabled until the pipeline is paused', asy
     router,
 }) => {
     await router.use(...makeFlowStatusHandlers('Working'));
-    await mount(<FlowStatusToolbarStories.Working />);
+    await mount('pages/flow/Flow/__tests__/FlowStatusToolbar/Working');
 
     const pause = page.getByRole('button', {name: /^Paus/});
     await pause.click();
@@ -76,7 +74,7 @@ test('FlowStatusToolbar: pause stays disabled until the pipeline is paused', asy
 
 test('FlowStatusToolbar: pause is disabled while pausing', async ({mount, page, router}) => {
     await router.use(...makeFlowStatusHandlers('Pausing'));
-    await mount(<FlowStatusToolbarStories.Pausing />);
+    await mount('pages/flow/Flow/__tests__/FlowStatusToolbar/Pausing');
 
     const pause = page.getByRole('button', {name: /^Paus/});
     await expect(pause).toBeDisabled();
@@ -90,7 +88,7 @@ test('FlowStatusToolbar: start stays disabled until the pipeline is working', as
     router,
 }) => {
     await router.use(...makeFlowStatusHandlers('Stopped'));
-    await mount(<FlowStatusToolbarStories.Stopped />);
+    await mount('pages/flow/Flow/__tests__/FlowStatusToolbar/Stopped');
 
     const start = page.getByRole('button', {name: 'Start'});
     await start.click();
@@ -105,7 +103,7 @@ test('FlowStatusToolbar: start is enabled again once working', async ({mount, pa
         holdActions: true,
     });
     await router.use(...mock.handlers);
-    await mount(<FlowStatusToolbarStories.Stopped />);
+    await mount('pages/flow/Flow/__tests__/FlowStatusToolbar/Stopped');
 
     const start = page.getByRole('button', {name: 'Start'});
     await start.click();
@@ -121,7 +119,7 @@ test('FlowStatusToolbar: start is enabled again once working', async ({mount, pa
 test('FlowStatusToolbar: failed stop unblocks the button', async ({mount, page, router}) => {
     const mock = makeFlowStatusMock('Working', {failingActions: ['stop'], holdActions: true});
     await router.use(...mock.handlers);
-    await mount(<FlowStatusToolbarStories.Working />);
+    await mount('pages/flow/Flow/__tests__/FlowStatusToolbar/Working');
 
     const stop = page.getByRole('button', {name: 'Stop'});
     await stop.click();
@@ -140,7 +138,7 @@ test('FlowStatusToolbar: pause is not sent for a stopped pipeline', async ({
 }) => {
     const mock = makeFlowStatusMock('Stopped');
     await router.use(...mock.handlers);
-    await mount(<FlowStatusToolbarStories.Stopped />);
+    await mount('pages/flow/Flow/__tests__/FlowStatusToolbar/Stopped');
 
     const pause = page.getByRole('button', {name: /^Paus/});
     await pause.click();
@@ -157,7 +155,7 @@ test('FlowStatusToolbar: interrupting a stop can be cancelled', async ({
 }) => {
     const mock = makeFlowStatusMock('Draining');
     await router.use(...mock.handlers);
-    await mount(<FlowStatusToolbarStories.Draining />);
+    await mount('pages/flow/Flow/__tests__/FlowStatusToolbar/Draining');
 
     await page.getByRole('button', {name: 'Start'}).click();
     const dialog = page.getByRole('dialog');
@@ -172,7 +170,7 @@ test('FlowStatusToolbar: interrupting a stop can be cancelled', async ({
 test('FlowStatusToolbar: stop can be interrupted by start', async ({mount, page, router}) => {
     const mock = makeFlowStatusMock('Draining');
     await router.use(...mock.handlers);
-    await mount(<FlowStatusToolbarStories.Draining />);
+    await mount('pages/flow/Flow/__tests__/FlowStatusToolbar/Draining');
 
     await page.getByRole('button', {name: 'Start'}).click();
     const dialog = page.getByRole('dialog');
@@ -187,7 +185,7 @@ test('FlowStatusToolbar: stop is released by status polling', async ({mount, pag
     // The controller reports Stopped some time after the stop request is answered.
     const mock = makeFlowStatusMock('Working');
     await router.use(...mock.handlers);
-    await mount(<FlowStatusToolbarStories.Working />);
+    await mount('pages/flow/Flow/__tests__/FlowStatusToolbar/Working');
 
     const stop = page.getByRole('button', {name: 'Stop'});
     await stop.click();
@@ -206,7 +204,7 @@ test('FlowStatusToolbar: confirmation is dropped once the stop is finished', asy
 }) => {
     const mock = makeFlowStatusMock('Draining');
     await router.use(...mock.handlers);
-    await mount(<FlowStatusToolbarStories.Draining />);
+    await mount('pages/flow/Flow/__tests__/FlowStatusToolbar/Draining');
 
     const start = page.getByRole('button', {name: 'Start'});
     await start.click();
@@ -229,7 +227,7 @@ test('FlowStatusToolbar: stop requested elsewhere is shown as stopping', async (
 }) => {
     // Another tab or the CLI requested a stop, the controller has not started draining yet.
     await router.use(...makeFlowStatusMock('Working', {targetState: 'stopped'}).handlers);
-    await mount(<FlowStatusToolbarStories.Working />);
+    await mount('pages/flow/Flow/__tests__/FlowStatusToolbar/Working');
 
     const stop = page.getByRole('button', {name: 'Stop'});
     await expect(stop).toBeDisabled();
@@ -242,7 +240,7 @@ test('FlowStatusToolbar: start requested elsewhere is shown as starting', async 
     router,
 }) => {
     await router.use(...makeFlowStatusMock('Stopped', {targetState: 'completed'}).handlers);
-    await mount(<FlowStatusToolbarStories.Stopped />);
+    await mount('pages/flow/Flow/__tests__/FlowStatusToolbar/Stopped');
 
     const start = page.getByRole('button', {name: 'Start'});
     await expect(start).toBeDisabled();
@@ -255,7 +253,7 @@ test('FlowStatusToolbar: paused target of a stopped pipeline is not in progress'
     router,
 }) => {
     await router.use(...makeFlowStatusMock('Stopped', {targetState: 'paused'}).handlers);
-    await mount(<FlowStatusToolbarStories.Stopped />);
+    await mount('pages/flow/Flow/__tests__/FlowStatusToolbar/Stopped');
 
     await expect(page.getByRole('button', {name: 'Start'})).toBeEnabled();
     const pause = page.getByRole('button', {name: /^Paus/});
@@ -274,7 +272,7 @@ test('FlowStatusToolbar: draining is shown without the target state', async ({
         ),
         ...makeFlowStatusHandlers('Draining'),
     );
-    await mount(<FlowStatusToolbarStories.Draining />);
+    await mount('pages/flow/Flow/__tests__/FlowStatusToolbar/Draining');
 
     const stop = page.getByRole('button', {name: 'Stop'});
     await expect(stop).toBeDisabled();

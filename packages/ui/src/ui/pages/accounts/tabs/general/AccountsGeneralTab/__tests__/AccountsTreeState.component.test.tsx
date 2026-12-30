@@ -1,9 +1,7 @@
-import React from 'react';
-
 import {expect, test} from '../../../../../../playwright-components/core/ytApiFixtures';
 import {mockYTApi} from '../../../../../../playwright-components/core/mockYTApi';
 import {YTApiId} from '../../../../../../../shared/constants/yt-api-id';
-import {Tree} from '../__stories__/AccountsGeneralTab.stories';
+
 import {
     accountBatch,
     accountList,
@@ -31,7 +29,10 @@ test('AccountsTreeState: initial expansion in all', async ({mount, router}) => {
         mockYTApi(YTApiId.accountsNodes, {data: {}}),
         mockYTApi(YTApiId.accountsData, {data: accounts}),
     );
-    const component = await mount(<Tree initialMode="all" />);
+    const component = await mount(
+        'pages/accounts/tabs/general/AccountsGeneralTab/__tests__/Tree/Tree',
+        {props: {initialMode: 'all'}},
+    );
     await expect(component.getByRole('link', {name: 'parent', exact: true})).toBeVisible();
     await expect(component.getByRole('link', {name: 'child', exact: true})).toBeHidden();
 });
@@ -51,7 +52,9 @@ test('AccountsTreeState: keeps collapsed branches across refresh and filtered mo
             data: accountBatch([childAccount, parent, usableOnly]),
         }),
     );
-    const component = await mount(<Tree />);
+    const component = await mount(
+        'pages/accounts/tabs/general/AccountsGeneralTab/__tests__/Tree/Tree',
+    );
     const child = component.getByRole('link', {name: 'child', exact: true});
 
     await test.step('Collapse the parent manually', async () => {
@@ -106,7 +109,10 @@ test('AccountsTreeState: resets expansion when switching through All on Dashboar
             data: accountBatch([childAccount, parent, usableOnly]),
         }),
     );
-    const component = await mount(<Tree viewContext="dashboard" />);
+    const component = await mount(
+        'pages/accounts/tabs/general/AccountsGeneralTab/__tests__/Tree/Tree',
+        {props: {viewContext: 'dashboard'}},
+    );
     const child = component.getByRole('link', {name: 'child', exact: true});
 
     await test.step('Collapse a branch in Usable', async () => {
@@ -171,7 +177,12 @@ for (const mode of ['all', 'usable'] as const) {
                 ),
             );
         }
-        const component = await mount(<Tree initialMode={mode} activeAccount="parent" />);
+        const component = await mount(
+            'pages/accounts/tabs/general/AccountsGeneralTab/__tests__/Tree/Tree',
+            {
+                props: {initialMode: mode, activeAccount: 'parent'},
+            },
+        );
         await expect(row(component, 'grandchild').getByText('5', {exact: true})).toBeVisible();
         await expect(component.getByRole('radiogroup')).toHaveCount(0);
 
@@ -193,7 +204,7 @@ for (const mode of ['all', 'usable'] as const) {
                     }),
                 );
             }
-            await component.update(<Tree initialMode={mode} activeAccount="child" />);
+            await component.update({props: {initialMode: mode, activeAccount: 'child'}});
             await expect(row(component, 'grandchild').getByText('5', {exact: true})).toBeVisible();
             if (mode !== 'all') {
                 await router.use(
@@ -203,7 +214,7 @@ for (const mode of ['all', 'usable'] as const) {
                     ),
                 );
             }
-            await component.update(<Tree initialMode={mode} activeAccount="parent" />);
+            await component.update({props: {initialMode: mode, activeAccount: 'parent'}});
             await expect(row(component, 'grandchild')).toBeVisible();
         });
     });

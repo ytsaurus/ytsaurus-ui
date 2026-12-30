@@ -1,11 +1,9 @@
-import React from 'react';
-
 import {test} from '../../../../../playwright-components/core';
 
-import {BundleEditorDialogStories} from '../__stories__';
-
 test('BundleEditorDialog: initial Resources view', async ({mount, page, expectScreenshot}) => {
-    await mount(<BundleEditorDialogStories.Default />);
+    await mount(
+        'pages/tablet_cell_bundles/bundles/BundleEditorDialog/__tests__/BundleEditorDialog/Default',
+    );
     const dialog = page.getByRole('dialog');
     await dialog.getByRole('listitem').filter({hasText: 'Resources'}).click();
     await expectScreenshot({component: dialog, nameSuffix: 'resources-initial'});
@@ -16,7 +14,9 @@ test('BundleEditorDialog: selected deprecated configurations with tooltip', asyn
     page,
     expectScreenshot,
 }) => {
-    await mount(<BundleEditorDialogStories.Default />);
+    await mount(
+        'pages/tablet_cell_bundles/bundles/BundleEditorDialog/__tests__/BundleEditorDialog/Default',
+    );
     const dialog = page.getByRole('dialog');
     await dialog.getByRole('listitem').filter({hasText: 'Resources'}).click();
     await dialog

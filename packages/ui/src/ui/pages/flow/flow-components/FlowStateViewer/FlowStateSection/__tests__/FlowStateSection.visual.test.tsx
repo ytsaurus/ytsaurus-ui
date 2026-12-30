@@ -1,4 +1,3 @@
-import React from 'react';
 import type {
     FlowDeleteStatesBody,
     FlowReadStatesBody,
@@ -6,7 +5,7 @@ import type {
 } from '../../../../../../../shared/yt-types';
 import {TYPED_INPUT_FORMAT, TYPED_OUTPUT_FORMAT} from '../../../../../../constants';
 import {expect, test} from '../../../../../../playwright-components/core';
-import {FlowStateSectionStories} from '../__stories__';
+
 import {createStateReadHandlers, stateResponse} from '../__stories__/mocks';
 
 test('FlowStateSection: debounces filters and ignores a late response', async ({
@@ -27,7 +26,9 @@ test('FlowStateSection: debounces filters and ignores a late response', async ({
             return body.name === '/slow' ? slow : stateResponse(body.name ?? '/initial');
         }),
     );
-    await mount(<FlowStateSectionStories.Default />);
+    await mount(
+        'pages/flow/flow-components/FlowStateViewer/FlowStateSection/__tests__/FlowStateSection/Default',
+    );
     const table = page.getByRole('table');
     await expect(table.getByText('/initial', {exact: true})).toBeVisible();
     const name = page.getByRole('textbox', {name: 'State', exact: true});
@@ -121,13 +122,16 @@ test('FlowStateSection: sends typed formats and renders normalized annotated val
         ),
     );
     await mount(
-        <FlowStateSectionStories.Default
-            fixedComputationId="checkout"
-            initialFilters={{
-                target: 'key_state',
-                keyValues: {id: '9007199254740993', label: 'Веник'},
-            }}
-        />,
+        'pages/flow/flow-components/FlowStateViewer/FlowStateSection/__tests__/FlowStateSection/Default',
+        {
+            props: {
+                fixedComputationId: 'checkout',
+                initialFilters: {
+                    target: 'key_state',
+                    keyValues: {id: '9007199254740993', label: 'Веник'},
+                },
+            },
+        },
     );
     const table = page.getByRole('table');
     await expect(table.getByText('/counter', {exact: true})).toBeVisible();
@@ -200,7 +204,9 @@ test('FlowStateSection: deletion refreshes every active read for the pipeline', 
             },
         ),
     );
-    await mount(<FlowStateSectionStories.ActiveComputations />);
+    await mount(
+        'pages/flow/flow-components/FlowStateViewer/FlowStateSection/__tests__/FlowStateSection/ActiveComputations',
+    );
     const checkout = page.getByRole('region', {name: 'Checkout states'});
     const archive = page.getByRole('region', {name: 'Archive states'});
     await expect(checkout.getByRole('table')).toContainText('/before');

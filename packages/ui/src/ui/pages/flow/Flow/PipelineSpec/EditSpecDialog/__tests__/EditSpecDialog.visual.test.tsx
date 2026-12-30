@@ -1,7 +1,4 @@
-import React from 'react';
-
 import {expect, test} from '../../../../../../playwright-components/core';
-import {EditSpecDialogStories} from '../__stories__';
 
 for (const theme of ['light', 'dark'] as const) {
     test(`EditSpecDialog: required comment and comment-only update ${theme}`, async ({
@@ -9,7 +6,9 @@ for (const theme of ['light', 'dark'] as const) {
         page,
         expectScreenshot,
     }) => {
-        await mount(<EditSpecDialogStories.MultilineComment />);
+        await mount(
+            'pages/flow/Flow/PipelineSpec/EditSpecDialog/__tests__/EditSpecDialog/MultilineComment',
+        );
         const dialog = page.getByRole('dialog');
         const comment = dialog.getByRole('textbox', {name: 'Comment'});
         const confirm = dialog.getByRole('button', {name: 'Confirm', exact: true});
@@ -36,7 +35,9 @@ for (const theme of ['light', 'dark'] as const) {
 }
 
 test('EditSpecDialog: comment cannot replace a required value change', async ({mount, page}) => {
-    await mount(<EditSpecDialogStories.ValueRequired />);
+    await mount(
+        'pages/flow/Flow/PipelineSpec/EditSpecDialog/__tests__/EditSpecDialog/ValueRequired',
+    );
     const dialog = page.getByRole('dialog');
     await dialog.getByRole('textbox', {name: 'Comment'}).fill('New reason');
     const confirm = dialog.getByRole('button', {name: 'Confirm', exact: true});
@@ -58,7 +59,7 @@ test('EditSpecDialog: comment cannot replace a required value change', async ({m
 });
 
 test('EditSpecDialog: save error stays in the open editor', async ({mount, page}) => {
-    await mount(<EditSpecDialogStories.SaveError />);
+    await mount('pages/flow/Flow/PipelineSpec/EditSpecDialog/__tests__/EditSpecDialog/SaveError');
     const dialog = page.getByRole('dialog');
     await dialog.getByRole('textbox', {name: 'Comment'}).fill('New reason');
     await dialog.getByRole('button', {name: 'Confirm', exact: true}).click();
