@@ -1,5 +1,4 @@
-import React from 'react';
-import {type Page} from '@playwright/test';
+import {type Page, type PlaywrightTestArgs} from '@playwright/test';
 import {type Store, type UnknownAction} from 'redux';
 import {type History} from 'history';
 
@@ -12,19 +11,17 @@ import {
 import {SET_COLUMNS} from '../../../../../constants/navigation/content/table';
 import {RESET_STORE_BEFORE_CLUSTER_CHANGE} from '../../../../../constants/utils';
 import {expect, test} from '../../../../../playwright-components/core';
-import {type MountFixture} from '../../../../../playwright-components/core/types';
 import {type RootState} from '../../../../../store/reducers';
-import {TableNavigationStories} from '../__stories__';
 
 type FixtureWindow = Window & {store: Store<RootState>; appBrowserHistory: History};
 const sourcePath = '//home/source';
 const destinationPath = '//home/empty';
 
-async function mountTable(mount: MountFixture, page: Page) {
+async function mountTable(mount: PlaywrightTestArgs['mount'], page: Page) {
     await page.route(/\/hosts(?:\?.*)?$/, async (route) => {
         await route.fulfill({json: [new URL(route.request().url()).host]});
     });
-    await mount(<TableNavigationStories.EmptyTable />);
+    await mount('pages/navigation/content/Table/__tests__/TableNavigation/EmptyTable');
     await expect(page.getByRole('region', {name: 'Table preview'})).toContainText('source-value');
 }
 

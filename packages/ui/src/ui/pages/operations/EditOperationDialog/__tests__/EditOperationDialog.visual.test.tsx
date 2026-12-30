@@ -1,9 +1,7 @@
-import React from 'react';
 import {type Page, type Request} from '@playwright/test';
 
 import {expect, test} from '../../../../playwright-components/core';
 
-import {EditOperationDialogStories} from '../__stories__';
 import {
     TEST_OPERATION_ID,
     patchOperationSpecErrorHandler,
@@ -23,6 +21,7 @@ async function waitForSpecification(page: Page) {
     const dialog = page.getByRole('dialog');
 
     await expect(dialog).toBeVisible();
+    await expect(dialog).toBeFocused();
     await expect(dialog.getByText('Maximum failed job count', {exact: true})).toBeVisible();
 
     return dialog;
@@ -55,7 +54,7 @@ async function setJsonEditorValue(page: Page, value: object) {
     await page.keyboard.press('ControlOrMeta+KeyA');
     await page.keyboard.press('ArrowLeft');
     await page.keyboard.press('ArrowRight');
-    await page.keyboard.type(`\n${properties}\n`);
+    await page.keyboard.insertText(`\n${properties}\n`);
 }
 
 async function getEncodedParameters(request: Request) {
@@ -70,7 +69,7 @@ async function getEncodedParameters(request: Request) {
 }
 
 test('EditOperationDialog: Specification form', async ({mount, expectScreenshot, page}) => {
-    await mount(<EditOperationDialogStories.Default />);
+    await mount('pages/operations/EditOperationDialog/__tests__/EditOperationDialog/Default');
 
     const dialog = await waitForSpecification(page);
     await expect(dialog.getByRole('button', {name: 'Save'})).toBeDisabled();
@@ -84,7 +83,7 @@ test('EditOperationDialog: Specification JSON', async ({
     page,
 }) => {
     test.slow(browserName === 'chromium', 'Monaco input is slower under parallel load');
-    await mount(<EditOperationDialogStories.Default />);
+    await mount('pages/operations/EditOperationDialog/__tests__/EditOperationDialog/Default');
 
     const dialog = await waitForSpecification(page);
     await selectEditorMode(page, 'JSON');
@@ -94,13 +93,21 @@ test('EditOperationDialog: Specification JSON', async ({
     });
 
     await expect(dialog.getByRole('button', {name: 'Save'})).toBeEnabled();
+
+    const editor = dialog.locator('.monaco-editor').first();
+
+    await editor.hover();
     await dialog.getByText('Specification patch', {exact: true}).click();
     await page.mouse.move(0, 0);
+    await expect(editor.locator('.editor-scrollable > .scrollbar.vertical')).toHaveCSS(
+        'opacity',
+        '0',
+    );
     await expectScreenshot({component: dialog});
 });
 
 test('EditOperationDialog: Pool tree', async ({mount, expectScreenshot, page}) => {
-    await mount(<EditOperationDialogStories.Default />);
+    await mount('pages/operations/EditOperationDialog/__tests__/EditOperationDialog/Default');
 
     const dialog = await waitForSpecification(page);
     await selectPoolTree(page, 'cloud');
@@ -110,7 +117,9 @@ test('EditOperationDialog: Pool tree', async ({mount, expectScreenshot, page}) =
 });
 
 test('EditOperationDialog: Long pool tree names', async ({mount, expectScreenshot, page}) => {
-    await mount(<EditOperationDialogStories.LongPoolTreeNames />);
+    await mount(
+        'pages/operations/EditOperationDialog/__tests__/EditOperationDialog/LongPoolTreeNames',
+    );
 
     const dialog = await waitForSpecification(page);
     await selectPoolTree(page, LONG_POOL_TREE_NAME);
@@ -124,7 +133,9 @@ test('EditOperationDialog: Unsupported specification patch', async ({
     expectScreenshot,
     page,
 }) => {
-    await mount(<EditOperationDialogStories.UnsupportedSpecificationPatch />);
+    await mount(
+        'pages/operations/EditOperationDialog/__tests__/EditOperationDialog/UnsupportedSpecificationPatch',
+    );
 
     const dialog = page.getByRole('dialog');
     await expect(dialog.getByRole('heading', {name: 'Resource Limits'}).first()).toBeVisible();
@@ -133,7 +144,9 @@ test('EditOperationDialog: Unsupported specification patch', async ({
 });
 
 test('EditOperationDialog: Terminal operation', async ({mount, expectScreenshot, page}) => {
-    await mount(<EditOperationDialogStories.TerminalOperation />);
+    await mount(
+        'pages/operations/EditOperationDialog/__tests__/EditOperationDialog/TerminalOperation',
+    );
 
     const dialog = await waitForSpecification(page);
     await expect(dialog.getByRole('button', {name: 'Save'})).toBeDisabled();
@@ -146,7 +159,7 @@ test('EditOperationDialog: Maximum failed jobs enables Save', async ({
     expectScreenshot,
     page,
 }) => {
-    await mount(<EditOperationDialogStories.Default />);
+    await mount('pages/operations/EditOperationDialog/__tests__/EditOperationDialog/Default');
 
     const dialog = await waitForSpecification(page);
     const save = dialog.getByRole('button', {name: 'Save'});
@@ -163,7 +176,7 @@ test('EditOperationDialog: preserves JSON fields when switching editor modes', a
     page,
 }) => {
     test.slow(browserName === 'chromium', 'Monaco input is slower under parallel load');
-    await mount(<EditOperationDialogStories.Default />);
+    await mount('pages/operations/EditOperationDialog/__tests__/EditOperationDialog/Default');
 
     await waitForSpecification(page);
     await selectEditorMode(page, 'JSON');
@@ -184,7 +197,7 @@ test('EditOperationDialog: submits specification and pool tree changes', async (
     router,
 }) => {
     await router.use(patchOperationSpecHandler, updateOperationParametersHandler);
-    await mount(<EditOperationDialogStories.Default />);
+    await mount('pages/operations/EditOperationDialog/__tests__/EditOperationDialog/Default');
 
     const dialog = await waitForSpecification(page);
     await getMaximumFailedJobCount(page).fill('12');
@@ -224,7 +237,7 @@ test('EditOperationDialog: displays partial submit error', async ({
     router,
 }) => {
     await router.use(patchOperationSpecErrorHandler);
-    await mount(<EditOperationDialogStories.Default />);
+    await mount('pages/operations/EditOperationDialog/__tests__/EditOperationDialog/Default');
 
     const dialog = await waitForSpecification(page);
     await getMaximumFailedJobCount(page).fill('12');

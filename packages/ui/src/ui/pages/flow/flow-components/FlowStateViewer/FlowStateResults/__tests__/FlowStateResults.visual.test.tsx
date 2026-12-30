@@ -1,16 +1,18 @@
-import React from 'react';
+import type {FlowStateResultRow} from '../../types';
 
 import {expect, test} from '../../../../../../playwright-components/core';
 
-import {FlowStateResultsStories} from '../__stories__';
-
 test('FlowStateResults: Populated', async ({mount, expectScreenshot}) => {
-    await mount(<FlowStateResultsStories.Populated />);
+    await mount(
+        'pages/flow/flow-components/FlowStateViewer/FlowStateResults/__tests__/FlowStateResults/Populated',
+    );
     await expectScreenshot();
 });
 
 test('FlowStateResults: sorts rows by state name', async ({mount, page}) => {
-    await mount(<FlowStateResultsStories.Populated />);
+    await mount(
+        'pages/flow/flow-components/FlowStateViewer/FlowStateResults/__tests__/FlowStateResults/Populated',
+    );
     const stateHeader = page.locator(
         '.gt-table__header-cell_id_state-name .column-header__label-icon',
     );
@@ -22,7 +24,9 @@ test('FlowStateResults: sorts rows by state name', async ({mount, page}) => {
 });
 
 test('FlowStateResults: Populated with a hovered row', async ({mount, expectScreenshot, page}) => {
-    await mount(<FlowStateResultsStories.Populated />);
+    await mount(
+        'pages/flow/flow-components/FlowStateViewer/FlowStateResults/__tests__/FlowStateResults/Populated',
+    );
     const row = page.locator('.yt-gravity-table__row').first();
     await row.hover();
 
@@ -30,43 +34,60 @@ test('FlowStateResults: Populated with a hovered row', async ({mount, expectScre
 });
 
 test('FlowStateResults: Read only', async ({mount, expectScreenshot}) => {
-    await mount(<FlowStateResultsStories.ReadOnly />);
+    await mount(
+        'pages/flow/flow-components/FlowStateViewer/FlowStateResults/__tests__/FlowStateResults/ReadOnly',
+    );
     await expectScreenshot();
 });
 
 test('FlowStateResults: No scope', async ({mount, expectScreenshot}) => {
-    await mount(<FlowStateResultsStories.NoScope />);
+    await mount(
+        'pages/flow/flow-components/FlowStateViewer/FlowStateResults/__tests__/FlowStateResults/NoScope',
+    );
     await expectScreenshot();
 });
 
 test('FlowStateResults: Loading', async ({mount, expectScreenshot}) => {
-    await mount(<FlowStateResultsStories.Loading />);
+    await mount(
+        'pages/flow/flow-components/FlowStateViewer/FlowStateResults/__tests__/FlowStateResults/Loading',
+    );
     await expectScreenshot();
 });
 
 test('FlowStateResults: Refreshing', async ({mount, expectScreenshot, page}) => {
-    await mount(<FlowStateResultsStories.Refreshing />);
+    await mount(
+        'pages/flow/flow-components/FlowStateViewer/FlowStateResults/__tests__/FlowStateResults/Refreshing',
+    );
     await expect(page.getByRole('status')).toHaveText('Refreshing states');
     await expectScreenshot();
 });
 
 test('FlowStateResults: Successful empty response', async ({mount, expectScreenshot}) => {
-    await mount(<FlowStateResultsStories.SuccessfulEmpty />);
+    await mount(
+        'pages/flow/flow-components/FlowStateViewer/FlowStateResults/__tests__/FlowStateResults/SuccessfulEmpty',
+    );
     await expectScreenshot();
 });
 
 test('FlowStateResults: Transport error', async ({mount, expectScreenshot}) => {
-    await mount(<FlowStateResultsStories.TransportError />);
+    await mount(
+        'pages/flow/flow-components/FlowStateViewer/FlowStateResults/__tests__/FlowStateResults/TransportError',
+    );
     await expectScreenshot();
 });
 
 test('FlowStateResults: Response error', async ({mount, expectScreenshot}) => {
-    await mount(<FlowStateResultsStories.ResponseError />);
+    await mount(
+        'pages/flow/flow-components/FlowStateViewer/FlowStateResults/__tests__/FlowStateResults/ResponseError',
+    );
     await expectScreenshot();
 });
 
 test('FlowStateResults: Narrow long content', async ({mount, expectScreenshot}) => {
-    await mount(<FlowStateResultsStories.NarrowLongContent />, {width: 480});
+    await mount(
+        'pages/flow/flow-components/FlowStateViewer/FlowStateResults/__tests__/FlowStateResults/NarrowLongContent',
+        {width: 480},
+    );
     await expectScreenshot();
 });
 
@@ -74,7 +95,9 @@ test('FlowStateResults: filterable Key omits its hash and copy actions are keybo
     mount,
     page,
 }) => {
-    await mount(<FlowStateResultsStories.Populated />);
+    await mount(
+        'pages/flow/flow-components/FlowStateViewer/FlowStateResults/__tests__/FlowStateResults/Populated',
+    );
     const keyCell = page.locator('.gt-table__cell_id_key').first();
     const valueCell = page.locator('.gt-table__cell_id_value').first();
     const keyCopy = page.getByRole('button', {name: 'Copy key'}).first();
@@ -99,7 +122,9 @@ test('FlowStateResults: unresolved Key remains verbatim without a copy action', 
     mount,
     page,
 }) => {
-    await mount(<FlowStateResultsStories.UnresolvableKey />);
+    await mount(
+        'pages/flow/flow-components/FlowStateViewer/FlowStateResults/__tests__/FlowStateResults/UnresolvableKey',
+    );
 
     await expect(page.locator('.gt-table__cell_id_key')).toContainText('hash-not-resolvable');
     await expect(page.getByRole('button', {name: 'Copy key'})).toHaveCount(0);
@@ -107,12 +132,16 @@ test('FlowStateResults: unresolved Key remains verbatim without a copy action', 
 
 test('FlowStateResults: row navigation and deletion remain operable', async ({mount, page}) => {
     let deletedRows = 0;
+
     await mount(
-        <FlowStateResultsStories.Populated
-            onDeleteRows={(rows) => {
-                deletedRows += rows.length;
-            }}
-        />,
+        'pages/flow/flow-components/FlowStateViewer/FlowStateResults/__tests__/FlowStateResults/Populated',
+        {
+            props: {
+                onDeleteRows: (rows: Array<FlowStateResultRow>) => {
+                    deletedRows += rows.length;
+                },
+            },
+        },
     );
     const row = page.locator('.yt-gravity-table__row').first();
     const actions = row.locator('.gt-table__cell_id_actions');
@@ -144,7 +173,9 @@ test('FlowStateResults: read-only rows omit selection and delete controls', asyn
     mount,
     page,
 }) => {
-    await mount(<FlowStateResultsStories.ReadOnly />);
+    await mount(
+        'pages/flow/flow-components/FlowStateViewer/FlowStateResults/__tests__/FlowStateResults/ReadOnly',
+    );
 
     await expect(page.getByRole('checkbox')).toHaveCount(0);
     await expect(page.getByRole('button', {name: 'Delete state row'})).toHaveCount(0);
@@ -158,26 +189,34 @@ test('FlowStateResults: read-only rows omit selection and delete controls', asyn
 });
 
 test('FlowStateResults: result actions are disabled while refreshing', async ({mount, page}) => {
-    await mount(<FlowStateResultsStories.RefreshingActions />);
+    await mount(
+        'pages/flow/flow-components/FlowStateViewer/FlowStateResults/__tests__/FlowStateResults/RefreshingActions',
+    );
     await expect(page.getByRole('button', {name: 'Show raw response'})).toBeDisabled();
     await expect(page.getByRole('button', {name: 'About bounded results'})).toBeDisabled();
 });
 
 test('FlowStateResults: result actions are hidden without scope', async ({mount, page}) => {
-    await mount(<FlowStateResultsStories.HiddenActions />);
+    await mount(
+        'pages/flow/flow-components/FlowStateViewer/FlowStateResults/__tests__/FlowStateResults/HiddenActions',
+    );
     await expect(page.getByRole('button', {name: 'Show raw response'})).toHaveCount(0);
     await expect(page.getByRole('button', {name: 'About bounded results'})).toHaveCount(0);
 });
 
 test('FlowStateResults: Narrow delete remains keyboard reachable', async ({mount, page}) => {
     let deletedRows = 0;
+
     await mount(
-        <FlowStateResultsStories.NarrowLongContent
-            onDeleteRows={(rows) => {
-                deletedRows += rows.length;
-            }}
-        />,
-        {width: 480},
+        'pages/flow/flow-components/FlowStateViewer/FlowStateResults/__tests__/FlowStateResults/NarrowLongContent',
+        {
+            props: {
+                onDeleteRows: (rows: Array<FlowStateResultRow>) => {
+                    deletedRows += rows.length;
+                },
+            },
+            width: 480,
+        },
     );
     const deleteButton = page.getByRole('button', {name: 'Delete state row'});
     for (let i = 0; i < 20; i++) {
@@ -194,7 +233,10 @@ test('FlowStateResults: Narrow delete remains keyboard reachable', async ({mount
 test('FlowStateResults: Refreshing rows are inert', async ({mount, page}) => {
     const selectedRowId =
         'key_state|state||["hash-not-filterable","4506162232340681623","checkout"]|/counter';
-    await mount(<FlowStateResultsStories.Refreshing rowSelection={{[selectedRowId]: true}} />);
+    await mount(
+        'pages/flow/flow-components/FlowStateViewer/FlowStateResults/__tests__/FlowStateResults/Refreshing',
+        {props: {rowSelection: {[selectedRowId]: true}}},
+    );
     const content = page.locator('[data-testid="results-content"]');
     const deleteButton = page.getByRole('button', {name: 'Delete state row'}).first();
     const bulkDeleteButton = page.getByRole('button', {name: 'Delete', exact: true});

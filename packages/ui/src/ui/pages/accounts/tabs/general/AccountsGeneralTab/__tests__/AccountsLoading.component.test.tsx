@@ -1,11 +1,10 @@
-import React from 'react';
 import {type Locator} from '@playwright/test';
 
 import {YTApiId} from '../../../../../../../shared/constants/yt-api-id';
 
 import {expect, test} from '../../../../../../playwright-components/core/ytApiFixtures';
 import {mockYTApi} from '../../../../../../playwright-components/core/mockYTApi';
-import {Tree} from '../__stories__/AccountsGeneralTab.stories';
+
 import {
     accountBatch,
     accountList,
@@ -50,7 +49,9 @@ test('AccountsLoading: modes show the right branches and resource values', async
             data: accountBatch([child, parent, usableOnly]),
         }),
     );
-    const component = await mount(<Tree />);
+    const component = await mount(
+        'pages/accounts/tabs/general/AccountsGeneralTab/__tests__/Tree/Tree',
+    );
     await expect(row(component, 'child').getByText('11', {exact: true})).toBeVisible();
     await expect(row(component, 'usable-only').getByText('22', {exact: true})).toBeVisible();
     await expect(row(component, 'parent').getByText('90', {exact: true})).toBeVisible();
@@ -109,7 +110,10 @@ test('AccountsLoading: removing the last favourite removes its parent', async ({
             data: accountBatch([child, parent]),
         }),
     );
-    const component = await mount(<Tree initialMode="favourites" />);
+    const component = await mount(
+        'pages/accounts/tabs/general/AccountsGeneralTab/__tests__/Tree/Tree',
+        {props: {initialMode: 'favourites'}},
+    );
     const childRow = row(component, 'child');
     await expect(childRow.getByText('11', {exact: true})).toBeVisible();
     await childRow.getByTestId('account-favourite-child').click();
@@ -134,7 +138,12 @@ test('AccountsLoading: selected account outside Favourites still has resources',
         mockYTApi(YTApiId.accountPath, {data: '//sys/account_tree/parent/hidden'}),
         mockYTApi(YTApiId.accountsSubtreeMetadata, {data: accountTree(accounts, 'hidden')}),
     );
-    const component = await mount(<Tree initialMode="favourites" activeAccount="hidden" />);
+    const component = await mount(
+        'pages/accounts/tabs/general/AccountsGeneralTab/__tests__/Tree/Tree',
+        {
+            props: {initialMode: 'favourites', activeAccount: 'hidden'},
+        },
+    );
     await expect(row(component, 'hidden').getByText('57', {exact: true})).toBeVisible();
 });
 
@@ -152,7 +161,10 @@ for (const mode of ['usable', 'favourites'] as const) {
             mockYTApi(YTApiId.accountsNodes, {data: {}}),
             mockYTApi(YTApiId.listUsableAccounts, {data: []}),
         );
-        const component = await mount(<Tree initialMode={mode} favourites={[]} />);
+        const component = await mount(
+            'pages/accounts/tabs/general/AccountsGeneralTab/__tests__/Tree/Tree',
+            {props: {initialMode: mode, favourites: []}},
+        );
         await expect(component.getByText('No items to show')).toBeVisible();
         expect(ytApiRequests.some(({id}) => id === YTApiId.accountsSelectedMetadata)).toBe(false);
         expect(
@@ -186,7 +198,9 @@ test('AccountsLoading: a pending resource response leaves the value empty until 
             return Response.json(accountBatch([child, parent, usableOnly]));
         }),
     );
-    const component = await mount(<Tree />);
+    const component = await mount(
+        'pages/accounts/tabs/general/AccountsGeneralTab/__tests__/Tree/Tree',
+    );
     await started.promise;
     await expect(row(component, 'child')).toBeVisible();
     await expect(row(component, 'child').getByText('11', {exact: true})).toHaveCount(0);
@@ -217,7 +231,9 @@ test('AccountsLoading: usable failure stays filtered and recovers on refresh', a
             return Response.json(usable);
         }),
     );
-    const component = await mount(<Tree />);
+    const component = await mount(
+        'pages/accounts/tabs/general/AccountsGeneralTab/__tests__/Tree/Tree',
+    );
     await expect(component.getByText('Usable is unavailable', {exact: true})).toBeVisible();
     await expect(row(component, 'hidden')).toHaveCount(0);
     expect(ytApiRequests.some(({id}) => id === YTApiId.accountsSelectedMetadata)).toBe(false);
@@ -255,7 +271,9 @@ test('AccountsLoading: partial batch keeps successful resources and recovers', a
             ],
         }),
     );
-    const component = await mount(<Tree />);
+    const component = await mount(
+        'pages/accounts/tabs/general/AccountsGeneralTab/__tests__/Tree/Tree',
+    );
     await expect(
         component.getByText('Failed to load account resources', {exact: true}),
     ).toBeVisible();
@@ -306,7 +324,10 @@ for (const mode of ['all', 'usable'] as const) {
                 },
             ),
         );
-        const component = await mount(<Tree initialMode={mode} />);
+        const component = await mount(
+            'pages/accounts/tabs/general/AccountsGeneralTab/__tests__/Tree/Tree',
+            {props: {initialMode: mode}},
+        );
         await expect(component.getByText('Resources are unavailable', {exact: true})).toBeVisible();
         fail = false;
         await component.getByRole('button', {name: 'Refresh accounts'}).click();
@@ -354,7 +375,10 @@ for (const finish of ['success', 'failure'] as const) {
                 return Response.json(accounts);
             }),
         );
-        const component = await mount(<Tree initialMode="all" />);
+        const component = await mount(
+            'pages/accounts/tabs/general/AccountsGeneralTab/__tests__/Tree/Tree',
+            {props: {initialMode: 'all'}},
+        );
         await started.promise;
         accounts = accounts.map((account) =>
             account.$value === 'child' ? makeAccount('child', 'parent', 33) : account,
@@ -402,7 +426,9 @@ for (const count of [299, 300]) {
         } else {
             await router.use(mockYTApi(YTApiId.accountsData, () => Response.json(accounts)));
         }
-        const component = await mount(<Tree />);
+        const component = await mount(
+            'pages/accounts/tabs/general/AccountsGeneralTab/__tests__/Tree/Tree',
+        );
         await expect(row(component, 'child-0').getByText('7', {exact: true})).toBeVisible();
         const batches = ytApiRequests.filter(({id}) => id === YTApiId.accountsSelectedMetadata);
         if (count === 299) {
@@ -461,7 +487,9 @@ for (const finish of ['success', 'failure'] as const) {
                     : Response.json({code: 500, message: 'Old batch failure'}, {status: 500});
             }),
         );
-        const component = await mount(<Tree />);
+        const component = await mount(
+            'pages/accounts/tabs/general/AccountsGeneralTab/__tests__/Tree/Tree',
+        );
         await started.promise;
         accounts = accounts.map((account) =>
             account.$value === 'child' ? makeAccount('child', 'parent', 33) : account,
@@ -503,7 +531,10 @@ for (const mode of ['usable', 'favourites'] as const) {
                 ),
             }),
         );
-        const component = await mount(<Tree initialMode={mode} favourites={favourites} />);
+        const component = await mount(
+            'pages/accounts/tabs/general/AccountsGeneralTab/__tests__/Tree/Tree',
+            {props: {initialMode: mode, favourites}},
+        );
 
         await test.step('A hidden grandchild only adds a hint to its immediate parent', async () => {
             await expect(row(component, 'child').getByText('11', {exact: true})).toBeVisible();
@@ -557,7 +588,12 @@ for (const mode of ['usable', 'favourites'] as const) {
                 Response.json(accountTree(accounts, 'parent')),
             ),
         );
-        const component = await mount(<Tree initialMode={mode} activeAccount="parent" />);
+        const component = await mount(
+            'pages/accounts/tabs/general/AccountsGeneralTab/__tests__/Tree/Tree',
+            {
+                props: {initialMode: mode, activeAccount: 'parent'},
+            },
+        );
 
         await test.step('All descendants have resources and are expanded', async () => {
             await expect(row(component, 'grandchild').getByText('5', {exact: true})).toBeVisible();
@@ -602,7 +638,7 @@ for (const mode of ['usable', 'favourites'] as const) {
                     ),
                 }),
             );
-            await component.update(<Tree initialMode={mode} />);
+            await component.update({props: {initialMode: mode}});
             for (const name of ['All', 'Usable', 'Favourites']) {
                 await expect(component.getByRole('radio', {name, exact: true})).toBeEnabled();
             }
@@ -644,7 +680,14 @@ test('AccountsLoading: ABC filter still narrows the selected subtree and marks h
         ),
     );
     const component = await mount(
-        <Tree initialMode="favourites" activeAccount="parent" abcSlug="selected-service" />,
+        'pages/accounts/tabs/general/AccountsGeneralTab/__tests__/Tree/Tree',
+        {
+            props: {
+                initialMode: 'favourites',
+                activeAccount: 'parent',
+                abcSlug: 'selected-service',
+            },
+        },
     );
 
     await expect(row(component, 'child').getByText('11', {exact: true})).toBeVisible();
@@ -692,7 +735,10 @@ for (const id of [YTApiId.accountPath, YTApiId.accountsSubtreeMetadata]) {
                 return Response.json(accountTree(accounts, 'parent'));
             }),
         );
-        const component = await mount(<Tree activeAccount="parent" />);
+        const component = await mount(
+            'pages/accounts/tabs/general/AccountsGeneralTab/__tests__/Tree/Tree',
+            {props: {activeAccount: 'parent'}},
+        );
         await expect(component.getByText('Subtree is unavailable', {exact: true})).toBeVisible();
         await expect(row(component, 'Aggregation')).toBeVisible();
         await expect(component.getByTestId('accounts-aggregation-loading')).toHaveCount(0);
@@ -726,7 +772,10 @@ test('AccountsLoading: usable failure does not block the selected subtree', asyn
             error: {code: 500, message: 'Usable is unavailable'},
         }),
     );
-    const component = await mount(<Tree activeAccount="parent" />);
+    const component = await mount(
+        'pages/accounts/tabs/general/AccountsGeneralTab/__tests__/Tree/Tree',
+        {props: {activeAccount: 'parent'}},
+    );
 
     await expect(component.getByText('Usable is unavailable', {exact: true})).toBeVisible();
     await expect(row(component, 'hidden').getByText('57', {exact: true})).toBeVisible();
@@ -789,7 +838,10 @@ for (const id of [YTApiId.accountPath, YTApiId.accountsSubtreeMetadata]) {
                     return Response.json(accountTree(accounts, 'parent'));
                 }),
             );
-            const component = await mount(<Tree activeAccount="parent" />);
+            const component = await mount(
+                'pages/accounts/tabs/general/AccountsGeneralTab/__tests__/Tree/Tree',
+                {props: {activeAccount: 'parent'}},
+            );
             await started.promise;
             accounts = accounts.map((account) =>
                 account.$value === 'child' ? makeAccount('child', 'parent', 33) : account,
@@ -804,7 +856,7 @@ for (const id of [YTApiId.accountPath, YTApiId.accountsSubtreeMetadata]) {
                 mockYTApi(YTApiId.accountPath, {data: '//sys/account_tree/parent/child'}),
                 mockYTApi(YTApiId.accountsSubtreeMetadata, {data: accountTree(accounts, 'child')}),
             );
-            await component.update(<Tree activeAccount="child" />);
+            await component.update({props: {activeAccount: 'child'}});
             await expect(row(component, 'child').getByText('33', {exact: true})).toBeVisible();
             release.resolve();
             await delivered.promise;
@@ -856,7 +908,10 @@ for (const truncation of ['incomplete', 'opaque'] as const) {
                 return Response.json(tree);
             }),
         );
-        const component = await mount(<Tree activeAccount="parent" />);
+        const component = await mount(
+            'pages/accounts/tabs/general/AccountsGeneralTab/__tests__/Tree/Tree',
+            {props: {activeAccount: 'parent'}},
+        );
         await expect(
             component.getByText('The account subtree response is incomplete.', {exact: true}),
         ).toBeVisible();
@@ -894,7 +949,10 @@ for (const id of [
                 Response.json(accountTree(accounts, 'parent')),
             ),
         );
-        const component = await mount(<Tree activeAccount="parent" />);
+        const component = await mount(
+            'pages/accounts/tabs/general/AccountsGeneralTab/__tests__/Tree/Tree',
+            {props: {activeAccount: 'parent'}},
+        );
         await expect(row(component, 'Aggregation').getByText('90', {exact: true})).toBeVisible();
         await expect(component.getByTestId('accounts-aggregation-loading')).toHaveCount(0);
 

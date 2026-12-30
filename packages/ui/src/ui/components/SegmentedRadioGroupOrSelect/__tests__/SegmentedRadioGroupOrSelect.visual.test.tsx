@@ -1,11 +1,9 @@
-import React from 'react';
-
 import {expect, test} from '../../../playwright-components/core';
 
-import {SegmentedRadioGroupOrSelectStories} from '../__stories__';
-
 test('SegmentedRadioGroupOrSelect: ObserveParent', async ({mount, expectScreenshot, page}) => {
-    await mount(<SegmentedRadioGroupOrSelectStories.ObserveParent />);
+    await mount(
+        'components/SegmentedRadioGroupOrSelect/__tests__/SegmentedRadioGroupOrSelect/ObserveParent',
+    );
     await expect(page.getByRole('radio', {name: 'Option 1', exact: true})).toBeVisible();
     await expectScreenshot();
 
@@ -19,7 +17,9 @@ test('SegmentedRadioGroupOrSelect: ObserveParent', async ({mount, expectScreensh
 });
 
 test('SegmentedRadioGroupOrSelect: ObserveGrandParent', async ({mount, expectScreenshot, page}) => {
-    await mount(<SegmentedRadioGroupOrSelectStories.ObserveGrandParent />);
+    await mount(
+        'components/SegmentedRadioGroupOrSelect/__tests__/SegmentedRadioGroupOrSelect/ObserveGrandParent',
+    );
     await expect(page.getByRole('radio', {name: 'Option 1', exact: true})).toBeVisible();
     await expectScreenshot();
 

@@ -1,7 +1,4 @@
-import React from 'react';
-
 import {expect, test} from '../../../playwright-components/core';
-import {CliqueFamilyTestComponent} from './CliqueFamilyTestComponent';
 
 test('clique families keep filters and controller actions separate in the same store', async ({
     mount,
@@ -15,7 +12,9 @@ test('clique families keep filters and controller actions separate in the same s
         });
         await route.fulfill({json: {}});
     });
-    const component = await mount(<CliqueFamilyTestComponent />);
+    const component = await mount(
+        'containers/cliques/__tests__/CliqueFamily/CliqueFamilyTestComponent',
+    );
     const filter = component.getByPlaceholder('Filter by alias name or id...');
 
     await test.step('edit independent filters without changing the route', async () => {

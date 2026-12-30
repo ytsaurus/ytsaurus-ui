@@ -1,10 +1,8 @@
-import React from 'react';
 // @ts-expect-error
 import yt from '@ytsaurus/javascript-wrapper/lib/yt';
 
 import {test} from '../../../../../../playwright-components/core';
 
-import {IncarnationStories} from '../__stories__';
 import {
     operationEventsHandler,
     operationEventsHandlerEmpty,
@@ -14,7 +12,7 @@ import {
 test('Incarnations: Default', async ({mount, expectScreenshot, page, router}) => {
     yt.setup.setGlobalOption('proxy', 'test-cluster.yt.my-domain.com');
     await router.use(operationEventsHandler);
-    await mount(<IncarnationStories.Default />);
+    await mount('pages/operations/OperationDetail/tabs/incarnations/__tests__/Incarnation/Default');
     await page.getByText('1b300024-abd4f4c4-d9ff576a-9989d2c0').click();
     await expectScreenshot();
 });
@@ -22,13 +20,13 @@ test('Incarnations: Default', async ({mount, expectScreenshot, page, router}) =>
 test('Incarnations: Error', async ({mount, expectScreenshot, router}) => {
     yt.setup.setGlobalOption('proxy', 'test-cluster.yt.my-domain.com');
     await router.use(operationEventsHandlerError);
-    await mount(<IncarnationStories.Error />);
+    await mount('pages/operations/OperationDetail/tabs/incarnations/__tests__/Incarnation/Error');
     await expectScreenshot();
 });
 
 test('Incarnations: Empty', async ({mount, expectScreenshot, router}) => {
     yt.setup.setGlobalOption('proxy', 'test-cluster.yt.my-domain.com');
     await router.use(operationEventsHandlerEmpty);
-    await mount(<IncarnationStories.Empty />);
+    await mount('pages/operations/OperationDetail/tabs/incarnations/__tests__/Incarnation/Empty');
     await expectScreenshot();
 });

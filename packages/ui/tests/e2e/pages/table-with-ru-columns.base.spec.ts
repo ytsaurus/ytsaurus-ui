@@ -66,25 +66,25 @@ for (const dynamic of [false, true]) {
         await test.step('Check columns, values and row indices', async () => {
             await page.goto(makeClusterUrl(`navigation?path=${path}`));
             await expect(
-                page.getByRole('cell', {name: '"Номер РК в Директе"', exact: true}),
+                page.getByRole('columnheader', {name: '"Номер РК в Директе"', exact: true}),
             ).toHaveCount(2);
             await expect(page.getByRole('cell', {name: '34421762', exact: true})).toHaveCount(4);
             await expect(page.getByRole('cell', {name: '"значение-9-6"', exact: true})).toHaveCount(
                 1,
             );
             await expect(page.getByRole('cell', {name: 'null', exact: true})).toHaveCount(0);
-            await expect(page.getByRole('cell', {name: '#', exact: true})).toHaveCount(
+            await expect(page.getByRole('columnheader', {name: '#', exact: true})).toHaveCount(
                 dynamic ? 0 : 2,
             );
             for (const name of ['$tablet_index', '$row_index']) {
-                await expect(page.getByRole('cell', {name: `"${name}"`, exact: true})).toHaveCount(
-                    dynamic ? 2 : 0,
-                );
+                await expect(
+                    page.getByRole('columnheader', {name: `"${name}"`, exact: true}),
+                ).toHaveCount(dynamic ? 2 : 0);
             }
             for (const name of columns) {
-                await expect(page.getByRole('cell', {name: `"${name}"`, exact: true})).toHaveCount(
-                    2,
-                );
+                await expect(
+                    page.getByRole('columnheader', {name: `"${name}"`, exact: true}),
+                ).toHaveCount(2);
             }
         });
     });

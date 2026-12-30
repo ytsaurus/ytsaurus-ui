@@ -1,40 +1,36 @@
-import React from 'react';
-
 import {test} from '../../../playwright-components/core';
 
-import {CountsListStories} from '../__stories__';
-
 test('CountsList: Default', async ({mount, expectScreenshot}) => {
-    await mount(<CountsListStories.Default />);
+    await mount('components/CountsList/__tests__/CountsList/Default');
     await expectScreenshot();
 });
 
 test('CountsList: WithHiddenAll', async ({mount, expectScreenshot}) => {
-    await mount(<CountsListStories.WithHiddenAll />);
+    await mount('components/CountsList/__tests__/CountsList/WithHiddenAll');
     await expectScreenshot();
 });
 
 test('CountsList: WithSelectedItems', async ({mount, expectScreenshot}) => {
-    await mount(<CountsListStories.WithSelectedItems />);
+    await mount('components/CountsList/__tests__/CountsList/WithSelectedItems');
     await expectScreenshot();
 });
 
 test('CountsList: WithSelectedItemsAndActions', async ({mount, expectScreenshot}) => {
-    await mount(<CountsListStories.WithSelectedItemsAndActions />);
+    await mount('components/CountsList/__tests__/CountsList/WithSelectedItemsAndActions');
     await expectScreenshot();
 });
 
 test('CountsList: LargeDataset', async ({mount, expectScreenshot}) => {
-    await mount(<CountsListStories.LargeList />);
+    await mount('components/CountsList/__tests__/CountsList/LargeList');
     await expectScreenshot();
 });
 
 test('CountsList: EmptyList', async ({mount, expectScreenshot}) => {
-    await mount(<CountsListStories.EmptyList />);
+    await mount('components/CountsList/__tests__/CountsList/EmptyList');
     await expectScreenshot();
 });
 
 test('CountsList: SingleItem', async ({mount, expectScreenshot}) => {
-    await mount(<CountsListStories.SingleItem />);
+    await mount('components/CountsList/__tests__/CountsList/SingleItem');
     await expectScreenshot();
 });
