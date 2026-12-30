@@ -1,24 +1,48 @@
 import type {CellChartData} from '@gravity-ui/querieskit/components/CellChart';
 
-import type {Result} from '../../../../../types/query-tracker/queryResult';
+import type {NumericListMode, Result} from '../../../../../types/query-tracker/queryResult';
+import {getNumericListSeries} from './chartValues';
 import {getHistogramSeries} from './histogram';
 
-function getCellChart(cell: Result, name: string): CellChartData | undefined {
+function getCellChart(
+    cell: Result,
+    name: string,
+    numericListMode?: NumericListMode,
+): CellChartData | undefined {
+    if (numericListMode !== undefined) {
+        if (numericListMode === 'list') {
+            return undefined;
+        }
+
+        const series = getNumericListSeries(cell, name);
+
+        return series && {type: numericListMode, series};
+    }
+
     const series = getHistogramSeries(cell, name);
 
     return series && {type: 'histogram', series};
 }
 
+type CachedChart = {
+    name: string;
+    mode: NumericListMode | undefined;
+    chart: CellChartData | undefined;
+};
+
+// Both QueriesKit callbacks use the same chart. A mode change only invalidates its column.
 export function createCellChartResolver() {
-    // Both callbacks need the same chart without decoding the wire value twice.
-    const charts = new WeakMap<Result, CellChartData | undefined>();
-    function getChart(cell: Result, name: string) {
-        if (!charts.has(cell)) {
-            charts.set(cell, getCellChart(cell, name));
+    const cache = new WeakMap<Result, CachedChart>();
+
+    return (cell: Result, name: string, mode?: NumericListMode) => {
+        const cached = cache.get(cell);
+        if (cached && cached.name === name && cached.mode === mode) {
+            return cached.chart;
         }
 
-        return charts.get(cell);
-    }
+        const chart = getCellChart(cell, name, mode);
+        cache.set(cell, {name, mode, chart});
 
-    return getChart;
+        return chart;
+    };
 }

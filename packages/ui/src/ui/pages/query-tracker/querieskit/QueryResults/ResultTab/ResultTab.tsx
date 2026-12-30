@@ -28,7 +28,7 @@ export const ResultTab = ({queryId, resultIndex, result, engine, onShowPreview}:
     const {results, columns, visibleColumns, transposed, startIndex} =
         useQueryResultTableData(result);
     const {sortOrder} = result.settings;
-    const chartRenderers = useResultCharts();
+    const chartRenderers = useResultCharts({queryId, resultIndex, result});
     const resultColumns = useMemo(() => adaptResultColumns(columns), [columns]);
     const rows = useMemo(
         () => getSortedData(results, resultColumns, sortOrder, startIndex),

@@ -38,6 +38,8 @@ export type Result = {
     $value: unknown;
 };
 
+export type NumericListMode = 'list' | 'line' | 'area' | 'bar';
+
 export type QueryResultReadyState = {
     state: QueryResultState.Ready;
     resultReady: true;
@@ -48,6 +50,7 @@ export type QueryResultReadyState = {
         transposed?: boolean;
         viewMode?: QueryResultsViewMode;
         visibleColumns?: string[];
+        numericListModes?: Record<string, NumericListMode>;
         pageSize: number;
         cellSize: number;
         sortOrder?: SortOrder | SortOrder[];

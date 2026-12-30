@@ -3,7 +3,7 @@ import isEqual_ from 'lodash/isEqual';
 import zip_ from 'lodash/zip';
 
 import {
-    type DATA_TYPE,
+    DATA_TYPE,
     type DICT_TYPE,
     type DataType,
     type DataTypeList,
@@ -25,6 +25,7 @@ import {
     type TypeArray,
     type VARIANT_TYPE,
     type VOID_TYPE,
+    isDataTypeNumeric,
 } from '@ytsaurus/components';
 
 export type TypeArrayType =
@@ -62,6 +63,17 @@ function unwrapOptionalType(rawType: TypeArray) {
     }
 
     return type;
+}
+
+export function isNumericListType(type: TypeArray) {
+    const list = unwrapOptionalType(type);
+    if (!isListType(list)) {
+        return false;
+    }
+
+    const item = unwrapOptionalType(list[1]);
+
+    return item[0] === DATA_TYPE && isDataTypeNumeric(item[1]);
 }
 
 export function isHistogramType(rawField: TypeArray): rawField is HistogramContentType {

@@ -46,6 +46,30 @@ export function getItems(
     return Array.isArray(node.$value) ? node.$value : undefined;
 }
 
+export function getNumericListSeries(cell: Result, name: string) {
+    const items = getItems(getChartValue(cell));
+    if (!items) {
+        return undefined;
+    }
+
+    const data: (number | null)[] = [];
+    for (const item of items) {
+        if (item.$type === 'yql.null') {
+            data.push(null);
+            continue;
+        }
+
+        const number = readNumber(item);
+        if (number === undefined) {
+            return undefined;
+        }
+
+        data.push(number);
+    }
+
+    return data.some((point) => point !== null) ? [{name, data}] : undefined;
+}
+
 export function isNumericValue(node: ChartValue) {
     return /^yql\.(u?int(8|16|32|64)|float|double|decimal)$/.test(node.$type);
 }
