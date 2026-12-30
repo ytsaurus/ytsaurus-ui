@@ -1,42 +1,21 @@
-import {createRequire} from 'node:module';
 import {resolve} from 'node:path';
+import {type PlaywrightTestConfig, defineConfig, devices} from '@playwright/test';
 
-import type {PlaywrightTestConfig} from '@playwright/experimental-ct-react';
-import {defineConfig, devices} from '@playwright/experimental-ct-react';
-import react from '@vitejs/plugin-react';
-import commonjs from 'vite-plugin-commonjs';
-import svgr from 'vite-plugin-svgr';
-
-const configDir = __dirname;
-const nodeModules = resolve(configDir, '../node_modules');
-
-/** Same resolution as `.storybook/main.ts`: CJS `bignumber.js`, not `.mjs` (avoids `BigNumber.config is not a function` in CT). */
-const require = createRequire(resolve(configDir, '../package.json'));
-let bignumberBundleEntry: string;
-try {
-    bignumberBundleEntry = require.resolve('bignumber.js');
-} catch {
-    bignumberBundleEntry = resolve(nodeModules, 'bignumber.js/bignumber.js');
-}
-
-const pathFromSrc = (p: string) => resolve(configDir, '../src', p);
-
-const reporter: PlaywrightTestConfig['reporter'] = [];
-
-reporter.push(
+const pathFromSrc = (p: string) => resolve(__dirname, '../src', p);
+const reporter: PlaywrightTestConfig['reporter'] = [
     ['list'],
     [
         'html',
         {
             open: 'never',
-            outputFolder: resolve(configDir, process.env.IS_DOCKER ? 'report-docker' : 'report'),
+            outputFolder: resolve(__dirname, process.env.IS_DOCKER ? 'report-docker' : 'report'),
         },
     ],
-);
+];
 
 const config: PlaywrightTestConfig = {
     tsconfig: '../tsconfig.json',
-    outputDir: resolve(configDir, 'test-results'),
+    outputDir: resolve(__dirname, 'test-results'),
     testDir: pathFromSrc('.'),
     testMatch: '*/**/__tests__/*.visual.test.tsx',
     updateSnapshots: process.env.UPDATE_REQUEST ? 'all' : 'missing',
@@ -54,39 +33,15 @@ const config: PlaywrightTestConfig = {
         headless: true,
         screenshot: 'only-on-failure',
         timezoneId: 'UTC',
-        ctCacheDir: process.env.IS_DOCKER ? '.cache-docker' : '.cache',
-        ctViteConfig: {
-            plugins: [
-                svgr({
-                    include: /@gravity-ui\/icons\/.*\.svg(?:\?.*)?$/,
-                }),
-                commonjs(),
-                react({
-                    babel: {
-                        presets: [
-                            '@babel/preset-typescript',
-                            ['@babel/preset-react', {runtime: 'automatic'}],
-                        ],
-                    },
-                }),
-            ],
-            resolve: {
-                alias: {
-                    'bignumber.js': bignumberBundleEntry,
-                },
-            },
-            optimizeDeps: {
-                include: ['bignumber.js'],
-            },
-            css: {
-                preprocessorOptions: {
-                    scss: {
-                        api: 'modern-compiler',
-                        loadPaths: [nodeModules],
-                    },
-                },
-            },
-        },
+        baseURL: 'http://127.0.0.1:3101',
+        serviceWorkers: 'block',
+    },
+    webServer: {
+        cwd: resolve(__dirname, '..'),
+        command:
+            'vite build --config playwright-components/vite.config.ts && vite preview --config playwright-components/vite.config.ts --host 127.0.0.1 --port 3101 --strictPort',
+        url: 'http://127.0.0.1:3101',
+        timeout: 120_000,
     },
     // WebKit is omitted: unstable on many Linux setups (browser/context closes during CT).
     projects: [
