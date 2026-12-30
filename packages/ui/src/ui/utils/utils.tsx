@@ -55,7 +55,7 @@ export function extractBatchV4Values<T extends unknown[], C extends BatchSubRequ
     requests: Array<{command: C}>,
 ): {results: BatchResults<{[K in keyof T]: BatchV4Value<T[K], C>}>};
 export function extractBatchV4Values(
-    data: {results?: BatchResults<unknown[]>},
+    data: {results?: BatchResults<{value?: unknown}[]>},
     requests: Array<{command: string}>,
 ) {
     const {results, ...rest} = data;
@@ -63,15 +63,11 @@ export function extractBatchV4Values(
         ? []
         : map_(results, (itemData, index) => {
               const hasValue = COMMANDS_V4_WITH_VALUE[requests[index]?.command];
-              if (!hasValue) {
+              if (itemData.error || !hasValue) {
                   return itemData;
               }
 
-              const {output, ...itemRest} = itemData;
-              return {
-                  ...itemRest,
-                  ...(hasValue ? {output: (output as {value: unknown}).value} : {output}),
-              };
+              return {...itemData, output: itemData.output?.value};
           });
 
     return {...rest, results: res};

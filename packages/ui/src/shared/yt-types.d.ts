@@ -472,7 +472,6 @@ export type BatchSubRequest =
     | SubRequest<'exists', PathParams>
     | SubRequest<'copy' | 'move', CopyMoveParams>
     | SubRequest<'merge', MergeParams>
-    | SubRequest<'execute_batch', ExecuteBatchParams>
     | SubRequest<'check_permission_by_acl', CheckAclParams>
     | SubRequest<'get_query', GetQueryParams>
     | SubRequest<'get_query_result', GetQueryResultParams>
